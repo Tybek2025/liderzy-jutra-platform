@@ -1,0 +1,127 @@
+x-logging: &default-logging
+  driver: journald
+  options:
+    tag: "{{.Name}}"
+
+services:
+  app:
+    image: ${API_IMAGE}
+    container_name: liderzy-beta-api
+    restart: unless-stopped
+    logging: *default-logging
+    command: server
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      - "beta.liderzyjutra.com:host-gateway"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      CORS_ORIGIN: https://beta.liderzyjutra.com
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/guidebook
+      MIGRATOR_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/guidebook
+      LMS_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/guidebook
+      REDIS_URL: redis://redis:6379
+      JWT_EXPIRATION_TIME: ${JWT_EXPIRATION_TIME:-24h}
+      EMAIL_ADAPTER: ${EMAIL_ADAPTER:-smtp}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_EMAIL_FROM: ${SMTP_EMAIL_FROM:-noreply@mail.liderzyjutra.com}
+      S3_ENDPOINT: https://beta.liderzyjutra.com
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-liderzyjutra}
+      SENTRY_ENVIRONMENT: beta
+    ports:
+      - "127.0.0.1:3100:3000"
+    volumes:
+      - beta-api-uploads:/app/apps/api/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      object-storage:
+        condition: service_started
+
+  frontend:
+    image: ${WEB_IMAGE}
+    container_name: liderzy-beta-web
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "127.0.0.1:3180:8080"
+
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: liderzy-beta-db
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: guidebook
+    volumes:
+      - beta-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: liderzy-beta-redis
+    restart: unless-stopped
+    logging: *default-logging
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - beta-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  object-storage:
+    image: rustfs/rustfs:latest
+    container_name: liderzy-beta-storage
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY}
+    volumes:
+      - beta-rustfs-data:/data
+    ports:
+      - "127.0.0.1:9100:9000"
+      - "127.0.0.1:9101:9001"
+
+  init-object-storage:
+    image: quay.io/minio/mc:latest
+    container_name: liderzy-beta-storage-init
+    depends_on:
+      - object-storage
+    restart: on-failure
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-liderzyjutra}
+      S3_HOST: object-storage
+      APP_ORIGIN: https://beta.liderzyjutra.com
+    volumes:
+      - ./init-object-storage.sh:/init-object-storage.sh:ro
+    entrypoint: ["/bin/sh", "/init-object-storage.sh"]
+
+volumes:
+  beta-db-data:
+  beta-redis-data:
+  beta-rustfs-data:
+  beta-api-uploads:
