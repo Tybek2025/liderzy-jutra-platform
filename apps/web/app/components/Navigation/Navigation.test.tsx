@@ -155,7 +155,7 @@ describe("Phishing navigation availability", () => {
   });
 });
 
-describe("role-specific Assistant navigation presentation", () => {
+describe("student flat navigation presentation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(usePhishingConfiguration).mockReturnValue({
@@ -164,91 +164,20 @@ describe("role-specific Assistant navigation presentation", () => {
     } as ReturnType<typeof usePhishingConfiguration>);
   });
 
-  const personas = [
-    {
-      name: "student",
-      roles: [SYSTEM_ROLE_SLUGS.STUDENT],
-      permissions: [PERMISSIONS.COURSE_READ],
-      grouped: false,
-      conversations: false,
-    },
-    {
-      name: "content creator",
-      roles: [SYSTEM_ROLE_SLUGS.CONTENT_CREATOR],
-      permissions: [PERMISSIONS.COURSE_CREATE],
-      grouped: false,
-      conversations: false,
-    },
-    {
-      name: "admin",
-      roles: [SYSTEM_ROLE_SLUGS.ADMIN],
-      permissions: [PERMISSIONS.AI_THREAD_READ],
-      grouped: true,
-      conversations: true,
-    },
-    {
-      name: "admin without conversation oversight",
-      roles: [SYSTEM_ROLE_SLUGS.ADMIN],
-      permissions: [],
-      grouped: true,
-      conversations: false,
-    },
-    {
-      name: "custom authorized reviewer",
-      roles: ["custom-reviewer"],
-      permissions: [PERMISSIONS.AI_THREAD_READ],
-      grouped: false,
-      conversations: true,
-    },
-    {
-      name: "multi-role admin and student",
-      roles: [SYSTEM_ROLE_SLUGS.ADMIN, SYSTEM_ROLE_SLUGS.STUDENT],
-      permissions: [PERMISSIONS.AI_THREAD_READ],
-      grouped: true,
-      conversations: true,
-    },
-  ];
-  const viewports = [
-    { mode: "mobile", width: 390, collapsed: false, labels: true },
-    { mode: "desktop", width: 1600, collapsed: false, labels: true },
-    { mode: "collapsed desktop", width: 1600, collapsed: true, labels: false },
-  ];
+  it("shows one flat 4-item list for students", () => {
+    state.roleSlugs = [SYSTEM_ROLE_SLUGS.STUDENT];
+    state.permissions = [PERMISSIONS.COURSE_READ];
 
-  it.each(
-    personas.flatMap((persona) => viewports.map((viewport) => ({ ...persona, ...viewport }))),
-  )(
-    "preserves native $mode navigation for $name",
-    ({ roles, permissions, grouped, conversations, width, collapsed, labels }) => {
-      state.roleSlugs = roles;
-      state.permissions = permissions;
-      Object.defineProperty(window, "innerWidth", {
-        configurable: true,
-        writable: true,
-        value: width,
-      });
-      useNavigationStore.setState({ isSidebarCollapsed: collapsed });
-      render(<Navigation />);
-      expect(screen.getByRole("link", { name: "navigationSideBar.aiAssistant" })).toHaveAttribute(
-        "href",
-        "/assistant",
-      );
-      const group = screen.queryByTestId("navigation-menu-navigationSideBar.ai");
-      if (grouped) {
-        expect(group).toHaveAttribute("data-expandable", "true");
-        expect(group).toHaveAttribute("data-labels", String(labels));
-        expect(group).toHaveAttribute("data-collapsed", String(collapsed));
-      } else {
-        expect(group).not.toBeInTheDocument();
-        const standalone = screen.getByTestId("navigation-menu-navigationSideBar.aiAssistant");
-        expect(standalone).toHaveAttribute("data-expandable", "false");
-        expect(standalone).toHaveAttribute("data-labels", String(labels));
-        expect(standalone).toHaveAttribute("data-collapsed", String(collapsed));
-      }
-      const history = screen.queryByRole("link", { name: "aiConversations.title" });
-      if (conversations) expect(history).toHaveAttribute("href", "/admin/ai-conversations");
-      else expect(history).not.toBeInTheDocument();
-    },
-  );
+    render(<Navigation />);
+
+    const links = screen.getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/courses",
+      "/profile/user",
+      "/trasa",
+      "/gifty",
+    ]);
+  });
 });
 
 describe("global search mounting", () => {

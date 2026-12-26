@@ -16,6 +16,7 @@ export const liderzyJutraMicroCourses: NiceCourseData[] = [
     category: "Innowacyjność biznesowa",
     language: "pl",
     hasCertificate: true,
+    thumbnailS3Key: "/course-covers/budowanie-modeli-biznesowych.jpg",
     thumbnailPositionY: 50,
     chapters: [
       {
@@ -627,6 +628,7 @@ export const liderzyJutraMicroCourses: NiceCourseData[] = [
     category: "Wystąpienia publiczne",
     language: "pl",
     hasCertificate: true,
+    thumbnailS3Key: "/course-covers/wystapienia-ted.jpg",
     thumbnailPositionY: 50,
     chapters: [
       {
@@ -1105,6 +1107,7 @@ export const liderzyJutraMicroCourses: NiceCourseData[] = [
     category: "Innowacyjność biznesowa",
     language: "pl",
     hasCertificate: true,
+    thumbnailS3Key: "/course-covers/pitchowanie-startupu.jpg",
     thumbnailPositionY: 50,
     chapters: [
       {

@@ -135,7 +135,7 @@ export default function PartnerGiftsPage() {
   }, [categoryFilter]);
 
   const breadcrumbs = [
-    { title: "Liderzy Jutra", href: "/dashboard" },
+    { title: "Liderzy Jutra", href: "/courses" },
     { title: "Gifty i Kody Partnerów", href: "/gifty" },
   ];
 

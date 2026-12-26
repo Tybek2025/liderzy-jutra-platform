@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -11,22 +11,32 @@ import { useBreadcrumbsStore } from "./breadcrumbsStore";
 import { TopBar } from "./TopBar";
 
 const media = vi.hoisted(() => ({ isDesktop: true, isTabletOrWider: true }));
+const userState = vi.hoisted(() => ({
+  roleSlugs: ["student"] as string[],
+  permissions: [] as string[],
+}));
 
+vi.mock("~/api/queries", () => ({
+  useCurrentUser: () => ({
+    data: { id: "u1", roleSlugs: userState.roleSlugs, permissions: userState.permissions },
+  }),
+}));
 vi.mock("~/hooks/useMediaQuery", () => ({
   useMediaQuery: (query: string) =>
     query.includes("1440px") ? media.isDesktop : media.isTabletOrWider,
 }));
-vi.mock("~/hooks/usePermissions", () => ({ usePermissions: () => ({ hasAccess: false }) }));
+vi.mock("~/hooks/usePermissions", () => ({
+  usePermissions: () => ({ hasAccess: true, permissions: userState.permissions }),
+}));
 vi.mock("~/components/Navigation/useHasConfigurationIssues", () => ({
   useHasConfigurationIssues: () => false,
 }));
 vi.mock("~/components/Navigation/NavigationGlobalSearchWrapper", () => ({
-  NavigationGlobalSearchWrapper: () => null,
+  NavigationGlobalSearchWrapper: () => <div data-testid="global-search" />,
 }));
 vi.mock("~/components/Navigation/AccountMenu", () => ({ AccountMenu: () => null }));
-vi.mock("~/modules/Notifications/components", () => ({ NotificationsBell: () => null }));
-vi.mock("~/modules/SelfOnboarding/SelfOnboardingContent", () => ({
-  default: () => <input aria-label="Help search" />,
+vi.mock("~/modules/Notifications/components", () => ({
+  NotificationsBell: () => <div data-testid="notifications-bell" />,
 }));
 
 const renderTopBar = () =>
@@ -40,6 +50,8 @@ describe("TopBar", () => {
   afterEach(() => {
     media.isDesktop = true;
     media.isTabletOrWider = true;
+    userState.roleSlugs = ["student"];
+    userState.permissions = [];
     useNavigationStore.setState({ isMobileNavOpen: false });
     useBreadcrumbsStore.setState({ breadcrumbs: [] });
     document.title = "";
@@ -65,22 +77,21 @@ describe("TopBar", () => {
     expect(await screen.findByText("Dashboard")).toHaveAttribute("aria-current", "page");
   });
 
-  it("opens help from the help menu and restores focus to the menu button after closing it", async () => {
-    const user = userEvent.setup();
+  it("hides search, notifications bell, and help menu for students", () => {
     renderTopBar();
-    const trigger = screen.getByRole("button", { name: "Help" });
 
-    await user.click(trigger);
-    await user.click(screen.getByRole("menuitem", { name: "Help & tutorials" }));
+    expect(screen.queryByTestId("global-search")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("notifications-bell")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Help" })).not.toBeInTheDocument();
+  });
 
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    await screen.findByRole("textbox", { name: "Help search" });
-    expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
+  it("shows search and notifications bell for admins while keeping help menu removed", () => {
+    userState.roleSlugs = ["admin"];
+    renderTopBar();
 
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(trigger).toHaveFocus();
-    expect(document.body.style.pointerEvents).not.toBe("none");
+    expect(screen.getByTestId("global-search")).toBeInTheDocument();
+    expect(screen.getByTestId("notifications-bell")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Help" })).not.toBeInTheDocument();
   });
 
   it("is the only header below the 2xl breakpoint: it opens the menu drawer", async () => {
@@ -91,19 +102,10 @@ describe("TopBar", () => {
 
     const menuButton = screen.getByRole("button", { name: "Menu" });
 
-    expect(screen.queryByRole("button", { name: "Help" })).not.toBeInTheDocument();
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
 
     await user.click(menuButton);
 
     expect(useNavigationStore.getState().isMobileNavOpen).toBe(true);
-  });
-
-  it("keeps help and the account menu next to the menu button on tablets", () => {
-    media.isDesktop = false;
-    renderTopBar();
-
-    expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Help" })).toBeInTheDocument();
   });
 });

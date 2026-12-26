@@ -1,31 +1,11 @@
-import {
-  matchesRequirement,
-  PERMISSIONS,
-  SYSTEM_ROLE_SLUGS,
-  type PermissionKey,
-  requireDefined,
-} from "@repo/shared";
+import { matchesRequirement, PERMISSIONS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
 
 import { findMatchingRoute, getNavigationConfig, mapNavigationItems } from "../navigationConfig";
 
-import type { NavigationItem, NavigationGroups } from "../navigationConfig";
+import type { NavigationGroups, NavigationItem } from "../navigationConfig";
 import type { TFunction } from "i18next";
 
 describe("findMatchingRoute", () => {
-  it("does not require role permissions for authenticated Assistant routes", () => {
-    for (const path of ["assistant", "assistant/thread-id"]) {
-      expect(findMatchingRoute(path)).toEqual({});
-      expect(matchesRequirement([], findMatchingRoute(path))).toBe(true);
-    }
-  });
-  it("protects both AI conversation routes", () => {
-    for (const path of ["admin/ai-conversations", "admin/ai-conversations/thread-id"]) {
-      expect(findMatchingRoute(path)).toEqual({ allOf: [PERMISSIONS.AI_THREAD_READ] });
-      expect(matchesRequirement([], findMatchingRoute(path))).toBe(false);
-      expect(matchesRequirement([PERMISSIONS.COURSE_READ], findMatchingRoute(path))).toBe(false);
-      expect(matchesRequirement([PERMISSIONS.AI_THREAD_READ], findMatchingRoute(path))).toBe(true);
-    }
-  });
   it("should find exact matches", () => {
     const requirement = findMatchingRoute("admin/courses");
     expect(requirement).toEqual({
@@ -38,6 +18,10 @@ describe("findMatchingRoute", () => {
     expect(requirement).toEqual({
       allOf: [PERMISSIONS.USER_MANAGE],
     });
+  });
+
+  it("should handle parameter routes for profile", () => {
+    expect(findMatchingRoute("profile/user-123")).toEqual({});
   });
 
   it("should return undefined for non-existing routes", () => {
@@ -74,15 +58,8 @@ describe("mapNavigationItems", () => {
       },
     ];
 
-    const groups: NavigationGroups[] = [
-      {
-        title: "test",
-        items,
-      },
-    ];
-
-    const mappedGroups = mapNavigationItems(groups);
-    const mapped = mappedGroups[0].items;
+    const groups: NavigationGroups[] = [{ title: "test", items }];
+    const mapped = mapNavigationItems(groups)[0].items;
 
     expect(mapped[0]).toEqual({
       label: "courses",
@@ -104,15 +81,8 @@ describe("mapNavigationItems", () => {
       },
     ];
 
-    const groups: NavigationGroups[] = [
-      {
-        title: "test",
-        items,
-      },
-    ];
-
-    const mappedGroups = mapNavigationItems(groups);
-    const mapped = mappedGroups[0].items;
+    const groups: NavigationGroups[] = [{ title: "test", items }];
+    const mapped = mapNavigationItems(groups)[0].items;
 
     expect(mapped[0].accessRequirement).toEqual({
       allOf: [PERMISSIONS.USER_MANAGE],
@@ -128,15 +98,8 @@ describe("mapNavigationItems", () => {
       },
     ];
 
-    const groups: NavigationGroups[] = [
-      {
-        title: "test",
-        items,
-      },
-    ];
-
-    const mappedGroups = mapNavigationItems(groups);
-    const mapped = mappedGroups[0].items;
+    const groups: NavigationGroups[] = [{ title: "test", items }];
+    const mapped = mapNavigationItems(groups)[0].items;
 
     expect(mapped[0]).toMatchObject({
       label: "dashboard",
@@ -159,15 +122,8 @@ describe("mapNavigationItems", () => {
       },
     ];
 
-    const groups: NavigationGroups[] = [
-      {
-        title: "test",
-        items,
-      },
-    ];
-
-    const mappedGroups = mapNavigationItems(groups);
-    const mapped = mappedGroups[0].items;
+    const groups: NavigationGroups[] = [{ title: "test", items }];
+    const mapped = mapNavigationItems(groups)[0].items;
 
     expect(mapped[0].accessRequirement).toEqual({
       anyOf: [PERMISSIONS.COURSE_READ],
@@ -183,15 +139,8 @@ describe("mapNavigationItems", () => {
       },
     ];
 
-    const groups: NavigationGroups[] = [
-      {
-        title: "test",
-        items,
-      },
-    ];
-
-    const mappedGroups = mapNavigationItems(groups);
-    const mapped = mappedGroups[0].items;
+    const groups: NavigationGroups[] = [{ title: "test", items }];
+    const mapped = mapNavigationItems(groups)[0].items;
 
     expect(mapped[0].accessRequirement).toBeUndefined();
   });
@@ -199,6 +148,54 @@ describe("mapNavigationItems", () => {
 
 describe("getNavigationConfig", () => {
   const t = ((key: string) => key) as TFunction;
+
+  it("returns one flat 4-item navigation list for students without fake modules", () => {
+    const groups = mapNavigationItems(
+      getNavigationConfig(
+        t,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        [SYSTEM_ROLE_SLUGS.STUDENT],
+        true,
+        true,
+        true,
+        true,
+        false,
+        "student-1",
+      ),
+    );
+
+    const primary = groups[0];
+    expect(primary.isExpandable).toBe(false);
+    expect(primary.items.map((item) => item.path)).toEqual([
+      "courses",
+      "profile/student-1",
+      "trasa",
+      "gifty",
+    ]);
+
+    const visibleForStudent = groups
+      .filter((group) =>
+        matchesRequirement([PERMISSIONS.COURSE_READ], group.restrictedAccessRequirement),
+      )
+      .flatMap((group) =>
+        group.items.filter((item) =>
+          matchesRequirement([PERMISSIONS.COURSE_READ], item.accessRequirement),
+        ),
+      );
+
+    expect(visibleForStudent.map((item) => item.path)).toEqual([
+      "courses",
+      "profile/student-1",
+      "trasa",
+      "gifty",
+    ]);
+  });
 
   const getManageSection = (canManageTenants = false) =>
     getNavigationConfig(
@@ -210,7 +207,7 @@ describe("getNavigationConfig", () => {
       false,
       false,
       false,
-      [],
+      [SYSTEM_ROLE_SLUGS.ADMIN],
       false,
       false,
       true,
@@ -234,7 +231,7 @@ describe("getNavigationConfig", () => {
       false,
       false,
       false,
-      [],
+      [SYSTEM_ROLE_SLUGS.ADMIN],
       false,
       false,
       true,
@@ -267,104 +264,6 @@ describe("getNavigationConfig", () => {
     }
   });
 
-  const forRoles = (roleSlugs: string[]) =>
-    getNavigationConfig(t, false, false, false, false, false, false, false, roleSlugs);
-
-  it("groups both AI destinations under one expandable section for admins", () => {
-    const groups = forRoles([SYSTEM_ROLE_SLUGS.ADMIN]);
-    const aiGroups = groups.filter((group) =>
-      group.items.some((item) => ["assistant", "admin/ai-conversations"].includes(item.path)),
-    );
-    expect(aiGroups).toHaveLength(1);
-    expect(aiGroups[0]).toMatchObject({
-      title: "navigationSideBar.ai",
-      icon: "AiMentor",
-      isExpandable: true,
-    });
-    expect(aiGroups[0].restrictedAccessRequirement).toBeUndefined();
-    expect(aiGroups[0].items.map(({ label, path }) => ({ label, path }))).toEqual([
-      { label: "navigationSideBar.aiAssistant", path: "assistant" },
-      { label: "aiConversations.title", path: "admin/ai-conversations" },
-    ]);
-  });
-
-  it.each<{ permissions: PermissionKey[]; visiblePaths: string[] }>([
-    { permissions: [], visiblePaths: ["assistant"] },
-    { permissions: [PERMISSIONS.COURSE_READ], visiblePaths: ["assistant"] },
-    { permissions: [PERMISSIONS.USER_MANAGE], visiblePaths: ["assistant"] },
-    {
-      permissions: [PERMISSIONS.AI_THREAD_READ],
-      visiblePaths: ["assistant", "admin/ai-conversations"],
-    },
-  ])(
-    "shows Assistant to every authenticated permission set while preserving history oversight: $visiblePaths",
-    ({ permissions, visiblePaths }) => {
-      const aiGroup = requireDefined(
-        mapNavigationItems(forRoles([SYSTEM_ROLE_SLUGS.ADMIN])).find(
-          (group) => group.title === "navigationSideBar.ai",
-        ),
-        "AI navigation group not found",
-      );
-      const groupVisible = matchesRequirement(permissions, aiGroup.restrictedAccessRequirement);
-      expect(groupVisible).toBe(visiblePaths.length > 0);
-      const visibleItems = groupVisible
-        ? aiGroup.items.filter((item) => matchesRequirement(permissions, item.accessRequirement))
-        : [];
-      expect(visibleItems.map((item) => item.path)).toEqual(visiblePaths);
-    },
-  );
-
-  it.each([
-    [SYSTEM_ROLE_SLUGS.STUDENT],
-    [SYSTEM_ROLE_SLUGS.CONTENT_CREATOR],
-    [SYSTEM_ROLE_SLUGS.TRAINER],
-    [SYSTEM_ROLE_SLUGS.GROUP_MANAGER],
-    ["custom-role"],
-    [],
-  ])("uses a standalone Assistant for non-admin roles %j", (...roleSlugs) => {
-    const groups = forRoles(roleSlugs);
-    expect(groups.some((group) => group.title === "navigationSideBar.ai")).toBe(false);
-    const assistant = groups.find((group) => group.items.some((item) => item.path === "assistant"));
-    expect(assistant).toMatchObject({
-      isExpandable: false,
-      items: [{ path: "assistant", accessRequirement: {} }],
-    });
-    expect(matchesRequirement([], assistant?.restrictedAccessRequirement)).toBe(true);
-    expect(matchesRequirement([], assistant?.items[0].accessRequirement)).toBe(true);
-  });
-
-  it("groups multi-role admins while keeping Conversations independently permission-gated", () => {
-    const group = requireDefined(
-      forRoles([SYSTEM_ROLE_SLUGS.STUDENT, SYSTEM_ROLE_SLUGS.ADMIN]).find(
-        (item) => item.title === "navigationSideBar.ai",
-      ),
-      "AI navigation group not found",
-    );
-    expect(group.isExpandable).toBe(true);
-    expect(matchesRequirement([], group.items[0].accessRequirement)).toBe(true);
-    expect(matchesRequirement([], group.items[1].accessRequirement)).toBe(false);
-    expect(matchesRequirement([PERMISSIONS.AI_THREAD_READ], group.items[1].accessRequirement)).toBe(
-      true,
-    );
-  });
-
-  it("retains a permission-authorized standalone Conversations destination for custom non-admin roles", () => {
-    const groups = forRoles(["custom-reviewer"]);
-    const conversations = requireDefined(
-      groups.find((group) => group.items.some((item) => item.path === "admin/ai-conversations")),
-      "Conversations navigation group not found",
-    );
-    expect(conversations.isExpandable).toBe(false);
-    expect(conversations.items).toHaveLength(1);
-    expect(matchesRequirement([], conversations.restrictedAccessRequirement)).toBe(false);
-    expect(
-      matchesRequirement([PERMISSIONS.AI_THREAD_READ], conversations.restrictedAccessRequirement),
-    ).toBe(true);
-    expect(
-      matchesRequirement([PERMISSIONS.AI_THREAD_READ], conversations.items[0].accessRequirement),
-    ).toBe(true);
-  });
-
   it("gates activity logs in the navigation by the activity log permission", () => {
     const groups = getNavigationConfig(t);
     const activityLogs = groups
@@ -395,7 +294,7 @@ describe("getNavigationConfig", () => {
     expect(phishing?.items[0].accessRequirement).toEqual(phishing?.restrictedAccessRequirement);
   });
 
-  it("shows leaderboards only when enabled and gates them by the leaderboard permission", () => {
+  it("shows leaderboards only when enabled for staff and gates them by the leaderboard permission", () => {
     const leaderboardsItem = (isLeaderboardsEnabled: boolean) =>
       mapNavigationItems(
         getNavigationConfig(
@@ -407,7 +306,7 @@ describe("getNavigationConfig", () => {
           false,
           false,
           false,
-          [],
+          [SYSTEM_ROLE_SLUGS.ADMIN],
           false,
           isLeaderboardsEnabled,
         ),
@@ -421,7 +320,7 @@ describe("getNavigationConfig", () => {
     });
   });
 
-  it("shows the forum only when it is enabled and gates it by the forum read permission", () => {
+  it("shows the forum only when it is enabled for staff and gates it by the forum read permission", () => {
     const forumItem = (isForumEnabled: boolean) =>
       mapNavigationItems(
         getNavigationConfig(
@@ -433,7 +332,7 @@ describe("getNavigationConfig", () => {
           false,
           false,
           false,
-          [],
+          [SYSTEM_ROLE_SLUGS.ADMIN],
           false,
           false,
           false,
@@ -450,7 +349,7 @@ describe("getNavigationConfig", () => {
     });
   });
 
-  const getCourseItems = (isLearningPathsEnabled: boolean, shouldShowLearningPaths: boolean) =>
+  const getStaffCourseItems = (isLearningPathsEnabled: boolean, shouldShowLearningPaths: boolean) =>
     getNavigationConfig(
       t,
       false,
@@ -459,28 +358,40 @@ describe("getNavigationConfig", () => {
       false,
       isLearningPathsEnabled,
       shouldShowLearningPaths,
+      false,
+      [SYSTEM_ROLE_SLUGS.ADMIN],
     )[0].items;
 
   it("should hide learning paths when the feature is disabled", () => {
-    const items = getCourseItems(false, true);
+    const items = getStaffCourseItems(false, true);
 
     expect(items.some((item) => item.path === "development-paths")).toBe(false);
   });
 
-  it("should hide learning paths when students have no available paths", () => {
-    const items = getCourseItems(true, false);
+  it("should hide learning paths when no paths are available", () => {
+    const items = getStaffCourseItems(true, false);
 
     expect(items.some((item) => item.path === "development-paths")).toBe(false);
   });
 
-  it("should show learning paths when enabled and available", () => {
-    const items = getCourseItems(true, true);
+  it("should show learning paths when enabled and available for staff", () => {
+    const items = getStaffCourseItems(true, true);
 
     expect(items.some((item) => item.path === "development-paths")).toBe(true);
   });
 
   it("should link Group Managers to the regular courses route", () => {
-    const items = getCourseItems(false, false);
+    const items = getNavigationConfig(
+      t,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      [SYSTEM_ROLE_SLUGS.GROUP_MANAGER],
+    )[0].items;
     const coursesItem = items.find((item) => item.path === "courses");
 
     expect(coursesItem?.accessRequirement).toEqual({

@@ -137,6 +137,7 @@ export class FileService {
   async getFileUrl(fileKey: string, options: { quality?: ImageQuality } = {}): Promise<string> {
     if (!fileKey) return "https://app.lms.localhost/app/assets/placeholders/card-placeholder.jpg";
     if (fileKey.startsWith("https://") || fileKey.startsWith("http://")) return fileKey;
+    if (/^\/course-covers\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/i.test(fileKey)) return fileKey;
     if (fileKey.startsWith("bunny-")) {
       const videoId = fileKey.replace("bunny-", "");
 

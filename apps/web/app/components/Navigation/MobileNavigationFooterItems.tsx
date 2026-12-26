@@ -1,10 +1,12 @@
-import { ChevronDown, CircleHelp } from "lucide-react";
-import { startTransition, useId } from "react";
+import { ChevronDown } from "lucide-react";
+import { startTransition } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useLogoutUser } from "~/api/mutations";
+import { useCurrentUser } from "~/api/queries";
 import { cn } from "~/lib/utils";
 import { AccessibilitySettingsSheetItem } from "~/modules/Accessibility/AccessibilitySettingsSheetItem";
+import { isStaffUser } from "~/utils/isStaffUser";
 
 import { NavigationIcon } from "./NavigationIcon";
 import { NavigationMenuItem } from "./NavigationMenuItem";
@@ -18,25 +20,24 @@ import { useNavigationStore } from "./stores/navigationStore";
 interface MobileNavigationFooterItemsProps {
   setIsMobileNavOpen: React.Dispatch<React.SetStateAction<boolean>>;
   hasConfigurationIssues?: boolean;
-  onOpenHelp: (trigger: HTMLButtonElement) => void;
 }
 
 // Remembered with the sidebar sections, which are keyed by their icon name.
 const ACCOUNT_SECTION_KEY = "Account";
 
 /**
- * The drawer's "Account" section on phones (help, accessibility, provider information, settings
- * and logout), collapsible like the other sidebar sections. From md up these items live in the top bar.
+ * The drawer's "Account" section on phones (accessibility, provider information for admins,
+ * settings and logout), collapsible like the other sidebar sections.
  */
 export const MobileNavigationFooterItems = ({
   setIsMobileNavOpen,
   hasConfigurationIssues,
-  onOpenHelp,
 }: MobileNavigationFooterItemsProps) => {
   const { t } = useTranslation();
-  const sectionId = useId();
 
   const { mutate: logout } = useLogoutUser();
+  const { data: user } = useCurrentUser();
+  const isStaff = isStaffUser(user?.roleSlugs, user?.permissions);
 
   const expandedMenus = useNavigationStore((state) => state.expandedMenus);
   const setExpandedMenus = useNavigationStore((state) => state.setExpandedMenus);
@@ -57,7 +58,6 @@ export const MobileNavigationFooterItems = ({
         <button
           type="button"
           aria-expanded={isExpanded}
-          aria-controls={sectionId}
           onClick={toggleExpanded}
           className={navigationSectionLabelClassName}
         >
@@ -72,28 +72,19 @@ export const MobileNavigationFooterItems = ({
         </button>
       </li>
 
-      <li id={sectionId} className={itemClassName}>
-        <button
-          type="button"
-          onClick={(event) => onOpenHelp(event.currentTarget)}
-          className={navigationItemClassName({})}
-        >
-          <CircleHelp className={navigationItemIconClassName()} aria-hidden />
-          <span>{t("helpdesk.title")}</span>
-        </button>
-      </li>
-
       <AccessibilitySettingsSheetItem className={itemClassName} />
 
-      <NavigationMenuItem
-        className={itemClassName}
-        item={{
-          iconName: "Info",
-          label: t("navigationSideBar.providerInformation"),
-          link: "/provider-information",
-        }}
-        setIsMobileNavOpen={setIsMobileNavOpen}
-      />
+      {isStaff && (
+        <NavigationMenuItem
+          className={itemClassName}
+          item={{
+            iconName: "Info",
+            label: t("navigationSideBar.providerInformation"),
+            link: "/provider-information",
+          }}
+          setIsMobileNavOpen={setIsMobileNavOpen}
+        />
+      )}
 
       <NavigationMenuItem
         className={itemClassName}

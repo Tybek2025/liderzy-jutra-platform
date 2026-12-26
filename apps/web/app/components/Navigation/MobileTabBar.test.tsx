@@ -12,54 +12,42 @@ import type { PermissionKey } from "~/common/permissions/permission.utils";
 const state = vi.hoisted(() => ({
   permissions: [] as PermissionKey[],
   isSupportMode: false,
-  unreadCount: 0,
 }));
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("~/api/queries", () => ({
   useCurrentUser: () => ({ data: { id: "user-1", isSupportMode: state.isSupportMode } }),
 }));
-vi.mock("~/api/queries/useUnreadAnnouncementsCount", () => ({
-  useUnreadAnnouncementsCount: () => ({ data: { unreadCount: state.unreadCount } }),
-}));
 vi.mock("~/hooks/usePermissions", () => ({
   usePermissions: () => ({ hasAccess: true, permissions: state.permissions }),
 }));
 vi.mock("~/modules/Admin/Admin.layout", () => ({ shouldHideTopbarAndSidebar: () => false }));
 
-const ALL_TAB_PERMISSIONS: PermissionKey[] = [
-  PERMISSIONS.DASHBOARD_READ,
-  PERMISSIONS.COURSE_READ,
-  PERMISSIONS.ANNOUNCEMENT_READ,
-];
+const renderTabBar = (initialPath = "/courses") => {
+  const RemixStub = createRemixStub([{ path: initialPath, Component: MobileTabBar }]);
 
-const renderTabBar = () => {
-  const RemixStub = createRemixStub([{ path: "/dashboard", Component: MobileTabBar }]);
-
-  return render(<RemixStub initialEntries={["/dashboard"]} />);
+  return render(<RemixStub initialEntries={[initialPath]} />);
 };
 
 beforeEach(() => {
-  state.permissions = ALL_TAB_PERMISSIONS;
+  state.permissions = [PERMISSIONS.COURSE_READ];
   state.isSupportMode = false;
-  state.unreadCount = 0;
 });
 
 describe("MobileTabBar", () => {
-  it("links the five main destinations and marks the current page", async () => {
-    renderTabBar();
+  it("mirrors the clean 4-item student navigation and marks the active route", async () => {
+    renderTabBar("/courses");
 
     const tabBar = await screen.findByTestId(NAVIGATION_HANDLES.TAB_BAR);
     const labels = Array.from(tabBar.querySelectorAll("a")).map((link) => link.textContent);
 
     expect(labels).toEqual([
-      "navigationSideBar.dashboardShort",
       "navigationSideBar.courses",
-      "navigationSideBar.aiAssistant",
-      "navigationSideBar.alerts",
+      "navigationSideBar.trasaShort",
       "navigationSideBar.profile",
+      "navigationSideBar.settings",
     ]);
-    expect(screen.getByTestId(NAVIGATION_HANDLES.TAB_BAR_DASHBOARD_LINK)).toHaveAttribute(
+    expect(screen.getByTestId(NAVIGATION_HANDLES.TAB_BAR_COURSES_LINK)).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -67,29 +55,23 @@ describe("MobileTabBar", () => {
       "href",
       "/profile/user-1",
     );
-  });
-
-  it("shows the unread alerts count", async () => {
-    state.unreadCount = 120;
-
-    renderTabBar();
-
-    expect(await screen.findByTestId(NAVIGATION_HANDLES.TAB_BAR_ALERTS_BADGE)).toHaveTextContent(
-      "99",
+    expect(screen.getByTestId(NAVIGATION_HANDLES.TAB_BAR_SETTINGS_LINK)).toHaveAttribute(
+      "href",
+      "/settings",
     );
   });
 
-  it("leaves out destinations the user cannot open", async () => {
-    state.permissions = [PERMISSIONS.COURSE_READ];
+  it("hides profile in support mode and leaves out courses without permission", async () => {
+    state.permissions = [];
     state.isSupportMode = true;
 
-    renderTabBar();
+    renderTabBar("/trasa");
 
     await screen.findByTestId(NAVIGATION_HANDLES.TAB_BAR);
 
-    expect(screen.queryByTestId(NAVIGATION_HANDLES.TAB_BAR_DASHBOARD_LINK)).not.toBeInTheDocument();
-    expect(screen.queryByTestId(NAVIGATION_HANDLES.TAB_BAR_ALERTS_LINK)).not.toBeInTheDocument();
+    expect(screen.queryByTestId(NAVIGATION_HANDLES.TAB_BAR_COURSES_LINK)).not.toBeInTheDocument();
     expect(screen.queryByTestId(NAVIGATION_HANDLES.TAB_BAR_PROFILE_LINK)).not.toBeInTheDocument();
-    expect(screen.getByTestId(NAVIGATION_HANDLES.TAB_BAR_COURSES_LINK)).toBeInTheDocument();
+    expect(screen.getByTestId(NAVIGATION_HANDLES.TAB_BAR_TRASA_LINK)).toBeInTheDocument();
+    expect(screen.getByTestId(NAVIGATION_HANDLES.TAB_BAR_SETTINGS_LINK)).toBeInTheDocument();
   });
 });

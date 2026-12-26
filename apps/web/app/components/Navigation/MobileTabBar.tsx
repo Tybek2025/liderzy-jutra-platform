@@ -1,10 +1,9 @@
 import { NavLink, useLocation } from "@remix-run/react";
 import { PERMISSIONS } from "@repo/shared";
-import { Bell, BookOpen, LayoutGrid, User } from "lucide-react";
+import { BookOpen, MapPin, Settings, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "~/api/queries";
-import { useUnreadAnnouncementsCount } from "~/api/queries/useUnreadAnnouncementsCount";
 import { matchesRequirement } from "~/common/permissions/permission.utils";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
@@ -24,37 +23,20 @@ type TabBarItem = {
   testId: string;
   accessRequirement?: PermissionRequirement;
   isHidden?: boolean;
-  badgeCount?: number;
-  isAccent?: boolean;
 };
 
-const MAX_BADGE_COUNT = 99;
-
 /**
- * Bottom tab bar of the phone layout (below md), always on screen: the five most used
- * destinations. The full menu stays behind the top bar's menu toggle.
+ * Bottom tab bar of the phone layout (below md), mirroring the 4-item student navigation.
  */
 export function MobileTabBar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { data: user } = useCurrentUser();
-  const { permissions } = usePermissions({ required: [PERMISSIONS.ANNOUNCEMENT_READ] });
-
-  const canViewAlerts = matchesRequirement(permissions, {
-    anyOf: [PERMISSIONS.ANNOUNCEMENT_READ],
-  });
-  const { data: unreadAnnouncements } = useUnreadAnnouncementsCount({ enabled: canViewAlerts });
+  const { permissions } = usePermissions({ required: [PERMISSIONS.COURSE_READ] });
 
   if (!user || shouldHideTopbarAndSidebar(pathname)) return null;
 
   const items: TabBarItem[] = [
-    {
-      label: t("navigationSideBar.dashboardShort"),
-      link: "/dashboard",
-      icon: LayoutGrid,
-      testId: NAVIGATION_HANDLES.TAB_BAR_DASHBOARD_LINK,
-      accessRequirement: { anyOf: [PERMISSIONS.DASHBOARD_READ] },
-    },
     {
       label: t("navigationSideBar.courses"),
       link: "/courses",
@@ -65,12 +47,10 @@ export function MobileTabBar() {
       },
     },
     {
-      label: t("navigationSideBar.alerts"),
-      link: "/notifications",
-      icon: Bell,
-      testId: NAVIGATION_HANDLES.TAB_BAR_ALERTS_LINK,
-      isHidden: !canViewAlerts,
-      badgeCount: unreadAnnouncements?.unreadCount ?? 0,
+      label: t("navigationSideBar.trasaShort"),
+      link: "/trasa",
+      icon: MapPin,
+      testId: NAVIGATION_HANDLES.TAB_BAR_TRASA_LINK,
     },
     {
       label: t("navigationSideBar.profile"),
@@ -78,6 +58,12 @@ export function MobileTabBar() {
       icon: User,
       testId: NAVIGATION_HANDLES.TAB_BAR_PROFILE_LINK,
       isHidden: Boolean(user.isSupportMode),
+    },
+    {
+      label: t("navigationSideBar.settings"),
+      link: "/settings",
+      icon: Settings,
+      testId: NAVIGATION_HANDLES.TAB_BAR_SETTINGS_LINK,
     },
   ];
 
@@ -100,7 +86,7 @@ export function MobileTabBar() {
       )}
     >
       <ul className="flex h-full">
-        {visibleItems.map(({ label, link, icon: TabIcon, testId, badgeCount, isAccent }) => (
+        {visibleItems.map(({ label, link, icon: TabIcon, testId }) => (
           <li key={link} className="min-w-0 flex-1">
             <NavLink
               to={link}
@@ -121,7 +107,6 @@ export function MobileTabBar() {
                       "relative grid h-mds-24 w-mds-48 place-items-center rounded-mds-control transition-colors duration-mds-control ease-mds-out",
                       {
                         "bg-primary-100 text-primary-700": isActive,
-                        "text-primary-500": isAccent && !isActive,
                       },
                     )}
                   >
@@ -130,14 +115,6 @@ export function MobileTabBar() {
                       strokeWidth={NAVIGATION_ICON_STROKE_WIDTH}
                       className="size-mds-icon-md"
                     />
-                    {Boolean(badgeCount) && (
-                      <span
-                        data-testid={NAVIGATION_HANDLES.TAB_BAR_ALERTS_BADGE}
-                        className="absolute -top-mds-4 right-mds-4 min-w-mds-16 rounded-full bg-error-500 px-mds-4 text-center text-mds-button-sm font-semibold leading-4 text-white"
-                      >
-                        {Math.min(badgeCount ?? 0, MAX_BADGE_COUNT)}
-                      </span>
-                    )}
                   </span>
                   <span className="max-w-full truncate">{label}</span>
                 </>

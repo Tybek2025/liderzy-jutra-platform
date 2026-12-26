@@ -8,11 +8,8 @@ import { MFAGuard } from "~/Guards/MFAGuard";
 import { RouteGuard } from "~/Guards/RouteGuard";
 import { cn } from "~/lib/utils";
 import { shouldHideTopbarAndSidebar } from "~/modules/Admin/Admin.layout";
-import { AssistantDock } from "~/modules/Assistant/AssistantDock";
 import Loader from "~/modules/common/Loader/Loader";
-import { GamificationRewardToasts } from "~/modules/Gamification/GamificationRewardToasts";
 import { SupportModeBanner } from "~/modules/SupportMode/SupportModeBanner";
-import { CommandQuickJump, TeenQuickDock, WelcomeOnboardingModal } from "~/modules/YouthUX";
 
 export default function NavigationWrapper() {
   const { data: currentUser } = useCurrentUser();
@@ -32,31 +29,24 @@ export default function NavigationWrapper() {
         {currentUser && <Navigation />}
         <MFAGuard mode="public">
           <RouteGuard>
-            <>
-              {/* Without this boundary a suspending page falls back to the root loader and unmounts the sidebar. */}
-              <Suspense
-                fallback={
-                  <div
-                    role="status"
-                    aria-busy="true"
-                    className="flex flex-1 items-center justify-center"
-                  >
-                    <Loader />
-                  </div>
-                }
-              >
-                <Outlet />
-              </Suspense>
-              {currentUser && <AssistantDock actor={currentUser} />}
-              {/* Mounted here, not per layout: rewards are mostly earned in lessons, and a remount marks pending rewards as already seen. */}
-              {currentUser && <GamificationRewardToasts />}
-            </>
+            {/* Without this boundary a suspending page falls back to the root loader and unmounts the sidebar. */}
+            <Suspense
+              fallback={
+                <div
+                  role="status"
+                  aria-busy="true"
+                  className="flex flex-1 items-center justify-center"
+                >
+                  <Loader />
+                </div>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </RouteGuard>
         </MFAGuard>
       </div>
-      {hasMobileTabBar ? <MobileTabBar /> : <TeenQuickDock />}
-      <CommandQuickJump />
-      <WelcomeOnboardingModal />
+      {hasMobileTabBar && <MobileTabBar />}
     </div>
   );
 }

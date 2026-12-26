@@ -3,6 +3,7 @@ import { useEffect, useMemo } from "react";
 
 import { useMarkPageOnboardingAsCompleted } from "~/api/mutations/useMarkPageOnboardingAsCompleted";
 import { useCurrentUserStore } from "~/modules/common/store/useCurrentUserStore";
+import { isStaffUser } from "~/utils/isStaffUser";
 
 import type { StepType } from "@reactour/tour";
 import type { OnboardingPages } from "@repo/shared";
@@ -19,21 +20,23 @@ export function useTourSetup({ steps, isLoading, hasCompletedTour, page }: UseTo
   const { mutate: markOnboardingPageAsCompleted } = useMarkPageOnboardingAsCompleted(page);
 
   const currentUser = useCurrentUserStore((state) => state.currentUser);
+  const isStaff = isStaffUser(currentUser?.roleSlugs, currentUser?.permissions);
 
   const isLastStep = useMemo(() => currentStep === steps.length - 1, [currentStep, steps]);
   const isTestEnvironment =
     import.meta.env.VITE_E2E === "true" || import.meta.env.VITE_TEST === "true";
 
+  // Disable auto-opening @reactour/tour popups for non-admin learners.
   const shouldSkipTour = useMemo(
-    () => hasCompletedTour || !currentUser || isTestEnvironment,
-    [hasCompletedTour, currentUser, isTestEnvironment],
+    () => !isStaff || hasCompletedTour || !currentUser || isTestEnvironment,
+    [isStaff, hasCompletedTour, currentUser, isTestEnvironment],
   );
 
   useEffect(() => {
-    if (isLastStep && isOpen) {
+    if (!shouldSkipTour && isLastStep && isOpen) {
       markOnboardingPageAsCompleted();
     }
-  }, [markOnboardingPageAsCompleted, isOpen, isLastStep]);
+  }, [shouldSkipTour, markOnboardingPageAsCompleted, isOpen, isLastStep]);
 
   useEffect(() => {
     if (!shouldSkipTour && setSteps) {

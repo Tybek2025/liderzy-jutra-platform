@@ -1,5 +1,6 @@
+import { Link } from "@remix-run/react";
 import { DASHBOARD_WIDGET_SIZES, PERMISSIONS, hasAnyPermission } from "@repo/shared";
-import { Download, LayoutGrid, Loader2, Settings2 } from "lucide-react";
+import { ArrowRight, Download, LayoutGrid, Loader2, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { P, match } from "ts-pattern";
@@ -24,6 +25,7 @@ import {
 import { Button } from "~/components/ui/button";
 import Loader from "~/modules/common/Loader/Loader";
 import { useDownloadSummaryReport } from "~/modules/Statistics/Admin/hooks/useDownloadSummaryReport";
+import { isStaffUser } from "~/utils/isStaffUser";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import {
@@ -35,10 +37,13 @@ import { DashboardError } from "./components/DashboardError";
 import { DashboardGrid } from "./components/DashboardGrid";
 import { WidgetPickerDialog } from "./components/WidgetPickerDialog";
 import { DashboardEditModeProvider } from "./dashboardEditContext";
+import { WidgetStudentCertificates } from "./widgets/student-certificates";
+import { WidgetStudentContinueLearning } from "./widgets/student-continue-learning";
 
 import type { DashboardLayoutItem } from "./types";
 import type { MetaFunction } from "@remix-run/react";
 import type { DashboardWidgetType } from "@repo/shared";
+
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.dashboard");
 
 type DashboardSettingsWidget = {
@@ -107,12 +112,21 @@ export default function HomeDashboardPage() {
 
   const { data: currentUser, isLoading: isCurrentUserLoading } = useCurrentUser();
   const userId = currentUser?.id;
+
+  const isStaff =
+    isStaffUser(currentUser?.roleSlugs, currentUser?.permissions) ||
+    hasAnyPermission(currentUser?.permissions ?? [], [
+      PERMISSIONS.STATISTICS_READ,
+      PERMISSIONS.REPORT_READ,
+      PERMISSIONS.MANAGED_GROUP_RESULTS_READ,
+    ]);
+
   const {
     data: dashboardSettings,
     isLoading,
     isError,
     refetch: refetchDashboardSettings,
-  } = useDashboardSettings(userId);
+  } = useDashboardSettings(isStaff ? userId : undefined);
   const { mutate: updateDashboardSettings } = useUpdateDashboardSettings();
   const { mutate: resetDashboardSettings, isPending: isRestoringDefault } =
     useResetDashboardSettings();
@@ -127,12 +141,12 @@ export default function HomeDashboardPage() {
     (widget) => widget.visible !== false,
   );
   useEffect(() => {
-    if (!dashboardSettings || !userId) return;
+    if (!dashboardSettings || !userId || !isStaff) return;
     const userLayout = createLayout(dashboardSettings.layout.widgets, dashboardSettings.catalog);
     setSavedWidgets(userLayout);
     setDraftWidgets(cloneLayout(userLayout));
     setHydratedUserId(userId);
-  }, [dashboardSettings, userId]);
+  }, [dashboardSettings, isStaff, userId]);
 
   const handleStartEditing = () => setIsEditing(true);
 
@@ -167,8 +181,71 @@ export default function HomeDashboardPage() {
     });
   };
 
+  if (isCurrentUserLoading) {
+    return (
+      <PageWrapper className="min-w-0">
+        <div className="flex min-h-80 items-center justify-center">
+          <Loader />
+        </div>
+      </PageWrapper>
+    );
+  }
+
+  if (!isStaff) {
+    return (
+      <PageWrapper className="min-w-0">
+        <div className="mx-auto w-full max-w-6xl space-y-6">
+          <header
+            className="relative overflow-hidden rounded-2xl text-white shadow-sm"
+            style={{
+              background: "linear-gradient(125deg, #2E1C2E 0%, #3A2046 52%, #3C22A9 100%)",
+            }}
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-[#6C5CFF]/25 blur-3xl"
+            />
+            <div className="relative flex flex-col gap-4 px-6 py-5 sm:px-8 sm:py-6 md:min-h-[140px] md:flex-row md:items-center md:justify-between">
+              <div className="space-y-1.5">
+                <h1 className="font-mds-display text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
+                  {currentUser?.firstName
+                    ? `Cześć, ${currentUser.firstName}!`
+                    : "Twoja nauka w Liderach Jutra"}
+                </h1>
+                <p className="text-sm text-white/80 sm:text-[0.95rem]">
+                  Wróć do rozpoczętych kursów albo sprawdź zdobyte certyfikaty.
+                </p>
+              </div>
+              <Button
+                asChild
+                size="lg"
+                className="h-11 shrink-0 rounded-xl bg-white px-5 font-semibold text-[#2E1C2E] shadow-md transition hover:bg-white/90"
+              >
+                <Link to="/courses">
+                  Przejdź do wszystkich kursów
+                  <ArrowRight className="ml-2 size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          </header>
+
+          <DashboardEditModeProvider isEditing={false}>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <div className="min-h-[320px] lg:h-[400px]">
+                <WidgetStudentContinueLearning widgetSize={DASHBOARD_WIDGET_SIZES.TWO_BY_TWO} />
+              </div>
+              <div className="min-h-[320px] lg:h-[400px]">
+                <WidgetStudentCertificates widgetSize={DASHBOARD_WIDGET_SIZES.TWO_BY_TWO} />
+              </div>
+            </div>
+          </DashboardEditModeProvider>
+        </div>
+      </PageWrapper>
+    );
+  }
+
   const isLayoutHydrated = Boolean(dashboardSettings && userId && hydratedUserId === userId);
-  const isDashboardLoading = isCurrentUserLoading || isLoading || (!isError && !isLayoutHydrated);
+  const isDashboardLoading = isLoading || (!isError && !isLayoutHydrated);
 
   return (
     <PageWrapper className="min-w-0">

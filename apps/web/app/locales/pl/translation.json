@@ -1334,7 +1334,10 @@
     "startGuide": "Jak to działa",
     "growthToolsGroup": "Narzędzia rozwoju",
     "trasaGroup": "Trasa 2027 i Badanie",
-    "adminTrasaHub": "Centrum Trasy 2027 (QR)"
+    "adminTrasaHub": "Centrum Trasy 2027 (QR)",
+    "profileAndCertificates": "Profil i certyfikaty",
+    "trasaShort": "Trasa",
+    "partnerGiftsShort": "Gifty"
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",

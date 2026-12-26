@@ -119,10 +119,30 @@ export async function seedLiderzyJutraCourses() {
 
       const existingCourses = await db
         .select({
+          id: courses.id,
           title: sql<string>`COALESCE(${courses.title}->>${courses.baseLanguage}, ${courses.title}->>'pl', ${courses.title}->>'en')`,
+          thumbnailS3Key: courses.thumbnailS3Key,
         })
         .from(courses)
         .where(eq(courses.tenantId, tenant.id));
+
+      // Backfill cover thumbnails for existing seeded courses that don't have one yet
+      for (const courseData of liderzyJutraCourses) {
+        if (!courseData.thumbnailS3Key) continue;
+        const existing = existingCourses.find((c) => c.title === courseData.title);
+        if (existing && !existing.thumbnailS3Key) {
+          await db
+            .update(courses)
+            .set({
+              thumbnailS3Key: courseData.thumbnailS3Key,
+              thumbnailPositionY: courseData.thumbnailPositionY ?? 50,
+            })
+            .where(eq(courses.id, existing.id));
+          console.log(
+            `Tenant ${tenant.host}: backfilled thumbnail for "${courseData.title}" -> ${courseData.thumbnailS3Key}.`,
+          );
+        }
+      }
 
       const existingTitles = new Set(existingCourses.map((c) => c.title));
       const coursesToCreate = liderzyJutraCourses.filter((c) => !existingTitles.has(c.title));

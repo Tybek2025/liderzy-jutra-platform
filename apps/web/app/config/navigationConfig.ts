@@ -1,4 +1,6 @@
-import { PERMISSIONS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import { PERMISSIONS } from "@repo/shared";
+
+import { isStaffUser } from "~/utils/isStaffUser";
 
 import { NAVIGATION_HANDLES } from "../../e2e/data/navigation/handles";
 
@@ -54,160 +56,131 @@ export const getNavigationConfig = (
   isForumEnabled = false,
   // Tenants are managed only by the managing tenant's admins, and never in support mode.
   canManageTenants = false,
+  currentUserId?: string,
 ): NavigationGroups[] => {
-  const isAnyContentFeatureEnabled = isQAEnabled || isNewsEnabled || isArticlesEnabled;
+  const isStaff = isStaffUser(roleSlugs);
+  const isAnyContentFeatureEnabled =
+    isStaff && (isQAEnabled || isNewsEnabled || isArticlesEnabled);
 
-  // AI features requiring external LLM APIs are intentionally disabled to avoid API keys & costs.
-  void roleSlugs;
-  void SYSTEM_ROLE_SLUGS;
+  const studentItems: NavigationItem[] = [
+    {
+      label: t("navigationSideBar.courses"),
+      path: "courses",
+      iconName: "Course",
+      accessRequirement: {
+        anyOf: [PERMISSIONS.COURSE_READ, PERMISSIONS.MANAGED_GROUP_RESULTS_READ],
+      },
+      testId: NAVIGATION_HANDLES.COURSES_LINK,
+    },
+    ...(currentUserId
+      ? ([
+          {
+            label: t("navigationSideBar.profileAndCertificates"),
+            path: `profile/${currentUserId}`,
+            iconName: "Award",
+            testId: NAVIGATION_HANDLES.PROFILE_LINK,
+          },
+        ] satisfies NavigationItem[])
+      : []),
+    {
+      label: t("navigationSideBar.trasa"),
+      path: "trasa",
+      iconName: "MapPin",
+      testId: NAVIGATION_HANDLES.TRASA_LINK,
+    },
+    {
+      label: t("navigationSideBar.partnerGiftsShort"),
+      path: "gifty",
+      iconName: "Gift",
+      testId: NAVIGATION_HANDLES.PARTNER_GIFTS_LINK,
+    },
+  ];
+
+  const staffPrimaryItems: NavigationItem[] = [
+    {
+      label: t("navigationSideBar.dashboard"),
+      path: "dashboard",
+      iconName: "Dashboard",
+      accessRequirement: {
+        anyOf: [PERMISSIONS.DASHBOARD_READ],
+      },
+      testId: NAVIGATION_HANDLES.DASHBOARD_LINK,
+    },
+    {
+      label: t("navigationSideBar.courses"),
+      path: "courses",
+      iconName: "Course",
+      accessRequirement: {
+        anyOf: [PERMISSIONS.COURSE_READ, PERMISSIONS.MANAGED_GROUP_RESULTS_READ],
+      },
+      testId: NAVIGATION_HANDLES.COURSES_LINK,
+    },
+    ...(isLearningPathsEnabled && shouldShowLearningPaths
+      ? ([
+          {
+            label: t("navigationSideBar.learningPaths"),
+            path: "development-paths",
+            iconName: "Route",
+            testId: NAVIGATION_HANDLES.LEARNING_PATHS_LINK,
+          },
+        ] satisfies NavigationItem[])
+      : []),
+    {
+      label: t("navigationSideBar.trasa"),
+      path: "trasa",
+      iconName: "MapPin",
+      testId: NAVIGATION_HANDLES.TRASA_LINK,
+    },
+    {
+      label: t("navigationSideBar.partnerGiftsShort"),
+      path: "gifty",
+      iconName: "Gift",
+      testId: NAVIGATION_HANDLES.PARTNER_GIFTS_LINK,
+    },
+    ...(isCompetenciesEnabled
+      ? ([
+          {
+            label: t("competencies.title"),
+            path: "competencies",
+            iconName: "Milestone",
+            accessRequirement: routeAccessConfig.competencies,
+          },
+        ] satisfies NavigationItem[])
+      : []),
+    ...(isLeaderboardsEnabled
+      ? ([
+          {
+            label: t("navigationSideBar.leaderboards"),
+            path: "leaderboards",
+            iconName: "Medal",
+            testId: NAVIGATION_HANDLES.LEADERBOARDS_LINK,
+          },
+        ] satisfies NavigationItem[])
+      : []),
+    ...(isForumEnabled
+      ? ([
+          {
+            label: t("navigationSideBar.forum"),
+            path: "forum",
+            iconName: "MessageSquareText",
+            testId: NAVIGATION_HANDLES.FORUM_LINK,
+          },
+        ] satisfies NavigationItem[])
+      : []),
+    {
+      label: t("navigationSideBar.reports"),
+      path: "reports",
+      iconName: "FileChartColumnIncreasing",
+      accessRequirement: routeAccessConfig.reports,
+    },
+  ];
 
   return [
     {
       title: t("navigationSideBar.courses"),
       isExpandable: false,
       testId: NAVIGATION_HANDLES.COURSES_GROUP,
-      items: [
-        {
-          label: t("navigationSideBar.startGuide"),
-          path: "start",
-          iconName: "BookOpen",
-          testId: NAVIGATION_HANDLES.START_GUIDE_LINK,
-        },
-        {
-          label: t("navigationSideBar.dashboard"),
-          path: "dashboard",
-          iconName: "Dashboard",
-          accessRequirement: {
-            anyOf: [PERMISSIONS.DASHBOARD_READ],
-          },
-          testId: NAVIGATION_HANDLES.DASHBOARD_LINK,
-        },
-        {
-          label: t("navigationSideBar.courses"),
-          path: "courses",
-          iconName: "Course",
-          accessRequirement: {
-            anyOf: [PERMISSIONS.COURSE_READ, PERMISSIONS.MANAGED_GROUP_RESULTS_READ],
-          },
-          testId: NAVIGATION_HANDLES.COURSES_LINK,
-        },
-        ...(isLearningPathsEnabled && shouldShowLearningPaths
-          ? ([
-              {
-                label: t("navigationSideBar.learningPaths"),
-                path: "development-paths",
-                iconName: "Route",
-                testId: NAVIGATION_HANDLES.LEARNING_PATHS_LINK,
-              },
-            ] as NavigationItem[])
-          : []),
-        {
-          label: t("navigationSideBar.portfolio"),
-          path: "portfolio",
-          iconName: "Award",
-          testId: NAVIGATION_HANDLES.PORTFOLIO_LINK,
-        },
-        {
-          label: t("navigationSideBar.partnerGifts"),
-          path: "gifty",
-          iconName: "Gift",
-          testId: NAVIGATION_HANDLES.PARTNER_GIFTS_LINK,
-        },
-        ...(isCompetenciesEnabled
-          ? ([
-              {
-                label: t("competencies.title"),
-                path: "competencies",
-                iconName: "Milestone",
-                accessRequirement: routeAccessConfig.competencies,
-              },
-            ] satisfies NavigationItem[])
-          : []),
-        ...(isLeaderboardsEnabled
-          ? ([
-              {
-                label: t("navigationSideBar.leaderboards"),
-                path: "leaderboards",
-                iconName: "Medal",
-                testId: NAVIGATION_HANDLES.LEADERBOARDS_LINK,
-              },
-            ] satisfies NavigationItem[])
-          : []),
-        ...(isForumEnabled
-          ? ([
-              {
-                label: t("navigationSideBar.forum"),
-                path: "forum",
-                iconName: "MessageSquareText",
-                testId: NAVIGATION_HANDLES.FORUM_LINK,
-              },
-            ] satisfies NavigationItem[])
-          : []),
-        {
-          label: t("navigationSideBar.reports"),
-          path: "reports",
-          iconName: "FileChartColumnIncreasing",
-          accessRequirement: routeAccessConfig.reports,
-        },
-      ],
-    },
-    {
-      title: t("navigationSideBar.growthToolsGroup"),
-      icon: "Sparkles",
-      isExpandable: true,
-      testId: NAVIGATION_HANDLES.GROWTH_TOOLS_GROUP,
-      items: [
-        {
-          label: t("navigationSideBar.mentoring"),
-          path: "mentoring",
-          iconName: "Compass",
-          testId: NAVIGATION_HANDLES.MENTORING_LINK,
-        },
-        {
-          label: t("navigationSideBar.futureSkills"),
-          path: "future-skills",
-          iconName: "Sparkles",
-          testId: NAVIGATION_HANDLES.FUTURE_SKILLS_LINK,
-        },
-        {
-          label: t("navigationSideBar.quests"),
-          path: "quests",
-          iconName: "Zap",
-          testId: NAVIGATION_HANDLES.QUESTS_LINK,
-        },
-        {
-          label: t("navigationSideBar.focusLab"),
-          path: "focus-lab",
-          iconName: "Timer",
-          testId: NAVIGATION_HANDLES.FOCUS_LAB_LINK,
-        },
-        {
-          label: t("navigationSideBar.projects"),
-          path: "projects",
-          iconName: "FolderKanban",
-          testId: NAVIGATION_HANDLES.PROJECTS_LINK,
-        },
-      ],
-    },
-    {
-      title: t("navigationSideBar.trasaGroup"),
-      icon: "MapPin",
-      isExpandable: true,
-      testId: NAVIGATION_HANDLES.TRASA_GROUP,
-      items: [
-        {
-          label: t("navigationSideBar.trasa"),
-          path: "trasa",
-          iconName: "MapPin",
-          testId: NAVIGATION_HANDLES.TRASA_LINK,
-        },
-        {
-          label: t("navigationSideBar.trasaSurvey"),
-          path: "badanie",
-          iconName: "QrCode",
-          testId: NAVIGATION_HANDLES.TRASA_SURVEY_LINK,
-        },
-      ],
+      items: isStaff ? staffPrimaryItems : studentItems,
     },
     ...(isAnyContentFeatureEnabled
       ? ([

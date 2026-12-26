@@ -1329,7 +1329,10 @@
     "startGuide": "How it works",
     "growthToolsGroup": "Growth Tools",
     "trasaGroup": "2027 Tour & Survey",
-    "adminTrasaHub": "2027 Tour Command Center"
+    "adminTrasaHub": "2027 Tour Command Center",
+    "profileAndCertificates": "Profile & certificates",
+    "trasaShort": "Tour",
+    "partnerGiftsShort": "Gifts"
   },
   "microsoftCalendar": {
     "title": "Microsoft Calendar",

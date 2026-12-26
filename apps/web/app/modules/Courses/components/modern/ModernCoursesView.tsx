@@ -1,245 +1,278 @@
 import { Link } from "@remix-run/react";
-import { PERMISSIONS } from "@repo/shared";
+import { PERMISSIONS, stripHtmlTags } from "@repo/shared";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, PlusIcon } from "lucide-react";
-import { type Ref, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, Award, BookOpen, Check, Clock, Play, PlusIcon } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { match } from "ts-pattern";
 
 import {
+  useAvailableCourses,
   useCurrentUser,
-  courseQueryOptions,
   useInfiniteAvailableCourseCategories,
-  useInfiniteAvailableCourses,
-  useInfiniteStudentCourses,
-  useStudentCourses,
 } from "~/api/queries";
-import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
-import { useTopCourses } from "~/api/queries/useTopCourses";
+import { studentCoursesQueryOptions } from "~/api/queries/useStudentCourses";
+import { studentDashboardSummaryQueryOptions } from "~/api/queries/useStudentDashboardSummary";
+import DefaultPhotoCourse from "~/assets/svgs/default-photo-course.svg";
 import { PageWrapper } from "~/components/PageWrapper";
 import { Button } from "~/components/ui/button";
-import { COURSES_TABLE_PERMISSIONS } from "~/config/routeAccessConfig";
-import { useDebounce } from "~/hooks/useDebounce";
+import { Skeleton } from "~/components/ui/skeleton";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
 import { ADD_COURSE_FROM_CATALOGUE_PATH } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
-import { ContentMarketplaceCoursesRow } from "~/modules/ContentMarketplace/components/ContentMarketplaceCoursesRow";
 import {
   COURSES_VIEW_ACTIONS_CLASS_NAME,
-  COURSES_VIEW_TOGGLE_CORNER_CLASS_NAME,
   CoursesViewToggle,
 } from "~/modules/Courses/components/CoursesViewToggle";
 import { CreateCourseButton } from "~/modules/Courses/components/CreateCourseButton";
 import { COURSES_VIEWS } from "~/modules/Courses/utils/coursesView";
-import { sumChapterDisplayDurations } from "~/modules/Courses/utils/formatDuration";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { CERTIFICATES_SECTION_ID } from "~/modules/Profile/Certificates/certificates.constants";
 
 import { COURSES_PAGE_HANDLES } from "../../../../../e2e/data/courses/handles";
 
 import { AddCategoryRow } from "./admin/AddCategoryRow";
-import { AddCourseToCategoryButton } from "./admin/AddCourseToCategoryButton";
-import { FeaturedCourseDialog } from "./admin/FeaturedCourseDialog";
-import { CourseCatalogToolbar } from "./CourseCatalogToolbar";
-import HeroBanner from "./HeroBanner";
-import HeroBannerSkeleton from "./HeroBannerSkeleton";
-import ModernCourseCarousel from "./ModernCourseCarousel";
-import ModernCourseRowSkeleton from "./ModernCourseRowSkeleton";
-import TopCoursesCarousel from "./TopCoursesCarousel";
+import { formatDuration } from "./utils";
 
-import type { GetAllCategoriesResponse } from "~/api/generated-api";
+import type {
+  GetAvailableCoursesResponse,
+  GetStudentCoursesResponse,
+} from "~/api/generated-api";
 
-const COURSE_PAGE_SIZE = 5;
-const CATEGORY_PAGE_SIZE = 4;
-// The toolbar lists every category at once; rows keep loading four at a time.
+const ALL_CATEGORIES_FILTER = "__all__";
 const TOOLBAR_CATEGORY_PAGE_SIZE = 100;
-const COMPLETED_COURSES_ANCHOR_ID = "completed-courses";
 
-type CourseCompletionProgress = {
-  id: string;
-  isCompleted: boolean;
-  progressPercentage: number;
-};
-
-const isCourseCompleted = (course: CourseCompletionProgress) => course.isCompleted;
-
-const getProgressByCourseId = (courses: CourseCompletionProgress[]) =>
-  courses.reduce<Record<string, number | undefined>>((progress, course) => {
-    progress[course.id] = course.progressPercentage;
-    return progress;
-  }, {});
-
-const getCategoryAnchorId = (categoryId: string) => `catalog-category-${categoryId}`;
-
-// Search results are counted per search term, so counts from an earlier term never leak into the next.
-const getResultCountKey = (searchTitle: string, categoryId: string) =>
-  `${categoryId}:${searchTitle}`;
-
-type CategoryCoursesRowProps = {
-  category: GetAllCategoriesResponse["data"][number];
-  progressByCourseId: Record<string, number | undefined>;
-  userId?: string;
-  rowRef?: Ref<HTMLElement>;
-  canAddCourses: boolean;
-  searchTitle: string;
-  onResultCountChange: (searchTitle: string, categoryId: string, count: number) => void;
-};
+type CatalogCourse =
+  | GetAvailableCoursesResponse["data"][number]
+  | GetStudentCoursesResponse["data"][number];
 
 type PendingCategory = { id: string; title: string };
 
-type HeroCourse = {
-  id: string;
+type CategoryFilterOption = {
   title: string;
-  thumbnailUrl?: string | null;
-  trailerUrl?: string | null;
-  estimatedDurationMinutes?: number;
-  lessonCount?: number;
+  count: number;
+};
+
+type NextLessonInfo = {
+  lessonId: string;
   slug: string;
 };
 
-const CategoryCoursesRow = ({
-  category,
-  progressByCourseId,
-  userId,
-  rowRef,
-  canAddCourses,
-  searchTitle,
-  onResultCountChange,
-}: CategoryCoursesRowProps) => {
-  const { language } = useLanguageStore();
-  const prefetchedAfterPageRef = useRef(0);
-  const hasNextPageRef = useRef(false);
-  const isCoursePageFetchQueuedRef = useRef(false);
-  const previousVisibleCourseCountRef = useRef<number | null>(null);
-  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useInfiniteAvailableCourses(
-      {
-        category: category.title,
-        language,
-        userId,
-        ...(searchTitle && { title: searchTitle }),
-      },
-      COURSE_PAGE_SIZE,
-      { notifyOnChangeProps: ["data", "isLoading", "hasNextPage", "isFetchingNextPage"] },
-    );
-  const fetchNextPageRef = useRef(fetchNextPage);
-
-  useEffect(() => {
-    hasNextPageRef.current = hasNextPage;
-    fetchNextPageRef.current = fetchNextPage;
-  }, [fetchNextPage, hasNextPage]);
-
-  const courses = useMemo(
-    () => data?.pages.flatMap((page) => page.data).filter((course) => !course.enrolled) ?? [],
-    [data],
-  );
-  const loadedCoursePages = data?.pages.length ?? 0;
-  const isSearching = searchTitle.length > 0;
-  const anchorId = getCategoryAnchorId(category.id);
-
-  useEffect(() => {
-    if (isLoading) return;
-
-    onResultCountChange(searchTitle, category.id, courses.length);
-  }, [category.id, courses.length, isLoading, onResultCountChange, searchTitle]);
-  const watchedSlideIndex = loadedCoursePages > 1 ? courses.length - 1 : undefined;
-
-  const prefetchNextPageAfter = useCallback((currentPage: number) => {
-    if (prefetchedAfterPageRef.current >= currentPage) return;
-    if (!hasNextPageRef.current) return;
-    if (isCoursePageFetchQueuedRef.current) return;
-
-    prefetchedAfterPageRef.current = currentPage;
-    isCoursePageFetchQueuedRef.current = true;
-
-    requestAnimationFrame(() => {
-      void fetchNextPageRef.current().finally(() => {
-        isCoursePageFetchQueuedRef.current = false;
-      });
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!data?.pages.length) return;
-
-    prefetchNextPageAfter(1);
-  }, [data?.pages.length, prefetchNextPageAfter]);
-
-  useEffect(() => {
-    if (!data?.pages.length) return;
-
-    const previousVisibleCourseCount = previousVisibleCourseCountRef.current;
-    previousVisibleCourseCountRef.current = courses.length;
-
-    if (previousVisibleCourseCount === null) return;
-    if (courses.length > previousVisibleCourseCount) return;
-
-    prefetchNextPageAfter(loadedCoursePages);
-  }, [courses.length, data?.pages.length, loadedCoursePages, prefetchNextPageAfter]);
-
-  const handleWatchedSlideVisible = useCallback(
-    (slideIndex: number) => {
-      const visiblePage = Math.floor(slideIndex / COURSE_PAGE_SIZE) + 1;
-
-      prefetchNextPageAfter(visiblePage);
-    },
-    [prefetchNextPageAfter],
-  );
-
-  if (isLoading) {
-    return <ModernCourseRowSkeleton title={category.title} />;
+const formatPolishCoursesSubtitle = (count: number): string => {
+  if (count <= 0) {
+    return "Krótkie, praktyczne kursy dla młodych liderek i liderów — zacznij w 1 kliknięcie.";
   }
 
-  // While searching, rows without matches collapse, even the admin's empty rows with "Add course".
-  // The placeholder stays for the scroll anchor and the next-page observer; its negative margin
-  // cancels one of the 48px gaps around it, so hidden rows leave no extra space.
-  if (!courses.length && (!canAddCourses || isSearching)) {
-    return (
-      <div
-        id={anchorId}
-        ref={rowRef as Ref<HTMLDivElement>}
-        className="-mt-mds-48 h-0 scroll-mt-[calc(var(--top-bar-height)+var(--mds-space-24))]"
-      />
-    );
+  if (count === 1) {
+    return "Rozpocznij krótki kurs praktyczny i zdobądź certyfikat ukończenia.";
   }
+
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  const noun =
+    mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+      ? `${count} krótkie kursy praktyczne`
+      : `${count} krótkich kursów praktycznych`;
+
+  return `Wybierz jeden z ${noun} i zdobądź certyfikat ukończenia.`;
+};
+
+const getCourseHref = (course: CatalogCourse, nextLesson?: NextLessonInfo): string => {
+  if (nextLesson?.lessonId && course.enrolled && !course.isCompleted) {
+    return `/course/${nextLesson.slug || course.slug || course.id}/lesson/${nextLesson.lessonId}`;
+  }
+
+  return `/course/${course.slug || course.id}`;
+};
+
+type CatalogCourseCardProps = {
+  course: CatalogCourse;
+  nextLesson?: NextLessonInfo;
+  canManageCourses: boolean;
+  lessonsLabel?: string;
+};
+
+const CatalogCourseCard = ({
+  course,
+  nextLesson,
+  canManageCourses,
+  lessonsLabel,
+}: CatalogCourseCardProps) => {
+  const roundedProgress = Math.min(100, Math.max(0, Math.round(course.progressPercentage ?? 0)));
+  const isCompleted = Boolean(course.isCompleted || roundedProgress >= 100);
+  const isInProgress = Boolean(course.enrolled && roundedProgress > 0 && !isCompleted);
+  const durationLabel = formatDuration(course.estimatedDurationMinutes);
+  const metaParts = [durationLabel, lessonsLabel].filter(Boolean).join(" · ");
+  const plainDescription = useMemo(
+    () => (course.description ? stripHtmlTags(course.description).trim() : ""),
+    [course.description],
+  );
+  const detailHref = `/course/${course.slug || course.id}`;
+  const actionHref = getCourseHref(course, nextLesson);
+  const showAdminStatusBadge = canManageCourses && course.status && course.status !== "published";
+
+  const statusLabel = course.status === "private" ? "Prywatny" : "Szkic";
 
   return (
-    <ModernCourseCarousel
-      title={category.title}
-      courses={courses}
-      progressByCourseId={progressByCourseId}
-      hasNextPage={hasNextPage}
-      isFetchingNextPage={isFetchingNextPage}
-      fetchNextPage={fetchNextPage}
-      watchSlideIndex={watchedSlideIndex}
-      onWatchedSlideVisible={handleWatchedSlideVisible}
-      rowRef={rowRef}
-      anchorId={anchorId}
-      headerAction={
-        canAddCourses && (
-          <AddCourseToCategoryButton categoryId={category.id} categoryTitle={category.title} />
-        )
-      }
-    />
+    <article
+      data-testid={COURSES_PAGE_HANDLES.courseCard(course.title)}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3C22A9]/30 hover:shadow-md"
+    >
+      <Link
+        to={detailHref}
+        className="relative block aspect-video w-full overflow-hidden bg-[#2E1C2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C22A9] focus-visible:ring-offset-2"
+      >
+        <img
+          src={course.thumbnailUrl || DefaultPhotoCourse}
+          alt={course.title}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          onError={(event) => {
+            (event.currentTarget as HTMLImageElement).src = DefaultPhotoCourse;
+          }}
+        />
+
+        {(isCompleted || showAdminStatusBadge) && (
+          <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
+            {isCompleted && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm">
+                <Check className="size-3.5" aria-hidden="true" />
+                Ukończono
+              </span>
+            )}
+            {showAdminStatusBadge && (
+              <span className="inline-flex items-center rounded-full bg-neutral-900/85 px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm">
+                {statusLabel}
+              </span>
+            )}
+          </div>
+        )}
+      </Link>
+
+      <div className="flex flex-1 flex-col p-5">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          {course.category ? (
+            <span className="inline-flex max-w-full truncate rounded-full bg-[#3C22A9]/10 px-2.5 py-0.5 text-xs font-semibold text-[#3C22A9]">
+              {course.category}
+            </span>
+          ) : (
+            <span />
+          )}
+
+          {metaParts && (
+            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-neutral-500">
+              {durationLabel ? (
+                <Clock className="size-3.5" aria-hidden="true" />
+              ) : (
+                <BookOpen className="size-3.5" aria-hidden="true" />
+              )}
+              {metaParts}
+            </span>
+          )}
+        </div>
+
+        <h3 className="line-clamp-2 text-[1.0625rem] font-semibold leading-snug text-neutral-950">
+          <Link
+            to={detailHref}
+            className="transition-colors hover:text-[#3C22A9] focus-visible:outline-none focus-visible:underline"
+          >
+            {course.title}
+          </Link>
+        </h3>
+
+        {plainDescription && (
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-600">
+            {plainDescription}
+          </p>
+        )}
+
+        {isInProgress && (
+          <div className="mt-3 space-y-1.5">
+            <div className="flex items-center justify-between text-xs font-medium">
+              <span className="text-neutral-500">Postęp</span>
+              <span className="font-semibold text-[#3C22A9]">{roundedProgress}%</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label={course.title}
+              aria-valuenow={roundedProgress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="h-1.5 overflow-hidden rounded-full bg-neutral-100"
+            >
+              <div
+                className="h-full rounded-full bg-[#3C22A9] transition-all duration-300"
+                style={{ width: `${roundedProgress}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="mt-auto pt-4">
+          {isCompleted ? (
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 w-full rounded-xl border-emerald-200 bg-emerald-50/70 font-semibold text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800"
+            >
+              <Link to={detailHref}>
+                <Check className="mr-1.5 size-4" aria-hidden="true" />
+                Powtórz kurs
+              </Link>
+            </Button>
+          ) : isInProgress ? (
+            <Button
+              asChild
+              className="h-10 w-full rounded-xl bg-[#3C22A9] font-semibold text-white hover:bg-[#311b8d]"
+            >
+              <Link to={actionHref}>
+                <Play className="mr-1.5 size-4 fill-current" aria-hidden="true" />
+                Kontynuuj naukę
+              </Link>
+            </Button>
+          ) : (
+            <Button
+              asChild
+              className="h-10 w-full rounded-xl bg-[#3C22A9] font-semibold text-white hover:bg-[#311b8d]"
+            >
+              <Link to={detailHref}>
+                {canManageCourses ? "Otwórz kurs" : "Rozpocznij kurs"}
+                <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
+        </div>
+      </div>
+    </article>
   );
 };
 
+const CoursesGridSkeleton = () => (
+  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {Array.from({ length: 6 }).map((_, index) => (
+      <div
+        key={index}
+        className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm"
+      >
+        <Skeleton className="aspect-video w-full rounded-none" />
+        <div className="space-y-3 p-5">
+          <Skeleton className="h-5 w-28 rounded-full" />
+          <Skeleton className="h-5 w-5/6" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 const ModernCoursesView = () => {
   const { t } = useTranslation();
-
   const { language } = useLanguageStore();
   const { data: currentUser } = useCurrentUser();
-  const { data: globalSettings } = useGlobalSettings();
-  const featuredCourseId = globalSettings?.featuredCourseId ?? null;
-  const { data: featuredCourse, isLoading: isFeaturedCourseLoading } = useQuery({
-    ...courseQueryOptions(featuredCourseId ?? "", language),
-    enabled: Boolean(featuredCourseId),
-  });
-  const { hasAccess: canManageFeaturedCourse } = usePermissions({
-    required: PERMISSIONS.SETTINGS_MANAGE,
-  });
-  const { hasAccess: canOpenCoursesTable } = usePermissions({
-    required: COURSES_TABLE_PERMISSIONS,
+
+  const { hasAccess: canManageCourses } = usePermissions({
+    required: [PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN, PERMISSIONS.COURSE_CREATE],
   });
   const { hasAccess: canManageCategories } = usePermissions({
     required: PERMISSIONS.CATEGORY_MANAGE,
@@ -247,497 +280,378 @@ const ModernCoursesView = () => {
   const { hasAccess: canCreateCourse } = usePermissions({
     required: PERMISSIONS.COURSE_CREATE,
   });
-  const [pendingCategories, setPendingCategories] = useState<PendingCategory[]>([]);
-  const [isFeaturedDialogOpen, setIsFeaturedDialogOpen] = useState(false);
-  const [searchValue, setSearchValue] = useState("");
-  const searchTitle = useDebounce(searchValue.trim(), 300);
-  const isSearching = searchTitle.length > 0;
-  const [pendingCategoryId, setPendingCategoryId] = useState<string | null>(null);
-  const [isCompletedScrollPending, setIsCompletedScrollPending] = useState(false);
-  const [resultCounts, setResultCounts] = useState<Record<string, number>>({});
-
-  const handleResultCountChange = useCallback(
-    (rowSearchTitle: string, categoryId: string, count: number) => {
-      const key = getResultCountKey(rowSearchTitle, categoryId);
-
-      setResultCounts((current) =>
-        current[key] === count ? current : { ...current, [key]: count },
-      );
-    },
-    [],
-  );
-
-  const { data: availableHeroCoursesData, isLoading: isAvailableHeroCoursesLoading } =
-    useInfiniteAvailableCourses(
-      {
-        language,
-        userId: currentUser?.id,
-      },
-      COURSE_PAGE_SIZE,
-    );
-
-  const { data: topCourses, isLoading: isTopCoursesLoading } = useTopCourses({
-    limit: 5,
-    days: 30,
-    language,
+  const { hasAccess: canReadAssignedCourses } = usePermissions({
+    required: PERMISSIONS.COURSE_READ_ASSIGNED,
   });
 
-  const {
-    data: studentCoursesData,
-    isLoading: isStudentCoursesLoading,
-    hasNextPage: hasNextStudentCoursesPage,
-    isFetchingNextPage: isFetchingNextStudentCoursesPage,
-    fetchNextPage: fetchNextStudentCoursesPage,
-  } = useInfiniteStudentCourses({ language }, COURSE_PAGE_SIZE);
+  const [selectedCategory, setSelectedCategory] = useState<string>(ALL_CATEGORIES_FILTER);
+  const [pendingCategories, setPendingCategories] = useState<PendingCategory[]>([]);
 
-  const {
-    data: categoriesData,
-    isLoading: isCategoriesLoading,
-    hasNextPage: hasNextCategoriesPage,
-    isFetchingNextPage: isFetchingNextCategoriesPage,
-    fetchNextPage: fetchNextCategoriesPage,
-  } = useInfiniteAvailableCourseCategories(
-    { language, userId: currentUser?.id },
-    CATEGORY_PAGE_SIZE,
+  const { data: availableCourses, isLoading: isAvailableCoursesLoading } = useAvailableCourses({
+    language,
+    userId: currentUser?.id,
+  });
+
+  const { data: studentCourses, isLoading: isStudentCoursesLoading } = useQuery(
+    studentCoursesQueryOptions(
+      { language },
+      { enabled: Boolean(currentUser) && canReadAssignedCourses },
+    ),
   );
 
-  const categories = useMemo(
-    () =>
-      categoriesData?.pages
-        .flatMap((page) => page.data)
-        .sort((a, b) => a.title.localeCompare(b.title)) ?? [],
-    [categoriesData],
-  );
+  const { data: studentSummary } = useQuery({
+    ...studentDashboardSummaryQueryOptions(language),
+    enabled: Boolean(currentUser) && canReadAssignedCourses,
+  });
 
-  const { data: toolbarCategoriesData } = useInfiniteAvailableCourseCategories(
+  const { data: categoriesData } = useInfiniteAvailableCourseCategories(
     { language, userId: currentUser?.id },
     TOOLBAR_CATEGORY_PAGE_SIZE,
   );
-
-  const toolbarCategories = useMemo(
-    () =>
-      (toolbarCategoriesData?.pages.flatMap((page) => page.data) ?? [])
-        .map(({ id, title }) => ({ id, title }))
-        .sort((first, second) => first.title.localeCompare(second.title)),
-    [toolbarCategoriesData],
-  );
-
-  // A chip's row may not be loaded yet (rows arrive four at a time), so keep loading until it exists.
-  useEffect(() => {
-    if (!pendingCategoryId) return;
-
-    const row = document.getElementById(getCategoryAnchorId(pendingCategoryId));
-    if (row) {
-      row.scrollIntoView({ behavior: "smooth", block: "start" });
-      setPendingCategoryId(null);
-      return;
-    }
-
-    if (!hasNextCategoriesPage) {
-      setPendingCategoryId(null);
-      return;
-    }
-
-    if (!isFetchingNextCategoriesPage) void fetchNextCategoriesPage();
-  }, [
-    categories,
-    fetchNextCategoriesPage,
-    hasNextCategoriesPage,
-    isFetchingNextCategoriesPage,
-    pendingCategoryId,
-  ]);
-
-  // "Completed" sits below every category row and is hidden while searching, so clear the search
-  // and load the remaining rows first; otherwise they would push the row down after the scroll.
-  useEffect(() => {
-    if (!isCompletedScrollPending || isSearching || isCategoriesLoading) return;
-
-    if (hasNextCategoriesPage) {
-      if (!isFetchingNextCategoriesPage) void fetchNextCategoriesPage();
-      return;
-    }
-
-    document
-      .getElementById(COMPLETED_COURSES_ANCHOR_ID)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    setIsCompletedScrollPending(false);
-  }, [
-    categories,
-    fetchNextCategoriesPage,
-    hasNextCategoriesPage,
-    isCategoriesLoading,
-    isCompletedScrollPending,
-    isFetchingNextCategoriesPage,
-    isSearching,
-  ]);
-
-  const handleCompletedSelect = useCallback(() => {
-    setSearchValue("");
-    setIsCompletedScrollPending(true);
-  }, []);
-
-  const hasNoSearchResults =
-    isSearching &&
-    !isCategoriesLoading &&
-    !hasNextCategoriesPage &&
-    categories.every((category) => resultCounts[getResultCountKey(searchTitle, category.id)] === 0);
-
-  const emptyPendingCategories = useMemo(() => {
-    const loadedCategoryIds = new Set(categories.map((category) => category.id));
-
-    return pendingCategories.filter((category) => !loadedCategoryIds.has(category.id));
-  }, [categories, pendingCategories]);
 
   const handleCategoryCreated = useCallback((category: PendingCategory) => {
     setPendingCategories((current) => [...current, category]);
   }, []);
 
-  const studentCourses = useMemo(
-    () => studentCoursesData?.pages.flatMap((page) => page.data) ?? [],
-    [studentCoursesData],
-  );
+  const allCourses = useMemo(() => {
+    const courseMap = new Map<string, CatalogCourse>();
 
-  const availableHeroCourses = useMemo(
-    () => availableHeroCoursesData?.pages.flatMap((page) => page.data) ?? [],
-    [availableHeroCoursesData],
-  );
-
-  const progressByCourseId = useMemo(() => getProgressByCourseId(studentCourses), [studentCourses]);
-
-  // Finished courses move to the "Completed" row at the bottom.
-  const unfinishedStudentCourses = useMemo(
-    () => studentCourses.filter((course) => !isCourseCompleted(course)),
-    [studentCourses],
-  );
-  const isWaitingForUnfinishedCourses =
-    unfinishedStudentCourses.length === 0 && Boolean(hasNextStudentCoursesPage);
-
-  // Loaded pages may hold only finished courses; keep loading until one to continue shows up.
-  useEffect(() => {
-    if (isWaitingForUnfinishedCourses && !isFetchingNextStudentCoursesPage) {
-      void fetchNextStudentCoursesPage();
+    for (const course of availableCourses ?? []) {
+      courseMap.set(course.id, course);
     }
-  }, [
-    fetchNextStudentCoursesPage,
-    isFetchingNextStudentCoursesPage,
-    isWaitingForUnfinishedCourses,
-  ]);
 
-  // "Completed" needs every enrolled course, not only the pages "Continue learning" has loaded.
-  const { data: allStudentCourses } = useStudentCourses({ language });
+    for (const course of studentCourses ?? []) {
+      const existing = courseMap.get(course.id);
+      courseMap.set(course.id, {
+        ...(existing ?? course),
+        ...course,
+        description: course.description || existing?.description || "",
+        thumbnailUrl: course.thumbnailUrl || existing?.thumbnailUrl || null,
+        enrolled: true,
+      });
+    }
 
-  const completedCourses = useMemo(
-    () => (allStudentCourses ?? []).filter(isCourseCompleted),
-    [allStudentCourses],
+    return Array.from(courseMap.values());
+  }, [availableCourses, studentCourses]);
+
+  const nextLessonByCourseId = useMemo(() => {
+    const map = new Map<string, NextLessonInfo>();
+
+    for (const item of studentSummary?.continueLearningCourses ?? []) {
+      if (!item.lesson?.id) continue;
+      map.set(item.courseId, {
+        lessonId: item.lesson.id,
+        slug: item.slug,
+      });
+    }
+
+    return map;
+  }, [studentSummary]);
+
+  const inProgressCourses = useMemo(() => {
+    const summaryCourses = studentSummary?.continueLearningCourses ?? [];
+    if (summaryCourses.length > 0) {
+      return summaryCourses.map((course) => ({
+        courseId: course.courseId,
+        title: course.title,
+        slug: course.slug,
+        thumbnailUrl: course.thumbnailUrl,
+        progressPercentage: Math.min(100, Math.max(0, Math.round(course.progressPercentage ?? 0))),
+        href: course.lesson?.id
+          ? `/course/${course.slug}/lesson/${course.lesson.id}`
+          : `/course/${course.slug}`,
+      }));
+    }
+
+    return allCourses
+      .filter((course) => course.enrolled && !course.isCompleted)
+      .map((course) => ({
+        courseId: course.id,
+        title: course.title,
+        slug: course.slug || course.id,
+        thumbnailUrl: course.thumbnailUrl,
+        progressPercentage: Math.min(100, Math.max(0, Math.round(course.progressPercentage ?? 0))),
+        href: getCourseHref(course, nextLessonByCourseId.get(course.id)),
+      }));
+  }, [allCourses, nextLessonByCourseId, studentSummary]);
+
+  const completedCoursesCount = useMemo(
+    () => allCourses.filter((course) => course.isCompleted || (course.progressPercentage ?? 0) >= 100).length,
+    [allCourses],
   );
 
-  const completedProgressByCourseId = useMemo(
-    () => getProgressByCourseId(completedCourses),
-    [completedCourses],
-  );
+  const primaryContinueCourse = inProgressCourses[0];
 
-  const { heroCourse, isHeroLoading } = useMemo<{
-    heroCourse?: HeroCourse;
-    isHeroLoading: boolean;
-  }>(() => {
-    if (featuredCourseId) {
-      if (featuredCourse) {
-        return {
-          heroCourse: {
-            id: featuredCourse.id,
-            title: featuredCourse.title,
-            thumbnailUrl: featuredCourse.thumbnailUrl,
-            trailerUrl: featuredCourse.trailerUrl,
-            estimatedDurationMinutes:
-              sumChapterDisplayDurations(
-                featuredCourse.chapters.map((chapter) => chapter.estimatedDurationSeconds),
-              ) / 60,
-            lessonCount: featuredCourse.chapters.reduce(
-              (total, chapter) => total + chapter.lessonCount,
-              0,
-            ),
-            slug: featuredCourse.slug,
-          },
-          isHeroLoading: false,
-        };
+  const categoryFilters = useMemo<CategoryFilterOption[]>(() => {
+    const counts = new Map<string, number>();
+
+    for (const category of categoriesData?.pages.flatMap((page) => page.data) ?? []) {
+      const title = category.title.trim();
+      if (title && !counts.has(title)) {
+        counts.set(title, 0);
       }
-
-      if (isFeaturedCourseLoading) return { heroCourse: undefined, isHeroLoading: true };
     }
 
-    const topHero = topCourses?.[0];
-    if (topHero) return { heroCourse: topHero, isHeroLoading: false };
-    if (isTopCoursesLoading) return { heroCourse: undefined, isHeroLoading: true };
+    for (const category of pendingCategories) {
+      const title = category.title.trim();
+      if (title && !counts.has(title)) {
+        counts.set(title, 0);
+      }
+    }
 
-    const availableHero = availableHeroCourses.find((course) => !course.enrolled);
-    if (availableHero) return { heroCourse: availableHero, isHeroLoading: false };
-    if (isAvailableHeroCoursesLoading) return { heroCourse: undefined, isHeroLoading: true };
+    for (const course of allCourses) {
+      const title = course.category?.trim();
+      if (!title) continue;
+      counts.set(title, (counts.get(title) ?? 0) + 1);
+    }
 
-    const studentHero = studentCourses?.[0];
-    if (studentHero) return { heroCourse: studentHero, isHeroLoading: false };
-    if (isStudentCoursesLoading) return { heroCourse: undefined, isHeroLoading: true };
+    return Array.from(counts.entries())
+      .filter(([, count]) => count > 0 || canManageCourses)
+      .map(([title, count]) => ({ title, count }))
+      .sort((a, b) => a.title.localeCompare(b.title, "pl"));
+  }, [allCourses, canManageCourses, categoriesData, pendingCategories]);
 
-    return { heroCourse: undefined, isHeroLoading: false };
-  }, [
-    topCourses,
-    availableHeroCourses,
-    studentCourses,
-    isTopCoursesLoading,
-    isAvailableHeroCoursesLoading,
-    isStudentCoursesLoading,
-    featuredCourse,
-    featuredCourseId,
-    isFeaturedCourseLoading,
-  ]);
+  const filteredCourses = useMemo(() => {
+    if (selectedCategory === ALL_CATEGORIES_FILTER) return allCourses;
 
-  const categoryObserverRef = useRef<IntersectionObserver | null>(null);
-  const isCategoryFetchQueuedRef = useRef(false);
-  const lastCategoryRowRef = useCallback(
-    (node: HTMLElement | null) => {
-      categoryObserverRef.current?.disconnect();
-      categoryObserverRef.current = null;
+    return allCourses.filter((course) => course.category?.trim() === selectedCategory);
+  }, [allCourses, selectedCategory]);
 
-      if (!node) return;
-      if (!hasNextCategoriesPage) return;
+  const isLoading =
+    isAvailableCoursesLoading ||
+    (Boolean(currentUser) &&
+      canReadAssignedCourses &&
+      isStudentCoursesLoading &&
+      allCourses.length === 0);
 
-      categoryObserverRef.current = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry?.isIntersecting) return;
-          if (entry.intersectionRatio < 0.35) return;
-          if (isFetchingNextCategoriesPage) return;
-          if (isCategoryFetchQueuedRef.current) return;
-
-          isCategoryFetchQueuedRef.current = true;
-          void fetchNextCategoriesPage().finally(() => {
-            isCategoryFetchQueuedRef.current = false;
-          });
-        },
-        { threshold: 0.35 },
-      );
-
-      categoryObserverRef.current.observe(node);
-    },
-    [fetchNextCategoriesPage, hasNextCategoriesPage, isFetchingNextCategoriesPage],
-  );
-
-  useEffect(() => {
-    return () => {
-      categoryObserverRef.current?.disconnect();
-    };
-  }, []);
-
-  const renderCourses = () => {
-    if (isHeroLoading && !heroCourse) {
-      return (
-        <>
-          <HeroBannerSkeleton />
-          <div className="relative z-30 flex flex-col gap-y-mds-48 py-6 pb-12 md:py-8 md:pb-8">
-            <ModernCourseRowSkeleton />
-            {Array.from({ length: CATEGORY_PAGE_SIZE }).map((_, index) => (
-              <ModernCourseRowSkeleton key={index} />
-            ))}
+  return (
+    <PageWrapper
+      isBarebones
+      className="mb-8 min-h-screen w-full p-0"
+      wrapperClassName="min-h-full"
+    >
+      <div
+        className="mx-auto w-full max-w-7xl space-y-5 px-4 py-4 md:px-8 md:py-6"
+        data-testid={COURSES_PAGE_HANDLES.MODERN_VIEW}
+      >
+        {canManageCourses && (
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <div className={COURSES_VIEW_ACTIONS_CLASS_NAME}>
+              <CoursesViewToggle active={COURSES_VIEWS.CATALOGUE} />
+              {canCreateCourse && (
+                <CreateCourseButton
+                  testId={COURSES_PAGE_HANDLES.CATALOGUE_CREATE_BUTTON}
+                  to={ADD_COURSE_FROM_CATALOGUE_PATH}
+                  className="hidden md:inline-flex"
+                />
+              )}
+            </div>
           </div>
-        </>
-      );
-    }
-
-    if (!heroCourse) {
-      return (
-        <div className="flex min-h-screen flex-col items-center justify-center gap-4 text-neutral-800">
-          {t("studentCoursesView.other.cannotFindCourses")}
-          {canCreateCourse && (
-            <Button asChild>
-              <Link to="/admin/beta-courses/new">
-                <PlusIcon className="mr-1 size-5" />
-                {t("adminCourseView.settings.header")}
-              </Link>
-            </Button>
-          )}
-        </div>
-      );
-    }
-
-    return (
-      <>
-        <HeroBanner
-          id={heroCourse.id}
-          title={heroCourse.title}
-          thumbnailUrl={heroCourse.thumbnailUrl}
-          trailerUrl={heroCourse.trailerUrl}
-          estimatedDurationMinutes={heroCourse.estimatedDurationMinutes}
-          lessonCount={heroCourse.lessonCount}
-          courseSlug={heroCourse.slug}
-          onEditFeatured={canManageFeaturedCourse ? () => setIsFeaturedDialogOpen(true) : undefined}
-        />
-
-        {canManageFeaturedCourse && (
-          <FeaturedCourseDialog
-            open={isFeaturedDialogOpen}
-            onOpenChange={setIsFeaturedDialogOpen}
-            featuredCourseId={featuredCourseId}
-          />
         )}
 
-        {/* While searching, few or no matching rows would make the page shorter than its scroll
-            position; the browser would then pull the page up. At least a screen of height keeps
-            the search field where it was. */}
-        <div
-          className={cn("relative z-30 flex flex-col gap-y-mds-48 py-6 pb-12 md:py-8 md:pb-8", {
-            "min-h-screen": isSearching,
-          })}
+        <section
+          className="relative overflow-hidden rounded-2xl text-white shadow-sm"
+          style={{
+            background: "linear-gradient(125deg, #2E1C2E 0%, #3A2046 52%, #3C22A9 100%)",
+          }}
         >
-          {match({
-            hasCourses: unfinishedStudentCourses.length > 0,
-            isLoading: isStudentCoursesLoading || isWaitingForUnfinishedCourses,
-          })
-            .with({ isLoading: true }, () => (
-              <ModernCourseRowSkeleton
-                title={t("studentCoursesView.modernView.continueLearning")}
-              />
-            ))
-            .with({ hasCourses: true }, () => (
-              <ModernCourseCarousel
-                title={t("studentCoursesView.modernView.continueLearning")}
-                courses={unfinishedStudentCourses}
-                progressByCourseId={progressByCourseId}
-                hasNextPage={hasNextStudentCoursesPage}
-                isFetchingNextPage={isFetchingNextStudentCoursesPage}
-                fetchNextPage={() => void fetchNextStudentCoursesPage()}
-              />
-            ))
-            .otherwise(() => null)}
-
-          <CourseCatalogToolbar
-            categories={toolbarCategories}
-            searchValue={searchValue}
-            onSearchChange={setSearchValue}
-            onCategorySelect={setPendingCategoryId}
-            completedCount={completedCourses.length}
-            onCompletedSelect={handleCompletedSelect}
-            canEditCategories={canManageCategories}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-[#6C5CFF]/25 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 left-1/3 size-56 rounded-full bg-[#FFA6CC]/15 blur-3xl"
           />
 
-          {hasNoSearchResults && (
-            <p className="body-base px-4 text-mds-text-muted md:px-8">
-              {t("studentCoursesView.modernView.catalogToolbar.noResults", {
-                query: searchTitle,
-              })}
-            </p>
-          )}
+          <div className="relative flex flex-col gap-4 px-6 py-5 sm:px-8 sm:py-6 md:min-h-[148px] md:flex-row md:items-center md:justify-between">
+            <div className="max-w-2xl space-y-1.5">
+              <h1 className="font-mds-display text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
+                Twoje kursy Liderów Jutra
+              </h1>
+              <p className="text-sm text-white/80 sm:text-[0.95rem]">
+                {formatPolishCoursesSubtitle(allCourses.length)}
+              </p>
+            </div>
 
-          {!isSearching && Boolean(topCourses?.length) && (
-            <section>
-              <h2 className="h3 px-4 md:px-8">{t("studentCoursesView.modernView.topCourses")}</h2>
-              <TopCoursesCarousel courses={topCourses ?? []} />
-            </section>
-          )}
-
-          {match({ isLoading: isCategoriesLoading })
-            .with({ isLoading: true }, () =>
-              Array.from({ length: CATEGORY_PAGE_SIZE }).map((_, index) => (
-                <ModernCourseRowSkeleton key={index} />
-              )),
-            )
-            .otherwise(() =>
-              categories.map((category, index) => (
-                <CategoryCoursesRow
-                  key={category.id}
-                  category={category}
-                  progressByCourseId={progressByCourseId}
-                  userId={currentUser?.id}
-                  rowRef={index === categories.length - 1 ? lastCategoryRowRef : undefined}
-                  canAddCourses={canCreateCourse}
-                  searchTitle={searchTitle}
-                  onResultCountChange={handleResultCountChange}
-                />
-              )),
+            {primaryContinueCourse && (
+              <div className="shrink-0">
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-11 rounded-xl bg-white px-5 font-semibold text-[#2E1C2E] shadow-md transition hover:bg-white/90"
+                >
+                  <Link to={primaryContinueCourse.href}>
+                    <Play className="mr-2 size-4 fill-current" aria-hidden="true" />
+                    Kontynuuj naukę
+                  </Link>
+                </Button>
+              </div>
             )}
+          </div>
+        </section>
 
-          {canCreateCourse &&
-            !isSearching &&
-            emptyPendingCategories.map((category) => (
-              <ModernCourseCarousel
-                key={category.id}
-                title={category.title}
-                courses={[]}
-                headerAction={
-                  <AddCourseToCategoryButton
-                    categoryId={category.id}
-                    categoryTitle={category.title}
+        {!isLoading && inProgressCourses.length > 0 && (
+          <section aria-label="Kontynuuj naukę" className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+                Kontynuuj naukę
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {inProgressCourses.slice(0, 3).map((item) => (
+                <Link
+                  key={item.courseId}
+                  to={item.href}
+                  className="group flex items-center gap-3 rounded-xl border border-neutral-200/80 bg-white p-2.5 shadow-sm transition hover:border-[#3C22A9]/40 hover:bg-[#3C22A9]/[0.02]"
+                >
+                  <img
+                    src={item.thumbnailUrl || DefaultPhotoCourse}
+                    alt=""
+                    className="h-12 w-20 shrink-0 rounded-lg bg-[#2E1C2E] object-cover"
+                    onError={(event) => {
+                      (event.currentTarget as HTMLImageElement).src = DefaultPhotoCourse;
+                    }}
                   />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-neutral-900 group-hover:text-[#3C22A9]">
+                      {item.title}
+                    </p>
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-100">
+                        <div
+                          className="h-full rounded-full bg-[#3C22A9]"
+                          style={{ width: `${item.progressPercentage}%` }}
+                        />
+                      </div>
+                      <span className="shrink-0 text-xs font-semibold text-[#3C22A9]">
+                        {item.progressPercentage}%
+                      </span>
+                    </div>
+                  </div>
+                  <Play
+                    className="mr-1 size-4 shrink-0 text-[#3C22A9] transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {(categoryFilters.length > 0 || (currentUser && completedCoursesCount > 0)) && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Filtruj kursy według kategorii"
+              className="flex flex-wrap items-center gap-2"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={selectedCategory === ALL_CATEGORIES_FILTER}
+                onClick={() => setSelectedCategory(ALL_CATEGORIES_FILTER)}
+                className={cn(
+                  "rounded-full border px-3.5 py-1.5 text-sm font-medium transition",
+                  selectedCategory === ALL_CATEGORIES_FILTER
+                    ? "border-[#3C22A9] bg-[#3C22A9] text-white shadow-sm"
+                    : "border-neutral-200 bg-white text-neutral-700 hover:border-[#3C22A9]/40 hover:text-[#3C22A9]",
+                )}
+              >
+                Wszystkie ({allCourses.length})
+              </button>
+
+              {categoryFilters.map((category) => {
+                const isActive = selectedCategory === category.title;
+                return (
+                  <button
+                    key={category.title}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setSelectedCategory(category.title)}
+                    className={cn(
+                      "rounded-full border px-3.5 py-1.5 text-sm font-medium transition",
+                      isActive
+                        ? "border-[#3C22A9] bg-[#3C22A9] text-white shadow-sm"
+                        : "border-neutral-200 bg-white text-neutral-700 hover:border-[#3C22A9]/40 hover:text-[#3C22A9]",
+                    )}
+                  >
+                    {category.title} ({category.count})
+                  </button>
+                );
+              })}
+            </div>
+
+            {currentUser && completedCoursesCount > 0 && (
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="gap-1.5 text-[#3C22A9] hover:bg-[#3C22A9]/10 hover:text-[#3C22A9]"
+              >
+                <Link to={`/profile/${currentUser.id}#${CERTIFICATES_SECTION_ID}`}>
+                  <Award className="size-4" aria-hidden="true" />
+                  Certyfikaty ({completedCoursesCount})
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </Button>
+            )}
+          </div>
+        )}
+
+        {isLoading ? (
+          <CoursesGridSkeleton />
+        ) : allCourses.length === 0 ? (
+          <div className="flex min-h-[260px] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-neutral-300 bg-white/60 p-8 text-center text-neutral-700">
+            <p>{t("studentCoursesView.other.cannotFindCourses")}</p>
+            {canCreateCourse && (
+              <Button asChild>
+                <Link to="/admin/beta-courses/new">
+                  <PlusIcon className="mr-1 size-5" />
+                  {t("adminCourseView.settings.header")}
+                </Link>
+              </Button>
+            )}
+          </div>
+        ) : filteredCourses.length === 0 ? (
+          <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-neutral-300 bg-white/60 p-8 text-center text-neutral-600">
+            <p>Brak kursów w wybranej kategorii.</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedCategory(ALL_CATEGORIES_FILTER)}
+            >
+              Pokaż wszystkie kursy
+            </Button>
+          </div>
+        ) : (
+          <section
+            aria-label="Wszystkie kursy"
+            className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {filteredCourses.map((course) => (
+              <CatalogCourseCard
+                key={course.id}
+                course={course}
+                nextLesson={nextLessonByCourseId.get(course.id)}
+                canManageCourses={canManageCourses}
+                lessonsLabel={
+                  course.lessonCount
+                    ? t("studentCoursesView.modernView.lessonsCount", { count: course.lessonCount })
+                    : undefined
                 }
               />
             ))}
+          </section>
+        )}
 
-          {canManageCategories && !isCategoriesLoading && !isSearching && (
-            <div className="px-4 md:px-8">
-              <AddCategoryRow onCreated={handleCategoryCreated} />
-            </div>
-          )}
-
-          {!isCategoriesLoading && !isSearching && <ContentMarketplaceCoursesRow />}
-
-          {!isSearching && completedCourses.length > 0 && (
-            <ModernCourseCarousel
-              title={t("studentCoursesView.modernView.completedCourses")}
-              eyebrow={
-                <>
-                  <span>{t("studentCoursesView.modernView.completedCoursesHint")}</span>
-                  {currentUser && (
-                    <>
-                      {/* Left padding matches the link's inner padding, so the dot sits halfway between the texts. */}
-                      <span aria-hidden className="pl-mds-8">
-                        ·
-                      </span>
-                      <Button
-                        asChild
-                        variant="ghost"
-                        size="sm"
-                        className="-my-mds-4 h-auto gap-x-mds-8 px-mds-8 py-mds-4"
-                      >
-                        <Link to={`/profile/${currentUser.id}#${CERTIFICATES_SECTION_ID}`}>
-                          {t("studentCoursesView.modernView.downloadCertificates")}
-                          <ArrowRight className="size-4" aria-hidden />
-                        </Link>
-                      </Button>
-                    </>
-                  )}
-                </>
-              }
-              anchorId={COMPLETED_COURSES_ANCHOR_ID}
-              courses={completedCourses}
-              progressByCourseId={completedProgressByCourseId}
-            />
-          )}
-
-          {isFetchingNextCategoriesPage &&
-            Array.from({ length: CATEGORY_PAGE_SIZE }).map((_, index) => (
-              <ModernCourseRowSkeleton key={`next-category-skeleton-${index}`} />
-            ))}
-        </div>
-      </>
-    );
-  };
-
-  return (
-    <PageWrapper isBarebones className="mb-4 min-h-screen w-full p-0" wrapperClassName="min-h-full">
-      <div className="relative min-h-screen" data-testid={COURSES_PAGE_HANDLES.MODERN_VIEW}>
-        {(canOpenCoursesTable || canCreateCourse) && (
-          <div
-            className={cn(COURSES_VIEW_TOGGLE_CORNER_CLASS_NAME, COURSES_VIEW_ACTIONS_CLASS_NAME)}
-          >
-            {canOpenCoursesTable && <CoursesViewToggle active={COURSES_VIEWS.CATALOGUE} />}
-            {canCreateCourse && (
-              <CreateCourseButton
-                testId={COURSES_PAGE_HANDLES.CATALOGUE_CREATE_BUTTON}
-                to={ADD_COURSE_FROM_CATALOGUE_PATH}
-                // Phones: it would cover the featured course; courses are created on larger screens.
-                className="hidden md:inline-flex"
-              />
-            )}
+        {canManageCategories && !isLoading && (
+          <div className="pt-2">
+            <AddCategoryRow onCreated={handleCategoryCreated} />
           </div>
         )}
-        <div className="overflow-x-hidden">{renderCourses()}</div>
       </div>
     </PageWrapper>
   );

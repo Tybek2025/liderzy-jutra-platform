@@ -1,4 +1,4 @@
-import { PERMISSIONS } from "@repo/shared";
+import { PERMISSIONS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
 
 import { getDefaultAuthenticatedRedirect } from "../getDefaultAuthenticatedRedirect";
 
@@ -6,10 +6,12 @@ import type { CurrentUserResponse, GetPublicGlobalSettingsResponse } from "~/api
 
 const currentUserWithPermissions = (
   permissions: CurrentUserResponse["data"]["permissions"],
+  roleSlugs: string[] = [],
 ): CurrentUserResponse["data"] =>
   ({
     id: "user-id",
     permissions,
+    roleSlugs,
   }) as CurrentUserResponse["data"];
 
 const globalSettings = (
@@ -21,6 +23,24 @@ const globalSettings = (
   }) as GetPublicGlobalSettingsResponse["data"];
 
 describe("getDefaultAuthenticatedRedirect", () => {
+  it("redirects students directly to courses instead of dashboard", () => {
+    const user = currentUserWithPermissions(
+      [PERMISSIONS.DASHBOARD_READ, PERMISSIONS.COURSE_READ],
+      [SYSTEM_ROLE_SLUGS.STUDENT],
+    );
+
+    expect(getDefaultAuthenticatedRedirect(user, globalSettings())).toBe("/courses");
+  });
+
+  it("keeps dashboard as the default landing page for admins", () => {
+    const user = currentUserWithPermissions(
+      [PERMISSIONS.USER_MANAGE, PERMISSIONS.DASHBOARD_READ, PERMISSIONS.COURSE_READ],
+      [SYSTEM_ROLE_SLUGS.ADMIN],
+    );
+
+    expect(getDefaultAuthenticatedRedirect(user, globalSettings())).toBe("/dashboard");
+  });
+
   it("redirects Group Managers to the regular courses route", () => {
     const user = currentUserWithPermissions([PERMISSIONS.MANAGED_GROUP_RESULTS_READ]);
 

@@ -1,6 +1,6 @@
 import { PERMISSIONS } from "@repo/shared";
-import { useRef, useState } from "react";
 
+import { useCurrentUser } from "~/api/queries";
 import { AccountMenu } from "~/components/Navigation/AccountMenu";
 import { MobileMenuToggle } from "~/components/Navigation/MobileMenuToggle";
 import { NavigationGlobalSearchWrapper } from "~/components/Navigation/NavigationGlobalSearchWrapper";
@@ -10,11 +10,10 @@ import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
 import { NotificationsBell } from "~/modules/Notifications/components";
-import { HelpdeskLauncher } from "~/modules/SelfOnboarding/SelfOnboardingLauncher";
+import { isStaffUser } from "~/utils/isStaffUser";
 import { getPageNameFromTitle } from "~/utils/setPageTitle";
 
 import { useBreadcrumbsStore } from "./breadcrumbsStore";
-import { HelpMenu } from "./HelpMenu";
 import { TopBarBreadcrumbs } from "./TopBarBreadcrumbs";
 
 import type { TopBarBreadcrumb } from "./TopBar.types";
@@ -22,14 +21,13 @@ import type { TopBarBreadcrumb } from "./TopBar.types";
 // Matches the sidebar breakpoint: below it the bar is the app's only header and holds the menu
 // toggle; the search shrinks to a button.
 const DESKTOP_MEDIA_QUERY = "(min-width: 1440px)";
-// Phones (below md) reach alerts and the account from the bottom tab bar and help from the drawer,
-// so the bar keeps help, notifications and the account menu only from md up.
+// Phones (below md) reach the account from the bottom tab bar and drawer,
+// so the bar keeps notifications and the account menu only from md up.
 const TABLET_MEDIA_QUERY = "(min-width: 768px)";
 
 /**
- * Sticky bar at the top of every logged-in page: breadcrumbs on the left; search, the help menu,
- * notifications and the account menu on the right. Built from design system tokens; the design
- * system has no app top bar component yet.
+ * Sticky bar at the top of every logged-in page: breadcrumbs on the left; admin search,
+ * notifications and the account menu on the right.
  */
 export function TopBar() {
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
@@ -38,17 +36,12 @@ export function TopBar() {
   const pageBreadcrumbs = useBreadcrumbsStore((state) => state.breadcrumbs);
   const documentTitle = useDocumentTitle();
   const hasConfigurationIssues = useHasConfigurationIssues();
+  const { data: currentUser } = useCurrentUser();
   const { hasAccess: canViewAnnouncements } = usePermissions({
     required: [PERMISSIONS.ANNOUNCEMENT_READ],
   });
 
-  const [isHelpdeskOpen, setIsHelpdeskOpen] = useState(false);
-  const helpdeskReturnFocusRef = useRef<HTMLButtonElement | null>(null);
-
-  const openHelpdesk = (returnFocusTarget: HTMLButtonElement | null) => {
-    helpdeskReturnFocusRef.current = returnFocusTarget;
-    setIsHelpdeskOpen(true);
-  };
+  const isStaff = isStaffUser(currentUser?.roleSlugs, currentUser?.permissions);
 
   const pageName = getPageNameFromTitle(documentTitle);
   const fallbackBreadcrumbs: TopBarBreadcrumb[] = pageName ? [{ title: pageName, href: "" }] : [];
@@ -64,23 +57,15 @@ export function TopBar() {
       </div>
 
       <div className="flex shrink-0 items-center gap-mds-8">
-        <NavigationGlobalSearchWrapper containerClassName={cn("shrink-0", { "w-80": isDesktop })} />
+        {isStaff && (
+          <NavigationGlobalSearchWrapper containerClassName={cn("shrink-0", { "w-80": isDesktop })} />
+        )}
 
         {isTabletOrWider && (
           <>
-            <HelpMenu isHelpdeskOpen={isHelpdeskOpen} onOpenHelpdesk={openHelpdesk} />
-
-            {canViewAnnouncements && <NotificationsBell />}
+            {isStaff && canViewAnnouncements && <NotificationsBell />}
 
             <AccountMenu hasConfigurationIssues={hasConfigurationIssues} />
-
-            <HelpdeskLauncher
-              open={isHelpdeskOpen}
-              onOpenChange={setIsHelpdeskOpen}
-              onRestoreFocus={() => helpdeskReturnFocusRef.current?.focus()}
-              // The drawer closes its menu here; next to the top bar there is nothing to close.
-              onAskAssistant={() => undefined}
-            />
           </>
         )}
       </div>

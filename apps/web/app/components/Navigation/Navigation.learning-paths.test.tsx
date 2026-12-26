@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@remix-run/react", () => ({ useLocation: () => ({ pathname: "/dashboard" }) }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("~/api/queries", () => ({
-  useCurrentUser: () => ({ data: { id: "student", roleSlugs: [] } }),
+  useCurrentUser: () => ({ data: { id: "staff", roleSlugs: ["trainer"] } }),
 }));
 vi.mock("~/hooks/usePermissions", () => ({
   usePermissions: ({ required = [] }: { required?: string[] }) => ({

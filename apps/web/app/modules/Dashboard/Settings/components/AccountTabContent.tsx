@@ -32,7 +32,7 @@ export default function AccountTabContent({
       <ChangePasswordForm />
       {hasDiscussions && <DiscussionNotificationPreferences settings={settings} />}
       {isAdminSettings(settings) && <NotificationPreferences adminSettings={settings} />}
-      {canResetOnboarding && <ResetOnboarding />}
+      {canResetOnboarding && (canManageCourses || canManageUsers) && <ResetOnboarding />}
     </>
   );
 }

@@ -8,6 +8,7 @@ import { Separator } from "~/components/ui/separator";
 import { cn } from "~/lib/utils";
 import { AccessibilitySettingsPopover } from "~/modules/Accessibility/AccessibilitySettingsPopover";
 import { getPrimarySystemRoleLabel } from "~/utils/getSystemRoleLabel";
+import { isStaffUser } from "~/utils/isStaffUser";
 
 import { ACCESSIBILITY_PANEL_HANDLES } from "../../../e2e/data/accessibility/handles";
 import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
@@ -35,7 +36,7 @@ type AccountMenuProps = {
 
 /**
  * Top bar account menu: avatar, name and role, with profile, accessibility settings, settings,
- * provider information and logout. Help lives in the "?" menu next to it.
+ * provider information (for admins/staff) and logout.
  */
 export function AccountMenu({ hasConfigurationIssues }: AccountMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -45,6 +46,7 @@ export function AccountMenu({ hasConfigurationIssues }: AccountMenuProps) {
   const { t } = useTranslation();
   const { mutate: logout } = useLogoutUser();
   const { data: user } = useCurrentUser();
+  const isStaff = isStaffUser(user?.roleSlugs, user?.permissions);
 
   const userName = `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim();
   const roleLabel = getPrimarySystemRoleLabel(user?.roleSlugs ?? [], t);
@@ -135,17 +137,19 @@ export function AccountMenu({ hasConfigurationIssues }: AccountMenuProps) {
               />
             </DropdownMenuItem>
 
-            <DropdownMenuItem asChild onClick={closeMenu}>
-              <NavigationMenuItemLink
-                className={MENU_ITEM_HIGHLIGHT_CLASS_NAME}
-                item={{
-                  iconName: "Info",
-                  label: t("navigationSideBar.providerInformation"),
-                  link: "/provider-information",
-                  testId: NAVIGATION_HANDLES.PROVIDER_INFORMATION_LINK,
-                }}
-              />
-            </DropdownMenuItem>
+            {isStaff && (
+              <DropdownMenuItem asChild onClick={closeMenu}>
+                <NavigationMenuItemLink
+                  className={MENU_ITEM_HIGHLIGHT_CLASS_NAME}
+                  item={{
+                    iconName: "Info",
+                    label: t("navigationSideBar.providerInformation"),
+                    link: "/provider-information",
+                    testId: NAVIGATION_HANDLES.PROVIDER_INFORMATION_LINK,
+                  }}
+                />
+              </DropdownMenuItem>
+            )}
 
             <Separator className="my-mds-4 bg-mds-border" />
 

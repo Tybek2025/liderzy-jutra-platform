@@ -99,6 +99,31 @@ describe("FileService image variant references", () => {
     expect(s3Service.getSignedUrl).not.toHaveBeenCalled();
   });
 
+  it("returns static course cover paths without signing them", async () => {
+    await expect(service.getFileUrl("/course-covers/budowanie-modeli-biznesowych.jpg")).resolves.toBe(
+      "/course-covers/budowanie-modeli-biznesowych.jpg",
+    );
+    await expect(service.getFileUrl("/course-covers/wystapienia-ted.png")).resolves.toBe(
+      "/course-covers/wystapienia-ted.png",
+    );
+
+    expect(s3Service.getSignedUrl).not.toHaveBeenCalled();
+  });
+
+  it("does not bypass signing for invalid or traversal course cover paths", async () => {
+    await expect(service.getFileUrl("/course-covers/../secret.jpg")).resolves.toBe(
+      "signed:/course-covers/../secret.jpg",
+    );
+    await expect(service.getFileUrl("/course-covers/nested/file.jpg")).resolves.toBe(
+      "signed:/course-covers/nested/file.jpg",
+    );
+    await expect(service.getFileUrl("/course-covers/file.svg")).resolves.toBe(
+      "signed:/course-covers/file.svg",
+    );
+
+    expect(s3Service.getSignedUrl).toHaveBeenCalledTimes(3);
+  });
+
   it("streams the high quality concrete variant", async () => {
     await service.getFileDelivery(variantReference);
 

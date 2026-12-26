@@ -1,6 +1,7 @@
 import { PERMISSIONS } from "@repo/shared";
 
 import { hasPermission } from "~/common/permissions/permission.utils";
+import { isStaffUser } from "~/utils/isStaffUser";
 
 import type { CurrentUserResponse, GetPublicGlobalSettingsResponse } from "~/api/generated-api";
 
@@ -22,10 +23,20 @@ export const getDefaultAuthenticatedRedirect = (
 ) => {
   const excludedRoutes = new Set(options.exclude ?? []);
   const permissions = currentUser.permissions;
+  const isStaff = isStaffUser(currentUser.roleSlugs, permissions);
 
   if (
     isAvailableRoute("/courses", excludedRoutes) &&
     hasPermission(permissions, PERMISSIONS.MANAGED_GROUP_RESULTS_READ)
+  ) {
+    return "/courses";
+  }
+
+  // Regular students land directly on /courses instead of the enterprise widget dashboard.
+  if (
+    !isStaff &&
+    isAvailableRoute("/courses", excludedRoutes) &&
+    hasPermission(permissions, PERMISSIONS.COURSE_READ)
   ) {
     return "/courses";
   }
