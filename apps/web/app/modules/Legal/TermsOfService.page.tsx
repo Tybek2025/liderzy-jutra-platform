@@ -107,9 +107,9 @@ export default function TermsOfServicePage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
               to="/auth/login"
-              className="inline-flex items-center rounded-xl bg-white px-3.5 py-2 shadow-sm transition hover:bg-[#FAF6FA]"
+              className="inline-flex min-w-[140px] items-center justify-center rounded-xl bg-white px-3.5 py-2 shadow-sm transition hover:bg-[#FAF6FA]"
             >
-              <PlatformLogo className="h-9 w-auto" />
+              <PlatformLogo className="h-9 w-auto shrink-0" />
             </Link>
             <div className="flex flex-wrap items-center gap-2">
               <Button

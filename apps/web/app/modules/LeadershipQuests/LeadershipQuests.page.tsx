@@ -145,13 +145,13 @@ export default function LeadershipQuestsPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:w-[460px] lg:shrink-0">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_1fr_1.45fr] lg:w-[500px] lg:shrink-0">
             <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
               <p className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-[#FFA6CC]">
                 <Flame className="h-3 w-3" />
                 Streak
               </p>
-              <p className="mt-1 text-xl font-bold">
+              <p className="mt-1 whitespace-nowrap text-xl font-bold">
                 {state.streakDays} {state.streakDays === 1 ? "dzień" : "dni"}
               </p>
             </div>
@@ -175,7 +175,7 @@ export default function LeadershipQuestsPage() {
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[#FFA6CC]">
                 Ranga
               </p>
-              <p className="mt-1 truncate text-base font-bold">{rank}</p>
+              <p className="mt-1 whitespace-normal text-sm font-bold leading-snug">{rank}</p>
             </div>
           </div>
         </div>

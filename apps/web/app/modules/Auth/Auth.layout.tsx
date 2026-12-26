@@ -9,7 +9,7 @@ export default function AuthLayout() {
   useSyncUserAfterLogin(user);
 
   return (
-    <main className="relative flex min-h-screen w-screen items-center justify-center p-4">
+    <main className="relative flex min-h-screen w-full items-center justify-center p-4">
       <div
         aria-hidden="true"
         className="fixed inset-0 -z-20"
