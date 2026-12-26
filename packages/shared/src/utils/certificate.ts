@@ -1,3 +1,8 @@
+import {
+  resolveCourseCertificatePartner,
+  type CourseCertificatePartner,
+} from "./certificate-partners";
+
 import type { SupportedLanguages } from "../constants/languages";
 
 export interface CertificateRenderTheme {
@@ -39,6 +44,7 @@ export type BuildCertificateMarkupOptions = {
   isDownload?: boolean;
   certificateKind?: CertificateKind;
   certificateId?: string;
+  partnerOverride?: CourseCertificatePartner | null;
 };
 
 export const CERTIFICATE_KIND = {
@@ -177,9 +183,12 @@ export function buildCertificateMarkup(options: BuildCertificateMarkupOptions): 
     isDownload = false,
     certificateKind = CERTIFICATE_KIND.COURSE,
     certificateId = "",
+    partnerOverride,
   } = options;
 
   const t = certificateTranslations[lang];
+  const partner =
+    partnerOverride !== undefined ? partnerOverride : resolveCourseCertificatePartner(courseName);
 
   const resolveColor = (key: keyof CertificateRenderTheme) =>
     normalizeCertificateColor(colorTheme[key], defaultCertificateRenderTheme[key]);
@@ -194,135 +203,217 @@ export function buildCertificateMarkup(options: BuildCertificateMarkupOptions): 
     lineColor: resolveColor("lineColor"),
     logoColor: resolveColor("logoColor"),
   };
-  const backgroundStyle = [
-    "position:relative;",
-    backgroundImageUrl
-      ? `background-image:url("${escapeCssUrl(backgroundImageUrl)}");background-size:100% 100%;background-position:center;background-repeat:no-repeat;`
-      : "background-color:white;",
-  ].join("");
+
+  const isDefaultBlackTheme = safeTheme.titleColor.toLowerCase() === "#000000";
+  const effectiveTitleColor = isDefaultBlackTheme ? "#2E1C2E" : safeTheme.titleColor;
+  const effectiveCertifyColor = isDefaultBlackTheme ? "#6C5CFF" : safeTheme.certifyTextColor;
+  const effectiveNameColor = isDefaultBlackTheme ? "#2E1C2E" : safeTheme.nameColor;
+  const effectiveCourseColor = isDefaultBlackTheme ? "#3C22A9" : safeTheme.courseNameColor;
+  const effectiveBodyColor = isDefaultBlackTheme ? "#473A4A" : safeTheme.bodyTextColor;
+  const effectiveLabelColor = isDefaultBlackTheme ? "#6B5A70" : safeTheme.labelTextColor;
+  const effectiveLineColor = isDefaultBlackTheme ? "#D8CCF2" : safeTheme.lineColor;
+
+  const partnerRoleLabel = partner
+    ? lang === "pl"
+      ? partner.roleLabelPl
+      : partner.roleLabelEn
+    : "";
+
+  const partnerBadgeMarkup = partner
+    ? `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+        <span style="font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#6C5CFF;">
+          ${escapeHtml(partnerRoleLabel)}
+        </span>
+        <div style="display:inline-flex;align-items:center;justify-content:center;height:52px;padding:8px 18px;border-radius:12px;${
+          partner.pillTone === "dark"
+            ? "background-color:#2E1C2E;border:1px solid rgba(255,166,204,0.35);box-shadow:0 4px 14px rgba(46,28,46,0.18);"
+            : "background-color:#FFFFFF;border:1px solid #E5DDF5;box-shadow:0 4px 14px rgba(46,28,46,0.08);"
+        }">
+          <img src="${escapeHtml(partner.logoDataUri)}" alt="${escapeHtml(partner.name)}" style="max-height:34px;max-width:190px;width:auto;height:auto;object-fit:contain;display:block;" />
+        </div>
+      </div>`
+    : `<div style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:9999px;background:linear-gradient(135deg,#2E1C2E 0%,#3A2046 55%,#3C22A9 100%);color:#FFFFFF;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;box-shadow:0 4px 12px rgba(60,34,169,0.2);">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background-color:#FFA6CC;"></span>
+        <span>${lang === "pl" ? "Kształtujemy Nowe Pokolenie Liderów" : "Shaping the Next Generation of Leaders"}</span>
+      </div>`;
 
   const logoMarkup = platformLogoUrl
-    ? `<img src="${escapeHtml(platformLogoUrl)}" alt="Platform Logo" class="aspect-auto h-11" />`
-    : `<div class="h-11" style="color:${escapeHtml(safeTheme.logoColor)};">${MENTINGO_LOGO_SVG}</div>`;
+    ? `<img src="${escapeHtml(platformLogoUrl)}" alt="Liderzy Jutra" style="height:48px;width:auto;display:block;object-fit:contain;" />`
+    : `<div style="height:48px;display:flex;align-items:center;color:${escapeHtml(safeTheme.logoColor)};">${MENTINGO_LOGO_SVG}</div>`;
 
-  const signatureImageMarkup = signatureImageUrl
-    ? `<img src="${escapeHtml(signatureImageUrl)}" alt="${escapeHtml(t.signature)}" class="mb-2 h-20 w-full object-contain" style="display:block;margin-bottom:8px;height:5rem;width:100%;object-fit:contain;" />`
-    : '<div class="mb-2 h-20 w-full" aria-hidden="true" style="margin-bottom:8px;height:5rem;width:100%;"></div>';
-  const footerGapClass = expiryDate ? "gap-x-16" : "gap-x-52";
+  const coBrandHeaderMarkup = `<div style="display:flex;align-items:center;justify-content:space-between;width:100%;padding-bottom:16px;border-bottom:1px solid #ECE6F6;">
+    <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;">
+      ${logoMarkup}
+      <span style="font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#6B5A70;">
+        ${lang === "pl" ? "Ogólnopolski projekt edukacyjny" : "National Youth Leadership Initiative"}
+      </span>
+    </div>
+    ${
+      partner
+        ? `<div style="display:flex;align-items:center;gap:14px;">
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9999px;background-color:#FAF6FA;border:1px solid #E5DDF5;color:#6C5CFF;font-size:15px;font-weight:800;">×</span>
+            ${partnerBadgeMarkup}
+          </div>`
+        : partnerBadgeMarkup
+    }
+  </div>`;
+
+  const sealSvg = `<svg width="92" height="92" viewBox="0 0 92 92" xmlns="http://www.w3.org/2000/svg" style="display:block;flex-shrink:0;">
+    <defs>
+      <linearGradient id="ljSealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#2E1C2E"/>
+        <stop offset="55%" stop-color="#6C5CFF"/>
+        <stop offset="100%" stop-color="#FFA6CC"/>
+      </linearGradient>
+    </defs>
+    <circle cx="46" cy="46" r="43" fill="url(#ljSealGrad)"/>
+    <circle cx="46" cy="46" r="37" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.85"/>
+    <circle cx="46" cy="46" r="31" fill="#2E1C2E"/>
+    <polygon points="46,24 49.4,33.6 59.6,33.8 51.4,39.9 54.4,49.6 46,43.8 37.6,49.6 40.6,39.9 32.4,33.8 42.6,33.6" fill="#FFA6CC"/>
+    <text x="46" y="61" text-anchor="middle" fill="#FFFFFF" font-size="6.8" font-weight="800" letter-spacing="1.2" font-family="ui-sans-serif, system-ui, sans-serif">LIDERZY JUTRA</text>
+    <text x="46" y="70" text-anchor="middle" fill="#FFA6CC" font-size="5.6" font-weight="700" letter-spacing="1.1" font-family="ui-sans-serif, system-ui, sans-serif">ZWERYFIKOWANY</text>
+  </svg>`;
+
+  const hasSeparatePartnerAuthor =
+    Boolean(partner?.authorName) && partner?.authorName !== "Tyberiusz Wylon";
+
+  const signatureBlockMarkup = signatureImageUrl
+    ? `<img src="${escapeHtml(signatureImageUrl)}" alt="${escapeHtml(t.signature)}" style="display:block;margin-bottom:6px;height:58px;width:100%;object-fit:contain;" />`
+    : `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:52px;padding-bottom:6px;text-align:center;">
+        <p style="font-size:16px;font-weight:800;color:#2E1C2E;letter-spacing:0.02em;line-height:1.25;">Tyberiusz Wylon</p>
+        <p style="font-size:11px;font-weight:600;color:#6C5CFF;line-height:1.25;">${lang === "pl" ? "Założyciel · Liderzy Jutra" : "Founder · Liderzy Jutra"}</p>
+        ${
+          hasSeparatePartnerAuthor && partner
+            ? `<p style="font-size:11px;font-weight:600;color:#6B5A70;margin-top:3px;line-height:1.2;">${escapeHtml(partner.authorName)} · ${escapeHtml(partner.name)}</p>`
+            : ""
+        }
+      </div>`;
+
   const expiryDateMarkup = expiryDate
-    ? `<div class="flex w-[280px] flex-col items-center">
-        <p
-          class="text-[18px] text-gray-600"
-          style="color:${escapeHtml(safeTheme.bodyTextColor)};"
-        >
+    ? `<div style="display:flex;width:190px;flex-direction:column;align-items:center;">
+        <p style="font-size:16px;font-weight:700;color:${escapeHtml(effectiveBodyColor)};margin-bottom:6px;">
           ${escapeHtml(expiryDate)}
         </p>
-        <hr
-          class="mx-auto mb-3 w-full"
-          style="border-color:${escapeHtml(safeTheme.lineColor)};"
-        />
-        <p
-          class="text-[18px] uppercase text-gray-800"
-          style="color:${escapeHtml(safeTheme.labelTextColor)};"
-        >
+        <div style="width:100%;height:1px;background-color:${escapeHtml(effectiveLineColor)};margin-bottom:6px;"></div>
+        <p style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:${escapeHtml(effectiveLabelColor)};">
           ${escapeHtml(t.expiryDate)}
         </p>
       </div>`
     : "";
-  const certificateIdMarkup = certificateId
-    ? `<p
-        class="text-center whitespace-nowrap"
-        style="position:absolute;left:0;right:0;bottom:16px;font-size:12px;letter-spacing:.05em;opacity:.7;color:${escapeHtml(safeTheme.labelTextColor)};"
-      >
-        ${escapeHtml(t.certificateId)}: ${escapeHtml(certificateId)}
-      </p>`
-    : "";
 
-  const certificateBodyMarkup = `<div
-    class="flex h-full w-full flex-col items-center justify-center gap-y-12 px-14 py-12"
-    style="${escapeHtml(backgroundStyle)}"
-  >
-    ${logoMarkup}
-    <div class="flex flex-col items-center justify-center gap-y-4">
-      <p
-        class="text-[62px] font-black uppercase tracking-wider"
-        style="color:${escapeHtml(safeTheme.titleColor)};"
-      >
-        ${escapeHtml(t.certificate)}
-      </p>
-      <p
-        class="text-[17px] font-semibold uppercase tracking-[0.2em]"
-        style="color:${escapeHtml(safeTheme.certifyTextColor)};"
-      >
-        ${escapeHtml(t.certifyThat)}
-      </p>
-    </div>
+  const footerMetaText = certificateId
+    ? `${t.certificateId}: ${certificateId}  ·  liderzyjutra.com`
+    : "liderzyjutra.com  ·  Kształtujemy Nowe Pokolenie Liderów";
 
-    <div class="flex flex-col items-center justify-center">
-      <p
-        class="mb-4 text-[44px] tracking-wider"
-        style="color:${escapeHtml(safeTheme.nameColor)};"
-      >
-        ${escapeHtml(studentName)}
-      </p>
-      <p
-        class="text-[18px] text-gray-600"
-        style="color:${escapeHtml(safeTheme.bodyTextColor)};"
-      >
-        ${escapeHtml(t.successfulCompletion[certificateKind])}
-      </p>
-      <p
-        class="text-[24px]"
-        style="color:${escapeHtml(safeTheme.courseNameColor)};"
-      >
-        "${escapeHtml(courseName)}"
-      </p>
-      <p
-        class="text-[18px] text-gray-600"
-        style="color:${escapeHtml(safeTheme.bodyTextColor)};"
-      >
-        ${escapeHtml(t.confirmation)}
-      </p>
-    </div>
+  const constellationOverlaySvg = `<svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0.22;" viewBox="0 0 1200 848" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#6C5CFF" stroke-width="1" fill="none">
+      <line x1="40" y1="70" x2="120" y2="115"/>
+      <line x1="120" y1="115" x2="85" y2="195"/>
+      <line x1="1160" y1="780" x2="1080" y2="730"/>
+      <line x1="1080" y1="730" x2="1120" y2="650"/>
+    </g>
+    <g fill="#FFA6CC">
+      <circle cx="40" cy="70" r="3.5"/>
+      <circle cx="120" cy="115" r="2.5"/>
+      <circle cx="85" cy="195" r="3"/>
+      <circle cx="1160" cy="780" r="3.5"/>
+      <circle cx="1080" cy="730" r="2.5"/>
+      <circle cx="1120" cy="650" r="3"/>
+    </g>
+  </svg>`;
 
-    <div class="flex items-end ${footerGapClass}">
-      <div class="flex w-[280px] flex-col items-center">
-        <p
-          class="text-[18px] text-gray-600"
-          style="color:${escapeHtml(safeTheme.bodyTextColor)};"
-        >
-          ${escapeHtml(completionDate)}
+  const outerStyle = backgroundImageUrl
+    ? `position:relative;width:100%;height:100%;padding:28px;background-image:url("${escapeCssUrl(backgroundImageUrl)}");background-size:100% 100%;background-position:center;background-repeat:no-repeat;display:flex;align-items:stretch;justify-content:center;`
+    : `position:relative;width:100%;height:100%;padding:26px;background:linear-gradient(135deg,#2E1C2E 0%,#3A2046 52%,#3C22A9 100%);display:flex;align-items:stretch;justify-content:center;`;
+
+  const innerCardStyle = backgroundImageUrl
+    ? "position:relative;width:100%;height:100%;border-radius:18px;background-color:rgba(255,255,255,0.92);border:1.5px solid rgba(108,92,255,0.28);padding:34px 52px 24px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;"
+    : "position:relative;width:100%;height:100%;border-radius:20px;background-color:#FFFFFF;border:2px solid rgba(255,166,204,0.55);box-shadow:0 24px 60px rgba(15,8,28,0.35);padding:34px 54px 24px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;";
+
+  const certificateBodyMarkup = `<div style="${escapeHtml(outerStyle)}">
+    ${backgroundImageUrl ? "" : constellationOverlaySvg}
+    <div style="${escapeHtml(innerCardStyle)}">
+      <div style="position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,#FFA6CC 0%,#6C5CFF 52%,#3C22A9 100%);"></div>
+
+      ${coBrandHeaderMarkup}
+
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 16px;">
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:5px 16px;border-radius:9999px;background-color:#FAF6FA;border:1px solid #E5DDF5;margin-bottom:10px;">
+          <span style="display:inline-block;width:7px;height:7px;border-radius:9999px;background-color:#6C5CFF;"></span>
+          <span style="font-size:12px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:${escapeHtml(effectiveCertifyColor)};">
+            ${escapeHtml(t.courseCompletion)}
+          </span>
+        </div>
+
+        <p style="font-size:56px;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;line-height:1.05;color:${escapeHtml(effectiveTitleColor)};margin-bottom:8px;">
+          ${escapeHtml(t.certificate)}
         </p>
-        <hr
-          class="mx-auto mb-3 w-full"
-          style="border-color:${escapeHtml(safeTheme.lineColor)};"
-        />
-        <p
-          class="text-[18px] uppercase text-gray-800"
-          style="color:${escapeHtml(safeTheme.labelTextColor)};"
-        >
-          ${escapeHtml(t.date)}
+
+        <div style="width:96px;height:4px;border-radius:9999px;background:linear-gradient(90deg,#FFA6CC 0%,#6C5CFF 100%);margin-bottom:18px;"></div>
+
+        <p style="font-size:14px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:${escapeHtml(effectiveLabelColor)};margin-bottom:10px;">
+          ${escapeHtml(t.certifyThat)}
         </p>
-      </div>
 
-      ${expiryDateMarkup}
+        <p style="font-size:44px;font-weight:800;letter-spacing:0.02em;line-height:1.15;color:${escapeHtml(effectiveNameColor)};margin-bottom:14px;">
+          ${escapeHtml(studentName)}
+        </p>
 
-      <div class="flex w-[280px] flex-col items-center">
-        ${signatureImageMarkup}
-        <hr
-          class="mx-auto mb-3 w-full"
-          style="border-color:${escapeHtml(safeTheme.lineColor)};"
-        />
-        <p
-          class="text-[18px] uppercase text-gray-800"
-          style="color:${escapeHtml(safeTheme.labelTextColor)};"
-        >
-          ${escapeHtml(t.signature)}
+        <p style="font-size:17px;color:${escapeHtml(effectiveBodyColor)};margin-bottom:10px;">
+          ${escapeHtml(t.successfulCompletion[certificateKind])}
+        </p>
+
+        <div style="display:inline-block;max-width:860px;padding:10px 26px;border-radius:14px;background-color:#FAF6FA;border:1px solid #E5DDF5;border-left:5px solid ${escapeHtml(partner?.accentHex ?? "#6C5CFF")};margin-bottom:12px;">
+          <p style="font-size:23px;font-weight:800;line-height:1.3;color:${escapeHtml(effectiveCourseColor)};">
+            „${escapeHtml(courseName)}”
+          </p>
+        </div>
+
+        <p style="font-size:15px;color:${escapeHtml(effectiveBodyColor)};max-width:740px;">
+          ${escapeHtml(t.confirmation)}${
+            partner
+              ? lang === "pl"
+                ? ` Program zrealizowany we współpracy z partnerem: ${escapeHtml(partner.name)}.`
+                : ` Program delivered in partnership with ${escapeHtml(partner.name)}.`
+              : ""
+          }
         </p>
       </div>
-    </div>
 
-    ${certificateIdMarkup}
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-top:8px;">
+          <div style="display:flex;width:230px;flex-direction:column;align-items:center;">
+            <p style="font-size:17px;font-weight:700;color:${escapeHtml(effectiveBodyColor)};margin-bottom:8px;">
+              ${escapeHtml(completionDate)}
+            </p>
+            <div style="width:100%;height:1px;background-color:${escapeHtml(effectiveLineColor)};margin-bottom:6px;"></div>
+            <p style="font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:${escapeHtml(effectiveLabelColor)};">
+              ${escapeHtml(t.date)}
+            </p>
+          </div>
+
+          ${expiryDateMarkup}
+
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            ${sealSvg}
+          </div>
+
+          <div style="display:flex;width:270px;flex-direction:column;align-items:center;">
+            ${signatureBlockMarkup}
+            <div style="width:100%;height:1px;background-color:${escapeHtml(effectiveLineColor)};margin-bottom:6px;"></div>
+            <p style="font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:${escapeHtml(effectiveLabelColor)};">
+              ${escapeHtml(t.signature)}
+            </p>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:center;padding-top:4px;border-top:1px solid #F1ECF9;">
+          <p style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#82728A;text-align:center;white-space:nowrap;">
+            ${escapeHtml(footerMetaText)}
+          </p>
+        </div>
+      </div>
+    </div>
   </div>`;
 
   if (!isDownload) return certificateBodyMarkup;

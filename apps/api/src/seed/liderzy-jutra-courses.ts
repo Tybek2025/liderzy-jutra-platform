@@ -219,7 +219,7 @@ export const liderzyJutraCourses: NiceCourseData[] = [
     "currency": "pln",
     "category": "Innowacyjność biznesowa",
     "language": "pl",
-    "hasCertificate": false,
+    "hasCertificate": true,
     "thumbnailPositionY": 50,
     "chapters": [
       {
@@ -441,7 +441,7 @@ export const liderzyJutraCourses: NiceCourseData[] = [
     "currency": "pln",
     "category": "Innowacyjność biznesowa",
     "language": "pl",
-    "hasCertificate": false,
+    "hasCertificate": true,
     "thumbnailPositionY": 100,
     "chapters": [
       {
@@ -1180,7 +1180,7 @@ export const liderzyJutraCourses: NiceCourseData[] = [
     "currency": "pln",
     "category": "Wyciskarka Potencjału",
     "language": "pl",
-    "hasCertificate": false,
+    "hasCertificate": true,
     "thumbnailPositionY": 0,
     "chapters": [
       {

@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
 import { setPageTitle } from "~/utils/setPageTitle";
 
+import { CourseCertificatesShowcase } from "./components/CourseCertificatesShowcase";
 import { LeadershipPassportCard } from "./components/LeadershipPassportCard";
 import { SkillBadgesShowcase } from "./components/SkillBadgesShowcase";
 import {
@@ -41,7 +42,7 @@ import type { MetaFunction } from "@remix-run/react";
 
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.portfolio");
 
-type PortfolioTab = "passport" | "badges" | "profile";
+type PortfolioTab = "passport" | "certificates" | "badges" | "profile";
 
 const INITIAL_SNAPSHOT: PortfolioSnapshot = {
   profile: DEFAULT_LEADER_PROFILE,
@@ -263,6 +264,13 @@ export default function PortfolioPage() {
               Paszport &amp; Certyfikat
             </TabsTrigger>
             <TabsTrigger
+              value="certificates"
+              className="gap-2 rounded-lg px-4 py-2 text-sm text-[#5D4A62] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
+            >
+              <Award className="size-4" />
+              Certyfikaty Kursów (4)
+            </TabsTrigger>
+            <TabsTrigger
               value="badges"
               className="gap-2 rounded-lg px-4 py-2 text-sm text-[#5D4A62] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
             >
@@ -379,7 +387,12 @@ export default function PortfolioPage() {
             </div>
           </TabsContent>
 
-          {/* Tab 2: Badges */}
+          {/* Tab 2: Co-branded Course Certificates Showcase */}
+          <TabsContent value="certificates" className="print:hidden">
+            <CourseCertificatesShowcase studentName={snapshot.profile.displayName} />
+          </TabsContent>
+
+          {/* Tab 3: Badges */}
           <TabsContent value="badges" className="print:hidden">
             <SkillBadgesShowcase badges={badges} />
           </TabsContent>

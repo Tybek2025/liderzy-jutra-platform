@@ -85,6 +85,7 @@ export * from "./utils/automationBranchAvailability";
 export * from "./utils/automationWorkflow";
 export * from "./utils/blankAnswerMarkers";
 export * from "./utils/certificate";
+export * from "./utils/certificate-partners";
 export * from "./utils/courseAuthoringOrder";
 export * from "./utils/courseAuthoringOrder.types";
 export * from "./utils/emailTemplateLayout";

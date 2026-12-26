@@ -1,3 +1,5 @@
+import { resolveCourseCertificatePartner } from "@repo/shared";
+
 import { CertificateTrophy } from "~/assets/svgs";
 import { Button } from "~/components/ui/button";
 
@@ -25,12 +27,15 @@ const Certificate = ({
   certData,
   onOpenCertificatePreview,
 }: CertificateProps) => {
+  const resolvedCourseName = certData?.courseTitle || courseName;
+  const partner = resolveCourseCertificatePartner(resolvedCourseName);
+
   const handlePreviewClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     if (onOpenCertificatePreview) {
       onOpenCertificatePreview({
         studentName: certData?.fullName || "Student Name",
-        courseName: certData?.courseTitle || courseName,
+        courseName: resolvedCourseName,
         completionDate: courseCompletionDate,
         expiryDate: courseExpiryDate,
         certData: certData,
@@ -44,13 +49,20 @@ const Certificate = ({
         <div className="relative">
           <Button
             variant="outline"
-            className="border-black/60 flex min-h-24 text-neutral text-left max-w-56 items-center gap-2 border-2 p-3"
+            className="flex min-h-24 max-w-64 items-center gap-2 border-2 border-[#6C5CFF]/40 bg-white p-3 text-left text-[#2E1C2E] shadow-sm transition hover:border-[#6C5CFF] hover:bg-[#FAF6FA]"
             onClick={handlePreviewClick}
           >
-            <CertificateTrophy className="min-h-10 min-w-10" />
-            <div className="flex flex-col pl-2 overflow-x-hidden">
-              <h3 className="body-sm-md font-semibold truncate">{courseName}</h3>
-              <h4 className="details">{courseCompletionDate}</h4>
+            <CertificateTrophy className="min-h-10 min-w-10 text-[#6C5CFF]" />
+            <div className="flex flex-col overflow-x-hidden pl-2">
+              <h3 className="body-sm-md truncate font-semibold text-[#2E1C2E]">
+                {resolvedCourseName}
+              </h3>
+              {partner && (
+                <span className="truncate text-[11px] font-semibold text-[#6C5CFF]">
+                  × {partner.name}
+                </span>
+              )}
+              <h4 className="details text-[#6B5A70]">{courseCompletionDate}</h4>
             </div>
           </Button>
         </div>
