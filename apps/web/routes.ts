@@ -74,12 +74,10 @@ export const routes: (
         route("", "modules/Dashboard/UserDashboard.layout.tsx", () => {
           route("", "modules/Dashboard/IndexRedirect.page.tsx", { index: true });
           route("dashboard", "modules/Dashboard/Home/HomeDashboard.page.tsx");
-          route("assistant/:threadId?", "modules/Assistant/Assistant.page.tsx");
           route(
             "helpdesk/tutorials/:key",
             "modules/SelfOnboarding/SelfOnboardingTutorial.page.tsx",
           );
-          route("ai-mentor/practice/:id", "modules/AiMentorPractice/AiMentorPractice.page.tsx");
           route("competencies", "modules/Competencies/Competencies.page.tsx");
           route("leaderboards", "modules/Gamification/Leaderboard/Leaderboard.page.tsx");
           route("forum", "modules/Forum/ForumTopics.page.tsx");
@@ -109,17 +107,10 @@ export const routes: (
           });
           route("envs", "modules/Admin/Envs/Envs.page.tsx");
           route("beta-courses/new", "modules/Admin/AddCourse/CourseTypeSelector.page.tsx");
-          route("beta-courses/new/standard", "modules/Admin/AddCourse/AddCourse.tsx", () => {
-            route("ai", "modules/CourseAuthoring/CourseAuthoringDraft.page.tsx");
-          });
-          route(
-            "beta-courses/new/ai",
-            "modules/CourseAuthoring/CourseAuthoringDraftRedirect.page.tsx",
-          );
+          route("beta-courses/new/standard", "modules/Admin/AddCourse/AddCourse.tsx");
           route("courses/new-scorm", "modules/Admin/Scorm/CreateNewScormCourse.page.tsx");
           route("courses/import-package", "modules/Admin/AddCourse/NativeArchiveImport.page.tsx");
           route("beta-courses/:id", "modules/Admin/EditCourse/EditCourse.tsx");
-          route("beta-courses/:id/authoring", "modules/CourseAuthoring/CourseAuthoring.page.tsx");
           route("users", "modules/Admin/Users/Users.page.tsx");
           route("trasa-hub", "modules/Admin/TrasaHub/AdminTrasaHub.page.tsx");
           route("automations", "modules/Admin/Automations/AutomationsWorkspace.page.tsx");
@@ -177,12 +168,6 @@ export const routes: (
             "modules/Admin/PromotionCodes/PromotionCodeDetails.page.tsx",
           );
           route("activity-logs", "modules/ActivityLogs/ActivityLogs.page.tsx");
-          route("ai-conversations", "modules/Admin/AiConversations/AiConversations.page.tsx");
-          route(
-            "ai-conversations/:threadId",
-            "modules/Admin/AiConversations/AiConversations.page.tsx",
-            { id: "admin-ai-conversation" },
-          );
         });
         route("super-admin", "modules/SuperAdmin/SuperAdmin.layout.tsx", () => {
           route("tenants", "modules/SuperAdmin/Tenants.page.tsx", { index: true });

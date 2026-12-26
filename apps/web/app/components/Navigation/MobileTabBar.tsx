@@ -1,12 +1,11 @@
 import { NavLink, useLocation } from "@remix-run/react";
 import { PERMISSIONS } from "@repo/shared";
-import { Bell, BookOpen, LayoutGrid, Sparkles, User } from "lucide-react";
+import { Bell, BookOpen, LayoutGrid, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "~/api/queries";
 import { useUnreadAnnouncementsCount } from "~/api/queries/useUnreadAnnouncementsCount";
 import { matchesRequirement } from "~/common/permissions/permission.utils";
-import { routeAccessConfig } from "~/config/routeAccessConfig";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
 import { shouldHideTopbarAndSidebar } from "~/modules/Admin/Admin.layout";
@@ -64,14 +63,6 @@ export function MobileTabBar() {
       accessRequirement: {
         anyOf: [PERMISSIONS.COURSE_READ, PERMISSIONS.MANAGED_GROUP_RESULTS_READ],
       },
-    },
-    {
-      label: t("navigationSideBar.aiAssistant"),
-      link: "/assistant",
-      icon: Sparkles,
-      testId: NAVIGATION_HANDLES.TAB_BAR_ASSISTANT_LINK,
-      accessRequirement: routeAccessConfig.assistant,
-      isAccent: true,
     },
     {
       label: t("navigationSideBar.alerts"),
