@@ -402,19 +402,25 @@ export async function createNiceCourses(
         .returning();
 
       for (const [index, lessonData] of chapterData.lessons.entries()) {
-        const quizThresholdScore =
-          lessonData.type === LESSON_TYPES.QUIZ && "thresholdScore" in lessonData
-            ? (lessonData.thresholdScore ?? 0)
+        const quizThresholdScore: number | null =
+          lessonData.type === LESSON_TYPES.QUIZ &&
+          "thresholdScore" in lessonData &&
+          typeof lessonData.thresholdScore === "number"
+            ? lessonData.thresholdScore
             : lessonData.type === LESSON_TYPES.QUIZ
               ? 0
               : null;
-        const quizAttemptsLimit =
-          lessonData.type === LESSON_TYPES.QUIZ && "attemptsLimit" in lessonData
-            ? (lessonData.attemptsLimit ?? null)
+        const quizAttemptsLimit: number | null =
+          lessonData.type === LESSON_TYPES.QUIZ &&
+          "attemptsLimit" in lessonData &&
+          typeof lessonData.attemptsLimit === "number"
+            ? lessonData.attemptsLimit
             : null;
-        const quizCooldownInHours =
-          lessonData.type === LESSON_TYPES.QUIZ && "quizCooldownInHours" in lessonData
-            ? (lessonData.quizCooldownInHours ?? null)
+        const quizCooldownInHours: number | null =
+          lessonData.type === LESSON_TYPES.QUIZ &&
+          "quizCooldownInHours" in lessonData &&
+          typeof lessonData.quizCooldownInHours === "number"
+            ? lessonData.quizCooldownInHours
             : null;
 
         const [lesson] = await db
