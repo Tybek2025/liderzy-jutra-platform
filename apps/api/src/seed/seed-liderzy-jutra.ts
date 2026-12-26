@@ -1,0 +1,116 @@
+import { SUPPORTED_LANGUAGES, SYSTEM_ROLE_SLUGS, requireDefined } from "@repo/shared";
+import * as dotenv from "dotenv";
+import { and, eq, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+
+import { courses, permissionRoles, permissionUserRoles, tenants, users } from "../storage/schema";
+
+import { LIDERZY_JUTRA_CATEGORIES, liderzyJutraCourses } from "./liderzy-jutra-courses";
+import {
+  createNiceCourses,
+  ensureSeedCategories,
+  refreshSeedSearchDocuments,
+} from "./seed-helpers";
+
+import type { DatabasePg } from "../common";
+
+dotenv.config({ path: "./.env" });
+
+if (!("DATABASE_URL" in process.env) && !("MIGRATOR_DATABASE_URL" in process.env)) {
+  throw new Error("MIGRATOR_DATABASE_URL or DATABASE_URL not found on .env");
+}
+
+const connectionString = requireDefined(
+  process.env.MIGRATOR_DATABASE_URL || process.env.DATABASE_URL,
+  "MIGRATOR_DATABASE_URL or DATABASE_URL is required",
+);
+
+const sqlConnect = postgres(connectionString);
+const db = drizzle(sqlConnect) as DatabasePg;
+
+/**
+ * Idempotent seeder for Liderzy Jutra courses & categories.
+ * Safe to run on an existing database: only inserts categories and courses that do not yet exist.
+ */
+export async function seedLiderzyJutraCourses() {
+  try {
+    const allTenants = await db.select().from(tenants);
+
+    if (allTenants.length === 0) {
+      throw new Error(
+        "No tenants found in database. Run `pnpm db:seed` or `pnpm db:seed-prod` first.",
+      );
+    }
+
+    for (const tenant of allTenants) {
+      await ensureSeedCategories(db, LIDERZY_JUTRA_CATEGORIES, tenant.id, SUPPORTED_LANGUAGES.PL);
+
+      // Prefer a content creator or admin as course author
+      const authorRows = await db
+        .select({ id: users.id, roleSlug: permissionRoles.slug })
+        .from(users)
+        .innerJoin(permissionUserRoles, eq(permissionUserRoles.userId, users.id))
+        .innerJoin(permissionRoles, eq(permissionRoles.id, permissionUserRoles.roleId))
+        .where(
+          and(
+            eq(users.tenantId, tenant.id),
+            sql`${permissionRoles.slug} IN (${SYSTEM_ROLE_SLUGS.CONTENT_CREATOR}, ${SYSTEM_ROLE_SLUGS.ADMIN})`,
+          ),
+        );
+
+      const preferredAuthors = [
+        ...authorRows
+          .filter((r) => r.roleSlug === SYSTEM_ROLE_SLUGS.CONTENT_CREATOR)
+          .map((r) => r.id),
+        ...authorRows.filter((r) => r.roleSlug === SYSTEM_ROLE_SLUGS.ADMIN).map((r) => r.id),
+      ];
+
+      if (preferredAuthors.length === 0) {
+        const [anyUser] = await db
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.tenantId, tenant.id))
+          .limit(1);
+
+        if (!anyUser) {
+          console.warn(`Skipping tenant ${tenant.host}: no users found to own courses.`);
+          continue;
+        }
+        preferredAuthors.push(anyUser.id);
+      }
+
+      const existingCourses = await db
+        .select({
+          title: sql<string>`COALESCE(${courses.title}->>${courses.baseLanguage}, ${courses.title}->>'pl', ${courses.title}->>'en')`,
+        })
+        .from(courses)
+        .where(eq(courses.tenantId, tenant.id));
+
+      const existingTitles = new Set(existingCourses.map((c) => c.title));
+      const coursesToCreate = liderzyJutraCourses.filter((c) => !existingTitles.has(c.title));
+
+      if (coursesToCreate.length === 0) {
+        console.log(`Tenant ${tenant.host}: all Liderzy Jutra courses already exist.`);
+        continue;
+      }
+
+      await createNiceCourses(preferredAuthors, db, coursesToCreate, tenant.id);
+      await refreshSeedSearchDocuments(db, tenant.id);
+      console.log(
+        `Tenant ${tenant.host}: seeded ${coursesToCreate.length} Liderzy Jutra courses (${coursesToCreate.map((c) => c.title).join(", ")}).`,
+      );
+    }
+  } finally {
+    await sqlConnect.end();
+  }
+}
+
+if (require.main === module) {
+  seedLiderzyJutraCourses()
+    .then(() => process.exit(0))
+    .catch((error) => {
+      console.error("Seeding Liderzy Jutra courses failed:", error);
+      process.exit(1);
+    });
+}

@@ -44,6 +44,27 @@ Platforma korzysta z oficjalnej palety i zasobów graficznych **Liderów Jutra**
 
 ---
 
+## Kursy Liderów Jutra (przeniesione 1:1 z `app.liderzyjutra.com`)
+
+Platforma zawiera gotowy zestaw 4 pełnych kursów oraz 4 kategorii (`Innowacyjność biznesowa`, `Krytyczne myślenie`, `Wyciskarka Potencjału`, `Wystąpienia publiczne`) w `apps/api/src/seed/liderzy-jutra-courses.ts`:
+
+| Kurs | Kategoria | Status | Struktura |
+| --- | --- | --- | --- |
+| **Founder Starter** | Innowacyjność biznesowa | `published` | 4 rozdziały · 12 lekcji · 6 pytań quizowych (próg 80%) |
+| **Kogito Ventures x Liderzy Jutra** | Innowacyjność biznesowa | `published` | 9 rozdziałów · 9 lekcji wideo (YouTube) |
+| **Zatrzymaj się. Zauważ. Wybierz. Digital Wellness Academy** | Innowacyjność biznesowa | `published` | 11 rozdziałów · 20 lekcji · 18 pytań quizowych · Certyfikat |
+| **Program Ambasadorski** | Wyciskarka Potencjału | `private` | 10 rozdziałów · 23 lekcje · 18 pytań quizowych · 3 filmy YouTube + 5 materiałów PDF |
+
+Kursy ładują się automatycznie przy `pnpm db:seed` i `pnpm --filter api db:seed-prod`, a na istniejącej bazie można je dograć bez usuwania danych idempotentnym poleceniem:
+
+```bash
+pnpm db:seed-liderzy-jutra
+```
+
+*(Uwaga: osadzone filmy YouTube i linki zewnętrzne działają od razu; manifest źródłowych plików S3 — 4 miniaturki, 10 plików `.mp4` z Digital Wellness Academy i 5 plików `.pdf` z Programu Ambasadorskiego — znajduje się w stałej `LIDERZY_JUTRA_SOURCE_ASSETS` w `apps/api/src/seed/liderzy-jutra-courses.ts`.)*
+
+---
+
 ## Szybki start (lokalnie)
 
 **Wymagania:** Node.js >= 24.22, pnpm 10, Docker + Docker Compose, [Caddy](https://caddyserver.com/) 2.8.4.

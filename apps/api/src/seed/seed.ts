@@ -49,11 +49,12 @@ import {
 } from "../storage/schema";
 
 import { e2eCourses } from "./e2e-data-seeds";
-import { niceCourses } from "./nice-data-seeds";
+import { LIDERZY_JUTRA_CATEGORIES, liderzyJutraCourses } from "./liderzy-jutra-courses";
 import {
   addEmailSuffix,
   assignSystemRoleToUser,
   createNiceCourses,
+  ensureSeedCategories,
   ensureSeedTenant,
   getTenantEmailSuffix,
   refreshSeedSearchDocuments,
@@ -172,17 +173,29 @@ async function insertUserDetails(userId: UUIDType, tenantId: UUIDType) {
 }
 
 export async function insertGlobalSettings(database: DatabasePg, tenantId: UUIDType) {
+  const liderzyJutraDefaults = {
+    ...DEFAULT_GLOBAL_SETTINGS,
+    companyInformation: {
+      ...DEFAULT_GLOBAL_SETTINGS.companyInformation,
+      companyName: "Liderzy Jutra",
+      companyShortName: "Liderzy Jutra",
+    },
+    primaryColor: "#6C5CFF",
+    contrastColor: "#FFFFFF",
+    backgroundColor: "#FAF6FA",
+  };
+
   const [createdGlobalSettings] = await database
     .insert(settings)
     .values({
       settings: settingsToJSONBuildObject(
         process.env.SELF_ONBOARDING_DEMO === "1"
           ? {
-              ...DEFAULT_GLOBAL_SETTINGS,
+              ...liderzyJutraDefaults,
               learningPathsEnabled: true,
               inviteOnlyRegistration: false,
             }
-          : DEFAULT_GLOBAL_SETTINGS,
+          : liderzyJutraDefaults,
       ),
       tenantId,
     })
@@ -734,13 +747,14 @@ async function seed() {
       console.log("Created or found content creators user:", createdContentCreators);
       console.log("Created or found trainers user:", createdTrainers);
 
+      await ensureSeedCategories(db, LIDERZY_JUTRA_CATEGORIES, tenantId, SUPPORTED_LANGUAGES.PL);
       const createdCourses = await createNiceCourses(
         creatorCourseIds,
         db,
-        process.env.SELF_ONBOARDING_DEMO === "1" ? selfOnboardingCourses : niceCourses,
+        process.env.SELF_ONBOARDING_DEMO === "1" ? selfOnboardingCourses : liderzyJutraCourses,
         tenantId,
       );
-      console.log("✨✨✨Created nice courses✨✨✨");
+      console.log("✨✨✨Created Liderzy Jutra courses✨✨✨");
       if (process.env.SELF_ONBOARDING_DEMO !== "1") {
         await createNiceCourses([createdAdmin.id], db, e2eCourses, tenantId);
         console.log("🧪 Created e2e courses");
