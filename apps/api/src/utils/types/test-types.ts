@@ -59,6 +59,9 @@ const niceCourseData = Type.Intersect([
               ),
               Type.Partial(
                 Type.Object({
+                  thresholdScore: Type.Union([Type.Number(), Type.Null()]),
+                  attemptsLimit: Type.Union([Type.Number(), Type.Null()]),
+                  quizCooldownInHours: Type.Union([Type.Number(), Type.Null()]),
                   additionalInstructions: Type.String(),
                   aiJudgeConfiguration: aiJudgeConfigurationInputSchema,
                 }),
