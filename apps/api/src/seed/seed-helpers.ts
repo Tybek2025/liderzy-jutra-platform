@@ -434,6 +434,15 @@ export async function createNiceCourses(
             fileS3Key: null,
             fileType: null,
             thresholdScore: quizThresholdScore,
+            microActivityConfig:
+              "microActivityConfig" in lessonData
+                ? ((lessonData.microActivityConfig as typeof lessons.$inferInsert["microActivityConfig"]) ??
+                  null)
+                : null,
+            interactiveCheckpoints:
+              "interactiveCheckpoints" in lessonData
+                ? (lessonData.interactiveCheckpoints ?? null)
+                : null,
             chapterId: chapter.id,
             createdAt: createdAt,
             updatedAt: createdAt,

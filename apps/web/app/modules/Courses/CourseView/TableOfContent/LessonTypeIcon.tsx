@@ -1,5 +1,5 @@
 import { LESSON_TYPES } from "@repo/shared";
-import { HelpCircle, MonitorPlay, Play, Sparkles } from "lucide-react";
+import { HelpCircle, Layers, MonitorPlay, Play, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 type LessonTypeIconProps = {
@@ -21,6 +21,12 @@ export default function LessonTypeIcon({ type }: LessonTypeIconProps) {
     [LESSON_TYPES.AI_MENTOR]: {
       icon: <Sparkles className="size-4 text-primary-700" />,
       label: t("modernCourseView.contents.lessonTypes.aiMentor"),
+    },
+    [LESSON_TYPES.MICRO_ACTIVITY]: {
+      icon: <Layers className="size-4 text-[#6C5CFF]" />,
+      label: t("modernCourseView.contents.lessonTypes.microActivity", {
+        defaultValue: "Mikroaktywność",
+      }),
     },
   };
 

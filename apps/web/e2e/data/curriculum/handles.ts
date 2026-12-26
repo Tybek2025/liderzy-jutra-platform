@@ -8,6 +8,7 @@ export const LESSON_TYPE_OPTION_HANDLES = {
   EMBED: "embed",
   SCORM: "scorm",
   LIVE_TRAINING: "live_training",
+  MICRO_ACTIVITY: "micro_activity",
 } as const;
 
 export const CURRICULUM_HANDLES = {

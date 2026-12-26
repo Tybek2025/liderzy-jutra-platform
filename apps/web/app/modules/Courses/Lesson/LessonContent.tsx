@@ -307,11 +307,41 @@ export const LessonContent = ({
     ],
   );
 
+  const handleMicroActivityCompleted = useCallback(() => {
+    if (isPreviewMode || !isEffectiveStudentExperience || lesson.lessonCompleted) {
+      return;
+    }
+
+    markLessonAsCompleted({
+      lessonId: lesson.id,
+      language,
+      learningStateId: lesson.learningStateId,
+    });
+  }, [
+    isEffectiveStudentExperience,
+    isPreviewMode,
+    language,
+    lesson.id,
+    lesson.learningStateId,
+    lesson.lessonCompleted,
+    markLessonAsCompleted,
+  ]);
+
   return (
     <div className="flex w-full min-w-0 flex-col items-center h-auto py-6 sm:py-10">
       <div className="flex w-full min-w-0 flex-col px-6 sm:px-10 max-w-full 3xl:max-w-[1024px] 3xl:px-8 h-auto">
-        <div className="flex w-full flex-col pb-6">
-          <div className="flex w-full min-w-0 flex-col gap-y-4 overflow-x-hidden">
+        <div className="flex w-full flex-col gap-3 pb-6 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex w-full min-w-0 flex-col gap-y-2 overflow-x-hidden">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-[#FAF6FA] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#6C5CFF]">
+                {t(`common.lessonTypes.${lesson.type}`, { defaultValue: lesson.type })}
+              </span>
+              {lesson.lessonCompleted && (
+                <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                  ✓ Ukończono
+                </span>
+              )}
+            </div>
             <h1
               ref={titleRef}
               tabIndex={-1}
@@ -394,6 +424,8 @@ export const LessonContent = ({
           hideControls={hideControls}
           lessonLoading={lessonLoading}
           onVideoEnded={handleVideoEnded}
+          onMicroActivityCompleted={handleMicroActivityCompleted}
+          onNextLesson={!isNextDisabled && !isLastLesson ? handleNext : undefined}
           videoCoverageTracking={videoCoverageTracking}
           audioCoverageTracking={audioCoverageTracking}
         />

@@ -17,7 +17,7 @@ import {
 import { contentLessonFormSchema } from "../validators/useContentLessonFormSchema";
 
 import type { ContentLessonFormValues } from "../validators/useContentLessonFormSchema";
-import type { SupportedLanguages } from "@repo/shared";
+import type { InteractiveCheckpoint, SupportedLanguages } from "@repo/shared";
 
 type ContentLessonFormProps = {
   chapterToEdit: Chapter | null;
@@ -26,6 +26,7 @@ type ContentLessonFormProps = {
   setOpenChapter?: (chapterId: string) => void;
   language: SupportedLanguages;
   contextId?: string;
+  interactiveCheckpoints?: InteractiveCheckpoint[];
 };
 
 export const useContentLessonForm = ({
@@ -35,6 +36,7 @@ export const useContentLessonForm = ({
   setOpenChapter,
   language,
   contextId,
+  interactiveCheckpoints,
 }: ContentLessonFormProps) => {
   const { mutateAsync: createContentLesson } = useCreateBetaContentLesson();
   const { mutateAsync: updateTextBlockItem } = useUpdateContentLesson();
@@ -72,6 +74,10 @@ export const useContentLessonForm = ({
           data: {
             ...values,
             language,
+            interactiveCheckpoints:
+              interactiveCheckpoints && interactiveCheckpoints.length > 0
+                ? interactiveCheckpoints
+                : null,
           },
           lessonId: lessonToEdit.id,
         });
@@ -81,6 +87,10 @@ export const useContentLessonForm = ({
             ...values,
             chapterId: chapterToEdit.id,
             contextId,
+            interactiveCheckpoints:
+              interactiveCheckpoints && interactiveCheckpoints.length > 0
+                ? interactiveCheckpoints
+                : null,
           },
         });
         setOpenChapter && setOpenChapter(chapterToEdit.id);

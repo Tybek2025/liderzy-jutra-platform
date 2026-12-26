@@ -7,6 +7,8 @@ import type {
   AiMentorVoiceMode,
   AssessmentFeedbackMode,
   AssessmentOrderMode,
+  InteractiveCheckpoint,
+  MicroActivityConfig,
   SupportedLanguages,
 } from "@repo/shared";
 
@@ -69,6 +71,8 @@ export interface Lesson {
   scormPackageLanguages?: SupportedLanguages[];
   liveTrainingId?: string | null;
   liveTrainingLanguages?: SupportedLanguages[];
+  microActivityConfig?: MicroActivityConfig | null;
+  interactiveCheckpoints?: InteractiveCheckpoint[] | null;
 }
 
 export interface Chapter {
@@ -93,6 +97,7 @@ export const ContentTypes = {
   EMBED_FORM: "EMBED_FORM",
   SCORM_LESSON_FORM: "SCORM_LESSON_FORM",
   LIVE_TRAINING_LESSON_FORM: "LIVE_TRAINING_LESSON_FORM",
+  MICRO_ACTIVITY_FORM: "MICRO_ACTIVITY_FORM",
 } as const;
 
 export type LessonIcons = "Content" | "Quiz" | "AiMentor" | "Embed" | "LiveTraining";
@@ -104,6 +109,7 @@ export const LessonType = {
   EMBED: "embed",
   SCORM: "scorm",
   LIVE_TRAINING: "live_training",
+  MICRO_ACTIVITY: "micro_activity",
 } as const;
 
 export type LessonType = (typeof LessonType)[keyof typeof LessonType];

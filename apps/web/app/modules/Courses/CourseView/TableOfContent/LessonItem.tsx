@@ -56,7 +56,9 @@ export default function LessonItem({
   const { course, isCourseStudentModeActive, isPreviewMode } = useCourseAccessProvider();
   const isPublicVisitor = !currentUser;
   const hasPublicVisitorAccess =
-    isPublicVisitor && isFreemiumChapter && lesson.type === LESSON_TYPES.CONTENT;
+    isPublicVisitor &&
+    isFreemiumChapter &&
+    (lesson.type === LESSON_TYPES.CONTENT || lesson.type === LESSON_TYPES.MICRO_ACTIVITY);
   const hasCourseLearningAccess =
     hasPublicVisitorAccess ||
     (!isPublicVisitor &&

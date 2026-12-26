@@ -13,7 +13,6 @@ const ACTIVE_COURSE_PARTNER_IDS = new Set([
   "founders-path",
   "kogito-ventures",
   "calmsie",
-  "wyciskarka-potencjalu",
 ]);
 
 export interface CourseCertificatesShowcaseProps {

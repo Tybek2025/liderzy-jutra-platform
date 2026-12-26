@@ -1996,6 +1996,13 @@
       "when": 1797594392501,
       "tag": "0284_protect_installation_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 285,
+      "version": "7",
+      "when": 1797600000000,
+      "tag": "0285_add_micro_activity_and_checkpoints",
+      "breakpoints": true
     }
   ]
 }

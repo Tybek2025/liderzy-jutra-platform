@@ -18,6 +18,8 @@ import {
   type EditableResourceVisibility,
   type SupportedLanguages,
   isHttpsUrl,
+  validateInteractiveCheckpoints,
+  validateMicroActivityConfig,
 } from "@repo/shared";
 import { CacheManagerStore } from "cache-manager";
 
@@ -151,6 +153,8 @@ export class AdminLessonService {
       data.chapterId,
       dbInstance,
     );
+
+    this.assertValidMicroActivityPayload(data.type, data.microActivityConfig, data.interactiveCheckpoints);
 
     const lesson = await this.adminLessonRepository.createLessonForChapter(
       {
@@ -761,6 +765,12 @@ export class AdminLessonService {
     if (!lesson) throw new NotFoundException("adminCourseView.errors.notFound.lesson");
 
     this.assertLiveTrainingLessonTitleOnlyUpdate(lesson.type, data);
+    this.assertValidMicroActivityPayload(
+      data.type ?? lesson.type,
+      data.microActivityConfig,
+      data.interactiveCheckpoints,
+      data.microActivityConfig !== undefined || (lesson.type === LESSON_TYPES.MICRO_ACTIVITY && data.type === LESSON_TYPES.MICRO_ACTIVITY),
+    );
 
     const previousLessonSnapshot = await this.buildLessonActivitySnapshot(id, data.language);
 
@@ -801,6 +811,40 @@ export class AdminLessonService {
 
     if (blockedFields.length) {
       throw new BadRequestException("liveTraining.errors.lessonOnlyTitleEditable");
+    }
+  }
+
+  private assertValidMicroActivityPayload(
+    lessonType: string,
+    microActivityConfig: unknown,
+    interactiveCheckpoints: unknown,
+    requireConfigWhenMicro = true,
+  ) {
+    if (
+      (lessonType === LESSON_TYPES.MICRO_ACTIVITY && requireConfigWhenMicro) ||
+      (microActivityConfig !== undefined && microActivityConfig !== null)
+    ) {
+      if (microActivityConfig === undefined || microActivityConfig === null) {
+        if (lessonType === LESSON_TYPES.MICRO_ACTIVITY) {
+          throw new BadRequestException("Brak konfiguracji mikroaktywności (microActivityConfig).");
+        }
+      } else {
+        const result = validateMicroActivityConfig(microActivityConfig);
+        if (!result.valid) {
+          throw new BadRequestException(
+            `Nieprawidłowa konfiguracja mikroaktywności: ${result.errors.join(" ")}`,
+          );
+        }
+      }
+    }
+
+    if (interactiveCheckpoints !== undefined && interactiveCheckpoints !== null) {
+      const cpResult = validateInteractiveCheckpoints(interactiveCheckpoints);
+      if (!cpResult.valid) {
+        throw new BadRequestException(
+          `Nieprawidłowe punkty kontrolne: ${cpResult.errors.join(" ")}`,
+        );
+      }
     }
   }
 

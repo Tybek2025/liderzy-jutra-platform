@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { COURSE_ENROLLMENT, LESSON_TYPES, PERMISSIONS } from "@repo/shared";
-import { and, eq, getTableColumns, isNotNull, isNull, ne, type SQL, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, inArray, isNotNull, isNull, ne, type SQL, sql } from "drizzle-orm";
 
 import {
   buildAiJudgeBlockingErrorEvaluationsSql,
@@ -154,6 +154,8 @@ export class LessonRepository {
         description: this.localizationService.getLocalizedSqlField(lessons.description, language),
         fileUrl: lessons.fileS3Key,
         fileType: lessons.fileType,
+        microActivityConfig: lessons.microActivityConfig,
+        interactiveCheckpoints: lessons.interactiveCheckpoints,
         thresholdScore: sql<number | null>`${lessons.thresholdScore}`,
         attemptsLimit: sql<number | null>`${lessons.attemptsLimit}`,
         quizCooldownInHours: sql<number | null>`${lessons.quizCooldownInHours}`,
@@ -317,6 +319,8 @@ export class LessonRepository {
         description: this.localizationService.getLocalizedSqlField(lessons.description, language),
         fileUrl: lessons.fileS3Key,
         fileType: lessons.fileType,
+        microActivityConfig: lessons.microActivityConfig,
+        interactiveCheckpoints: lessons.interactiveCheckpoints,
         thresholdScore: sql<number | null>`${lessons.thresholdScore}`,
         attemptsLimit: sql<number | null>`${lessons.attemptsLimit}`,
         quizCooldownInHours: sql<number | null>`${lessons.quizCooldownInHours}`,
@@ -349,7 +353,7 @@ export class LessonRepository {
       .where(
         and(
           eq(lessons.id, id),
-          eq(lessons.type, LESSON_TYPES.CONTENT),
+          inArray(lessons.type, [LESSON_TYPES.CONTENT, LESSON_TYPES.MICRO_ACTIVITY]),
           eq(chapters.isFreemium, true),
           sql`COALESCE((${settings.settings}->>'unregisteredUserCoursesAccessibility')::boolean, false)`,
         ),
@@ -368,7 +372,7 @@ export class LessonRepository {
       .where(
         and(
           eq(lessons.id, id),
-          eq(lessons.type, LESSON_TYPES.CONTENT),
+          inArray(lessons.type, [LESSON_TYPES.CONTENT, LESSON_TYPES.MICRO_ACTIVITY]),
           eq(chapters.isFreemium, true),
           sql`COALESCE((${settings.settings}->>'unregisteredUserCoursesAccessibility')::boolean, false)`,
         ),
@@ -410,6 +414,8 @@ export class LessonRepository {
         description: this.localizationService.getLocalizedSqlField(lessons.description, language),
         fileS3Key: sql<string | undefined>`${lessons.fileS3Key}`,
         fileType: sql<string | undefined>`${lessons.fileType}`,
+        microActivityConfig: lessons.microActivityConfig,
+        interactiveCheckpoints: lessons.interactiveCheckpoints,
         displayOrder: sql<number>`${lessons.displayOrder}`,
       })
       .from(lessons)

@@ -86,6 +86,9 @@ export class AdminLessonRepository {
         ...data,
         title: buildJsonbField(language, data.title),
         description: buildJsonbField(language, data.description),
+        microActivityConfig:
+          (data.microActivityConfig as typeof lessons.$inferInsert["microActivityConfig"]) ?? null,
+        interactiveCheckpoints: data.interactiveCheckpoints ?? null,
       })
       .returning({
         ...getTableColumns(lessons),
@@ -96,13 +99,21 @@ export class AdminLessonRepository {
   }
 
   async updateLesson(id: UUIDType, data: UpdateLessonBody, dbInstance: DatabasePg = this.db) {
+    const updatePayload: Record<string, unknown> = {
+      ...data,
+      title: setJsonbField(lessons.title, data.language, data.title),
+      description: setJsonbField(lessons.description, data.language, data.description),
+    };
+    if (data.microActivityConfig === undefined) {
+      delete updatePayload.microActivityConfig;
+    }
+    if (data.interactiveCheckpoints === undefined) {
+      delete updatePayload.interactiveCheckpoints;
+    }
+
     const [updatedLesson] = await dbInstance
       .update(lessons)
-      .set({
-        ...data,
-        title: setJsonbField(lessons.title, data.language, data.title),
-        description: setJsonbField(lessons.description, data.language, data.description),
-      })
+      .set(updatePayload as Partial<typeof lessons.$inferInsert>)
       .where(eq(lessons.id, id))
       .returning({
         ...getTableColumns(lessons),

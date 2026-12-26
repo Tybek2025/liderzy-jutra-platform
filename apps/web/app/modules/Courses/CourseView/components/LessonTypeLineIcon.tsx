@@ -1,5 +1,5 @@
 import { LESSON_TYPES } from "@repo/shared";
-import { Archive, CircleHelp, Code, ListVideo, Sparkles, Users } from "lucide-react";
+import { Archive, CircleHelp, Code, Layers, ListVideo, Sparkles, Users } from "lucide-react";
 
 import { cn } from "~/lib/utils";
 
@@ -15,6 +15,7 @@ const LESSON_TYPE_LINE_ICONS = {
   [LESSON_TYPES.EMBED]: Code,
   [LESSON_TYPES.SCORM]: Archive,
   [LESSON_TYPES.LIVE_TRAINING]: Users,
+  [LESSON_TYPES.MICRO_ACTIVITY]: Layers,
 } as const satisfies Record<LessonTypes, LucideIcon>;
 
 type LessonTypeLineIconProps = {

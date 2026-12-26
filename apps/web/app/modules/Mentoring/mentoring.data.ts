@@ -238,7 +238,7 @@ export const MENTORING_PROGRAMS: MentoringProgram[] = [
       },
     ],
     linkedCourses: [
-      { title: "Program Ambasadorski", href: "/courses", badge: "Kurs bazowy" },
+      { title: "Wystąpienia Publiczne w Stylu TED", href: "/courses", badge: "Kurs bazowy" },
       { title: "Strefa Zespołowa TeenBond", href: "/future-skills", badge: "Praktyka" },
     ],
     mentorIds: ["mentor-katarzyna-nowak", "mentor-jakub-zielinski"],
@@ -340,7 +340,7 @@ export const MENTORING_PROGRAMS: MentoringProgram[] = [
       },
     ],
     linkedCourses: [
-      { title: "Program Ambasadorski", href: "/courses", badge: "Powiązany" },
+      { title: "Pitchowanie Pomysłu na Startup", href: "/courses", badge: "Powiązany" },
     ],
     mentorIds: ["mentor-marta-wisniewska", "mentor-katarzyna-nowak"],
   },
@@ -419,7 +419,7 @@ export const MENTOR_PROFILES: MentorProfile[] = [
     availabilityNote: "Wolne terminy we wtorki i czwartki po 17:00",
     completedSessions: 148,
     rating: 4.9,
-    recommendedCourses: ["Program Ambasadorski", "Strefa Zespołowa TeenBond"],
+    recommendedCourses: ["Budowanie Modeli Biznesowych", "Strefa Zespołowa TeenBond"],
     starterQuestions: [
       "Jaki projekt lub zespół obecnie prowadzisz albo chcesz uruchomić?",
       "Co sprawia Ci dziś największą trudność w delegowaniu zadań?",
@@ -500,7 +500,7 @@ export const MENTOR_PROFILES: MentorProfile[] = [
     availabilityNote: "Wolne sloty w środy i soboty rano",
     completedSessions: 134,
     rating: 4.9,
-    recommendedCourses: ["Program Ambasadorski"],
+    recommendedCourses: ["Wystąpienia Publiczne w Stylu TED"],
     starterQuestions: [
       "Do jakiej konkretnej publiczności chcesz przemawiać lub pisać?",
       "Co najbardziej blokuje Cię tuż przed włączeniem kamery lub wejściem na scenę?",
@@ -554,7 +554,7 @@ export const MENTOR_PROFILES: MentorProfile[] = [
     availabilityNote: "1 ostatnie miejsce na nową rundę (piątki po 17:00)",
     completedSessions: 79,
     rating: 4.8,
-    recommendedCourses: ["Program Ambasadorski", "Strefa Zespołowa TeenBond"],
+    recommendedCourses: ["Budowanie Modeli Biznesowych", "Strefa Zespołowa TeenBond"],
     starterQuestions: [
       "Jaką konkretną zmianę w swojej szkole lub mieście chcesz wywołać?",
       "Jakie zasoby (ludzie, miejsce, partnerzy) masz już w swoim zasięgu?",

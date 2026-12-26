@@ -253,13 +253,18 @@ export class LessonService {
       !isManagerPreview &&
       (lesson.type === LESSON_TYPES.QUIZ ||
         lesson.type === LESSON_TYPES.CONTENT ||
-        lesson.type === LESSON_TYPES.AI_MENTOR)
+        lesson.type === LESSON_TYPES.AI_MENTOR ||
+        lesson.type === LESSON_TYPES.MICRO_ACTIVITY)
     ) {
       await this.studentLessonProgressService.markLessonAsStarted(
         lesson.id,
         effectiveUserId,
         currentUser.permissions,
       );
+    }
+
+    if (lesson.type === LESSON_TYPES.MICRO_ACTIVITY) {
+      return lesson;
     }
 
     if (lesson.type === LESSON_TYPES.CONTENT) {
@@ -512,6 +517,10 @@ export class LessonService {
     const lesson = await this.lessonRepository.getPublicContentLessonDetails(id, actualLanguage);
 
     if (!lesson) throw new UnauthorizedException("common.toast.lessonAccessDenied");
+
+    if (lesson.type === LESSON_TYPES.MICRO_ACTIVITY) {
+      return lesson;
+    }
 
     return this.getContentLessonWithResources(lesson, id, actualLanguage);
   }

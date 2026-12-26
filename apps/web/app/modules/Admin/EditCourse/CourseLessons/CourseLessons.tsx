@@ -35,6 +35,7 @@ import SelectLessonType from "./NewLesson/components/SelectLessonType";
 import ContentLessonForm from "./NewLesson/ContentLessonForm/ContentLessonForm";
 import { EmbedLessonForm } from "./NewLesson/EmbedLessonForm/EmbedLessonForm";
 import { LiveTrainingLessonForm } from "./NewLesson/LiveTrainingLessonForm/LiveTrainingLessonForm";
+import { MicroActivityLessonForm } from "./NewLesson/MicroActivityLessonForm/MicroActivityLessonForm";
 import QuizLessonForm from "./NewLesson/QuizLessonForm/QuizLessonForm";
 import { ScormLessonForm } from "./NewLesson/ScormLessonForm/ScormLessonForm";
 
@@ -345,6 +346,16 @@ const CourseLessons = ({
       ),
       [ContentTypes.LIVE_TRAINING_LESSON_FORM]: (
         <LiveTrainingLessonForm
+          lessonToEdit={selectedLesson}
+          baseLanguageLesson={baseLanguageLesson}
+          chapterToEdit={selectedChapter}
+          setContentTypeToDisplay={setContentTypeToDisplay}
+          setSelectedLesson={setSelectedLesson}
+          language={language}
+        />
+      ),
+      [ContentTypes.MICRO_ACTIVITY_FORM]: (
+        <MicroActivityLessonForm
           lessonToEdit={selectedLesson}
           baseLanguageLesson={baseLanguageLesson}
           chapterToEdit={selectedChapter}

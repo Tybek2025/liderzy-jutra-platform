@@ -120,8 +120,8 @@ export const FUTURE_SKILLS: readonly FutureSkill[] = [
       "Zaproś 2–3 osoby do krótkiej gry w TeenBond (np. Przetrwanie na Księżycu) i po zakończeniu spytaj, kto pomógł Wam zmienić zdanie na lepsze.",
     strengthAction:
       "Przejmij rolę facylitatora podczas najbliższego spotkania projektu i pilnuj, by głos każdej osoby został usłyszany.",
-    linkedPrograms: ["TeenBond", "Program Ambasadorski"],
-    primaryCourseTitle: "Program Ambasadorski + TeenBond",
+    linkedPrograms: ["TeenBond", "Wystąpienia Publiczne w Stylu TED"],
+    primaryCourseTitle: "Wystąpienia Publiczne w Stylu TED + TeenBond",
     primaryCourseHref: "/courses",
     mentorHref: "/mentoring",
     usesTeenBond: true,
@@ -191,9 +191,9 @@ export const FUTURE_SKILLS: readonly FutureSkill[] = [
     growthTip:
       "Nagraj 60-sekundowe wyjaśnienie swojego projektu i policz, ile razy używasz ogólników zamiast konkretnego przykładu.",
     strengthAction:
-      "Zgłoś się do poprowadzenia otwarcia spotkania koła lub warsztatu w ramach Programu Ambasadorskiego.",
-    linkedPrograms: ["Program Ambasadorski"],
-    primaryCourseTitle: "Program Ambasadorski",
+      "Zgłoś się do poprowadzenia krótkiego wystąpienia w stylu TED w swojej szkole lub kole projektowym.",
+    linkedPrograms: ["Wystąpienia Publiczne w Stylu TED"],
+    primaryCourseTitle: "Wystąpienia Publiczne w Stylu TED",
     primaryCourseHref: "/courses",
     mentorHref: "/mentoring",
     usesTeenBond: false,
@@ -240,8 +240,8 @@ export const FUTURE_SKILLS: readonly FutureSkill[] = [
       "Zapisz jeden mały rezultat, który Twój zespół może osiągnąć w ciągu 14 dni dla 10 konkretnych osób.",
     strengthAction:
       "Zaproponuj współpracę z lokalną organizacją lub inicjatywą i przedstaw krótkie podsumowanie wpływu po akcji.",
-    linkedPrograms: ["Program Ambasadorski", "TeenBond"],
-    primaryCourseTitle: "Program Ambasadorski + TeenBond",
+    linkedPrograms: ["Pitchowanie Pomysłu na Startup", "TeenBond"],
+    primaryCourseTitle: "Pitchowanie Pomysłu na Startup + TeenBond",
     primaryCourseHref: "/courses",
     mentorHref: "/mentoring",
     usesTeenBond: true,
@@ -530,7 +530,7 @@ export const MICRO_CHALLENGES: readonly MicroChallenge[] = [
     actionStep:
       "Nagraj krótkie wideo lub głosówkę wyłącznie dla siebie: 1 zdanie o problemie, 1 zdanie o pomyśle i 1 zdanie o tym, co robisz w tym tygodniu.",
     reflectionPrompt: "Które jedno zdanie było najbardziej konkretne i dlaczego?",
-    linkedProgram: "Program Ambasadorski",
+    linkedProgram: "Pitchowanie Pomysłu na Startup",
   },
   {
     id: "ch-deep-focus",
@@ -566,7 +566,7 @@ export const MICRO_CHALLENGES: readonly MicroChallenge[] = [
     actionStep:
       "Zapisz jedną małą zmianę dla swojej klasy, koła lub społeczności, którą da się sprawdzić w dwa tygodnie i zmierzyć jedną liczbą.",
     reflectionPrompt: "Kogo potrzebujesz zaprosić jako pierwszego sojusznika tej inicjatywy?",
-    linkedProgram: "Program Ambasadorski",
+    linkedProgram: "Pitchowanie Pomysłu na Startup",
   },
   {
     id: "ch-gratitude-feedback",
@@ -578,7 +578,7 @@ export const MICRO_CHALLENGES: readonly MicroChallenge[] = [
     actionStep:
       "Wyślij jednej osobie wiadomość według schematu: „Podobało mi się [konkretna akcja], bo dzięki temu [realny efekt dla zespołu]”.",
     reflectionPrompt: "Jak łatwo było nazwać konkretny efekt zamiast ogólnego „dobra robota”?",
-    linkedProgram: "Program Ambasadorski",
+    linkedProgram: "Pitchowanie Pomysłu na Startup",
   },
 ];
 

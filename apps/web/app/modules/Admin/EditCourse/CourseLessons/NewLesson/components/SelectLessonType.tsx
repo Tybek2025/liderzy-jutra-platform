@@ -1,4 +1,4 @@
-import { PackageOpen, Users } from "lucide-react";
+import { Layers, PackageOpen, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
@@ -31,6 +31,13 @@ type LessonTypeConfig = {
 };
 
 const lessonTypes: readonly LessonTypeConfig[] = [
+  {
+    contentType: ContentTypes.MICRO_ACTIVITY_FORM,
+    handle: LESSON_TYPE_OPTION_HANDLES.MICRO_ACTIVITY,
+    lucideIcon: Layers,
+    title: "adminCourseView.curriculum.lesson.other.microActivity",
+    description: "adminCourseView.curriculum.lesson.other.microActivityLessonDescription",
+  },
   {
     contentType: ContentTypes.CONTENT_LESSON_FORM,
     handle: LESSON_TYPE_OPTION_HANDLES.CONTENT,
@@ -121,6 +128,9 @@ const SelectLessonType = ({ setContentTypeToDisplay }: SelectLessonTypeProps) =>
                   <hgroup className="space-y-3">
                     <div className="flex flex-wrap items-center gap-x-2">
                       <h3 className="h6 text-neutral-950">{t(title)}</h3>
+                      {contentType === ContentTypes.MICRO_ACTIVITY_FORM && (
+                        <Badge className="bg-[#6C5CFF] text-white uppercase">Nowość</Badge>
+                      )}
                       {contentType === ContentTypes.AI_MENTOR_FORM && (
                         <Tooltip>
                           <TooltipTrigger>

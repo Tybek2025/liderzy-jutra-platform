@@ -4,7 +4,14 @@ import { and, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { courses, permissionRoles, permissionUserRoles, tenants, users } from "../storage/schema";
+import {
+  categories,
+  courses,
+  permissionRoles,
+  permissionUserRoles,
+  tenants,
+  users,
+} from "../storage/schema";
 
 import { LIDERZY_JUTRA_CATEGORIES, liderzyJutraCourses } from "./liderzy-jutra-courses";
 import {
@@ -44,6 +51,36 @@ export async function seedLiderzyJutraCourses() {
     }
 
     for (const tenant of allTenants) {
+      // Remove legacy "Program Ambasadorski" course and "Wyciskarka Potencjału" category if present
+      const deletedCourses = await db
+        .delete(courses)
+        .where(
+          and(
+            eq(courses.tenantId, tenant.id),
+            sql`(
+              LOWER(COALESCE(${courses.title}->>${courses.baseLanguage}, ${courses.title}->>'pl', ${courses.title}->>'en', '')) = 'program ambasadorski'
+              OR LOWER(COALESCE(${courses.title}->>'pl', '')) LIKE '%wyciskarka%'
+            )`,
+          ),
+        )
+        .returning({ id: courses.id });
+
+      const deletedCategories = await db
+        .delete(categories)
+        .where(
+          and(
+            eq(categories.tenantId, tenant.id),
+            sql`LOWER(COALESCE(${categories.title}->>${categories.baseLanguage}, ${categories.title}->>'pl', ${categories.title}->>'en', '')) LIKE '%wyciskarka%'`,
+          ),
+        )
+        .returning({ id: categories.id });
+
+      if (deletedCourses.length || deletedCategories.length) {
+        console.log(
+          `Tenant ${tenant.host}: removed ${deletedCourses.length} Wyciskarka/Ambasadorski course(s) and ${deletedCategories.length} category(ies).`,
+        );
+      }
+
       await ensureSeedCategories(db, LIDERZY_JUTRA_CATEGORIES, tenant.id, SUPPORTED_LANGUAGES.PL);
 
       // Prefer a content creator or admin as course author

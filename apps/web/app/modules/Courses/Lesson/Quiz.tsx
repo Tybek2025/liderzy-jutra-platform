@@ -275,6 +275,25 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
     .otherwise(() => "");
 
   const requiredCorrect = Math.ceil(((lesson.thresholdScore ?? 0) * questions?.length) / 100);
+  const watchedValues = methods.watch();
+  const answeredCount = questions.reduce((count, question) => {
+    const val = (watchedValues as Record<string, Record<string, unknown> | undefined>)[
+      question.type
+    ]?.[question.id];
+    if (typeof val === "string") return val.trim().length > 0 ? count + 1 : count;
+    if (Array.isArray(val)) return val.length > 0 ? count + 1 : count;
+    if (val && typeof val === "object") {
+      return Object.values(val).some((v) =>
+        typeof v === "string" ? v.trim().length > 0 : Boolean(v),
+      )
+        ? count + 1
+        : count;
+    }
+    return count;
+  }, 0);
+  const answeredPercent = questions.length
+    ? Math.round((answeredCount / questions.length) * 100)
+    : 0;
 
   return (
     <FormProvider {...methods}>
@@ -293,6 +312,24 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
             });
           })}
         >
+          {!isUserSubmittedAnswer && !isAwaitingQuizStart && (
+            <div className="rounded-2xl border border-[#E9DDF0] bg-[#FAF6FA] px-4 py-3">
+              <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-[#2E1C2E]">
+                <span>
+                  Postęp quizu: {answeredCount} / {questions.length} pytań
+                </span>
+                <span className="text-[#6C5CFF]">
+                  Próg zaliczenia: {lesson.thresholdScore ?? 0}% ({requiredCorrect}/{questions.length})
+                </span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-[#E5DDF5]">
+                <div
+                  className="h-full rounded-full bg-[#6C5CFF] transition-all duration-300"
+                  style={{ width: `${answeredPercent}%` }}
+                />
+              </div>
+            </div>
+          )}
           {!isPreviewMode && (
             <div className="flex w-full justify-between">
               <span className="group relative">

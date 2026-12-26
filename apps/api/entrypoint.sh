@@ -15,6 +15,9 @@ elif [ $COMMAND = "seed" ]; then
 elif [ $COMMAND = "seed-prod" ]; then
   echo "Running seeds..."
   npm run db:seed-prod
+elif [ $COMMAND = "seed-liderzy-jutra" ]; then
+  echo "Running Liderzy Jutra seed..."
+  npm run db:seed-liderzy-jutra:prod
 elif [ $COMMAND = "truncate-tables" ]; then
   echo "Truncating tables..."
   npm run db:truncate-tables

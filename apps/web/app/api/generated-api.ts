@@ -2414,7 +2414,7 @@ export interface GetCourseResponse {
         /** @format uuid */
         id: string;
         title: string;
-        type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+        type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
         displayOrder: number;
         status:
           | ("not_started" | "in_progress" | "completed" | "blocked")
@@ -2512,12 +2512,14 @@ export interface GetBetaCourseByIdResponse {
         /** @format uuid */
         id: string;
         title: string;
-        type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+        type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
         description?: string | null;
         displayOrder: number;
         fileS3Key?: string | null;
         avatarReferenceUrl?: string;
         fileType?: string | null;
+    microActivityConfig?: Record<string, any> | null;
+    interactiveCheckpoints?: { id: string; timestampSec: number; question: string; options: string[]; correctOptionIndex: number; explanation: string }[] | null;
         questions?: {
           /** @format uuid */
           id?: string;
@@ -3605,7 +3607,7 @@ export interface GetChapterWithLessonResponse {
       /** @format uuid */
       id: string;
       title: string;
-      type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+      type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
       displayOrder: number;
       status:
         | ("not_started" | "in_progress" | "completed" | "blocked")
@@ -3646,12 +3648,14 @@ export type BetaCreateChapterBody = {
     /** @format uuid */
     id: string;
     title: string;
-    type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+    type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
     description?: string | null;
     displayOrder: number;
     fileS3Key?: string | null;
     avatarReferenceUrl?: string;
     fileType?: string | null;
+    microActivityConfig?: Record<string, any> | null;
+    interactiveCheckpoints?: { id: string; timestampSec: number; question: string; options: string[]; correctOptionIndex: number; explanation: string }[] | null;
     questions?: {
       /** @format uuid */
       id?: string;
@@ -3735,12 +3739,14 @@ export type UpdateChapterBody = ({
     /** @format uuid */
     id: string;
     title: string;
-    type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+    type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
     description?: string | null;
     displayOrder: number;
     fileS3Key?: string | null;
     avatarReferenceUrl?: string;
     fileType?: string | null;
+    microActivityConfig?: Record<string, any> | null;
+    interactiveCheckpoints?: { id: string; timestampSec: number; question: string; options: string[]; correctOptionIndex: number; explanation: string }[] | null;
     questions?: {
       /** @format uuid */
       id?: string;
@@ -3852,7 +3858,7 @@ export interface GetLessonsResponse {
     /** @format uuid */
     id: string;
     title: string;
-    type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+    type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
     description: string | null;
     displayOrder: number;
     lessonCompleted?: boolean;
@@ -3874,10 +3880,12 @@ export interface GetLessonByIdResponse {
     /** @format uuid */
     id: string;
     title: string;
-    type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+    type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
     description: string | null;
     fileType: string | null;
     fileUrl: string | null;
+    microActivityConfig?: Record<string, any> | null;
+    interactiveCheckpoints?: { id: string; timestampSec: number; question: string; options: string[]; correctOptionIndex: number; explanation: string }[] | null;
     quizDetails?: {
       questions: {
         /** @format uuid */
@@ -4119,8 +4127,10 @@ export interface GetLessonByIdResponse {
 
 export type BetaCreateLessonBody = {
   title: string;
-  type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+  type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
   description?: string | null;
+    microActivityConfig?: Record<string, any> | null;
+    interactiveCheckpoints?: { id: string; timestampSec: number; question: string; options: string[]; correctOptionIndex: number; explanation: string }[] | null;
   fileS3Key?: string | null;
   avatarReferenceUrl?: string;
   fileType?: string | null;
@@ -4691,8 +4701,10 @@ export interface BetaUpdateQuizLessonResponse {
 
 export type BetaUpdateLessonBody = ({
   title?: string;
-  type?: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+  type?: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
   description?: string | null;
+    microActivityConfig?: Record<string, any> | null;
+    interactiveCheckpoints?: { id: string; timestampSec: number; question: string; options: string[]; correctOptionIndex: number; explanation: string }[] | null;
   fileS3Key?: string | null;
   avatarReferenceUrl?: string;
   fileType?: string | null;
@@ -4889,7 +4901,7 @@ export interface DeleteStudentQuizAnswersResponse {
 
 export interface CreateEmbedLessonBody {
   title: string;
-  type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+  type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
   /** @format uuid */
   chapterId: string;
   resources: {
@@ -4908,7 +4920,7 @@ export interface CreateEmbedLessonResponse {
 
 export interface UpdateEmbedLessonBody {
   title: string;
-  type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+  type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
   resources: {
     /** @format uuid */
     id?: string;
@@ -36798,7 +36810,7 @@ export interface GetTenantCourseOutlineResponse {
         /** @format uuid */
         id: string;
         title: string;
-        type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
+        type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training" | "micro_activity";
       }[];
     }[];
   };

@@ -5,6 +5,7 @@ export const LESSON_TYPES = {
   EMBED: "embed",
   SCORM: "scorm",
   LIVE_TRAINING: "live_training",
+  MICRO_ACTIVITY: "micro_activity",
 } as const;
 
 export type LessonTypes = (typeof LESSON_TYPES)[keyof typeof LESSON_TYPES];

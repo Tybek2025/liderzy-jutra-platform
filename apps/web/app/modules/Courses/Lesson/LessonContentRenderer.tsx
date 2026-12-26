@@ -8,6 +8,8 @@ import { useOptionalCourseAccessProvider } from "~/modules/Courses/context/Cours
 import AiMentorLesson from "./AiMentorLesson/AiMentorLesson";
 import { EmbedLesson } from "./EmbedLesson/EmbedLesson";
 import { LiveTrainingLesson } from "./LiveTrainingLesson/LiveTrainingLesson";
+import { InteractiveCheckpointsPanel } from "./MicroActivity/InteractiveCheckpointsPanel";
+import { MicroActivityPlayer } from "./MicroActivity/MicroActivityPlayer";
 import { Quiz } from "./Quiz";
 import { ScormLesson } from "./ScormLesson/ScormLesson";
 
@@ -23,6 +25,8 @@ type LessonContentRendererProps = {
   hideControls?: boolean;
   lessonLoading: boolean;
   onVideoEnded?: (index: number | null) => void;
+  onMicroActivityCompleted?: () => void;
+  onNextLesson?: () => void;
   videoCoverageTracking?: {
     enabled: boolean;
     showCoverageMarkers?: boolean;
@@ -50,6 +54,8 @@ export const LessonContentRenderer = memo(
     hideControls = false,
     lessonLoading,
     onVideoEnded,
+    onMicroActivityCompleted,
+    onNextLesson,
     videoCoverageTracking,
     audioCoverageTracking,
   }: LessonContentRendererProps) => {
@@ -67,13 +73,28 @@ export const LessonContentRenderer = memo(
 
     return match(lesson.type)
       .with("content", () => (
-        <Viewer
-          variant={RICH_TEXT_VIEWER_VARIANT.CONTENT}
-          content={lesson?.description ?? ""}
-          onVideoEnded={onVideoEnded}
-          videoTitle={lesson.title}
-          videoCoverageTracking={videoCoverageTracking}
-          audioCoverageTracking={audioCoverageTracking}
+        <>
+          <Viewer
+            variant={RICH_TEXT_VIEWER_VARIANT.CONTENT}
+            content={lesson?.description ?? ""}
+            onVideoEnded={onVideoEnded}
+            videoTitle={lesson.title}
+            videoCoverageTracking={videoCoverageTracking}
+            audioCoverageTracking={audioCoverageTracking}
+          />
+          {lesson.interactiveCheckpoints && lesson.interactiveCheckpoints.length > 0 && (
+            <InteractiveCheckpointsPanel checkpoints={lesson.interactiveCheckpoints} />
+          )}
+        </>
+      ))
+      .with("micro_activity", () => (
+        <MicroActivityPlayer
+          key={lesson.id}
+          config={lesson.microActivityConfig}
+          isCompleted={Boolean(lesson.lessonCompleted)}
+          isPreview={isPreviewMode}
+          onComplete={onMicroActivityCompleted}
+          onNext={onNextLesson}
         />
       ))
       .with("quiz", () => (

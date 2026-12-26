@@ -73,13 +73,13 @@ const MAP_GROUPS = [
     items: [
       {
         label: "Kursy",
-        desc: "4 darmowe kursy (Founders Path, Kogito Ventures, Calmsie, Program Ambasadorski) z quizami i certyfikatami.",
+        desc: "6 darmowych kursów (Modele Biznesowe, Wystąpienia TED, Pitchowanie, Founders Path, Kogito Ventures, Calmsie) z interaktywnymi mikroformatami i certyfikatami.",
         to: "/courses",
         icon: BookOpen,
       },
       {
         label: "Paszport i Certyfikaty",
-        desc: "Podgląd 4 certyfikatów A4, odznaki, radar kompetencji i eksport do CV / PDF.",
+        desc: "Podgląd certyfikatów A4, odznaki, radar kompetencji i eksport do CV / PDF.",
         to: "/portfolio",
         icon: Award,
       },

@@ -56,9 +56,11 @@ import {
   type CourseType,
   type CourseOriginType,
   type FormType,
+  type InteractiveCheckpoint,
   type LocalizedText,
   type MasterCourseEntityType,
   type MasterCourseExportSyncStatus,
+  type MicroActivityConfig,
   type LearningPathEntityType,
   type LearningPathCertificateStatus,
   type RegistrationFormFieldType,
@@ -494,6 +496,8 @@ export const lessons = pgTable(
       .$type<CourseDurationEstimatesByLanguage>()
       .default({})
       .notNull(),
+    microActivityConfig: jsonb("micro_activity_config").$type<MicroActivityConfig | null>(),
+    interactiveCheckpoints: jsonb("interactive_checkpoints").$type<InteractiveCheckpoint[] | null>(),
     tenantId,
   },
   withTenantIdIndex("lessons", (table) => ({

@@ -162,6 +162,17 @@ export const lessonResourceSchema = Type.Object({
   allowFullscreen: Type.Optional(Type.Boolean()),
 });
 
+export const interactiveCheckpointSchema = Type.Object({
+  id: Type.String({ minLength: 1 }),
+  timestampSec: Type.Number({ minimum: 0 }),
+  question: Type.String({ minLength: 1 }),
+  options: Type.Array(Type.String(), { minItems: 2 }),
+  correctOptionIndex: Type.Integer({ minimum: 0 }),
+  explanation: Type.String({ minLength: 1 }),
+});
+
+export const microActivityConfigSchema = Type.Any();
+
 export const adminLessonSchema = Type.Object({
   id: UUIDSchema,
   chapterId: Type.Optional(UUIDSchema),
@@ -185,6 +196,10 @@ export const adminLessonSchema = Type.Object({
   scormPackageLanguages: Type.Optional(Type.Array(supportedLanguagesSchema)),
   liveTrainingId: Type.Optional(Type.Union([UUIDSchema, Type.Null()])),
   liveTrainingLanguages: Type.Optional(Type.Array(supportedLanguagesSchema)),
+  microActivityConfig: Type.Optional(Type.Union([microActivityConfigSchema, Type.Null()])),
+  interactiveCheckpoints: Type.Optional(
+    Type.Union([Type.Array(interactiveCheckpointSchema), Type.Null()]),
+  ),
 });
 
 export const lessonSchema = Type.Object({
@@ -199,6 +214,10 @@ export const lessonSchema = Type.Object({
   questions: Type.Optional(Type.Array(adminQuestionResponseSchema)),
   aiMentor: Type.Optional(Type.Union([aiMentorLessonSchema, Type.Null()])),
   liveTrainingId: Type.Optional(Type.Union([UUIDSchema, Type.Null()])),
+  microActivityConfig: Type.Optional(Type.Union([microActivityConfigSchema, Type.Null()])),
+  interactiveCheckpoints: Type.Optional(
+    Type.Union([Type.Array(interactiveCheckpointSchema), Type.Null()]),
+  ),
   updatedAt: Type.Optional(Type.String()),
 });
 
@@ -392,6 +411,10 @@ export const lessonShowSchema = Type.Object({
     ]),
   ),
   liveTraining: Type.Optional(Type.Union([liveTrainingDetailsSchema, Type.Null()])),
+  microActivityConfig: Type.Optional(Type.Union([microActivityConfigSchema, Type.Null()])),
+  interactiveCheckpoints: Type.Optional(
+    Type.Union([Type.Array(interactiveCheckpointSchema), Type.Null()]),
+  ),
 });
 
 export const updateLessonSchema = Type.Intersect([

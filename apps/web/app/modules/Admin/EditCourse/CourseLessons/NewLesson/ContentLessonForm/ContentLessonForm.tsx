@@ -30,9 +30,10 @@ import { ContentTypes, DeleteContentType } from "../../../EditCourse.types";
 import Breadcrumb from "../components/Breadcrumb";
 
 import { useContentLessonForm } from "./hooks/useContentLessonForm";
+import { InteractiveCheckpointsEditor } from "./InteractiveCheckpointsEditor";
 
 import type { Chapter, Lesson } from "../../../EditCourse.types";
-import type { SupportedLanguages } from "@repo/shared";
+import type { InteractiveCheckpoint, SupportedLanguages } from "@repo/shared";
 
 type ContentLessonProps = {
   setContentTypeToDisplay: (contentTypeToDisplay: string) => void;
@@ -54,6 +55,13 @@ const ContentLessonForm = ({
   readOnly = false,
 }: ContentLessonProps) => {
   const [contextId, setContextId] = useState<string | undefined>(undefined);
+  const [checkpoints, setCheckpoints] = useState<InteractiveCheckpoint[]>(
+    lessonToEdit?.interactiveCheckpoints ?? [],
+  );
+
+  useEffect(() => {
+    setCheckpoints(lessonToEdit?.interactiveCheckpoints ?? []);
+  }, [lessonToEdit?.id, lessonToEdit?.interactiveCheckpoints]);
 
   const { form, onSubmit, onDelete } = useContentLessonForm({
     chapterToEdit,
@@ -61,6 +69,7 @@ const ContentLessonForm = ({
     setContentTypeToDisplay,
     language,
     contextId,
+    interactiveCheckpoints: checkpoints,
   });
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -245,6 +254,7 @@ const ContentLessonForm = ({
               {form.formState.errors.description.message}
             </p>
           )}
+          <InteractiveCheckpointsEditor value={checkpoints} onChange={setCheckpoints} />
           <div className="flex gap-x-3">
             <Button
               data-testid={CONTENT_LESSON_FORM_HANDLES.SAVE_BUTTON}

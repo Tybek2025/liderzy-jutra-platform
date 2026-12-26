@@ -28,6 +28,7 @@
     "db:generate": "drizzle-kit generate --config ./drizzle.migrator.config.ts",
     "db:seed": "tsx ./src/seed/seed.ts",
     "db:seed-liderzy-jutra": "tsx ./src/seed/seed-liderzy-jutra.ts",
+    "db:seed-liderzy-jutra:prod": "NODE_PATH=./dist node dist/src/seed/seed-liderzy-jutra.js",
     "db:seed-staging": "node dist/src/seed/seed.js",
     "db:seed-prod": "tsx ./src/seed/seed-prod.ts",
     "db:seed-e2e": "tsx ./src/seed/e2e-seed.ts",

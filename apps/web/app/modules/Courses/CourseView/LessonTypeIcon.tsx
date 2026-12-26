@@ -1,5 +1,5 @@
 import { LESSON_TYPES } from "@repo/shared";
-import { Users } from "lucide-react";
+import { Layers, Users } from "lucide-react";
 
 import { Icon } from "~/components/Icon";
 
@@ -42,6 +42,10 @@ const lessonTypeIconConfig = {
   [LESSON_TYPES.LIVE_TRAINING]: {
     kind: "lucide",
     Icon: Users,
+  },
+  [LESSON_TYPES.MICRO_ACTIVITY]: {
+    kind: "lucide",
+    Icon: Layers,
   },
 } as const satisfies Record<LessonTypes, LessonTypeIconConfig>;
 

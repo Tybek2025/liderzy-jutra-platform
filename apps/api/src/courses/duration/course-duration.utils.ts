@@ -69,6 +69,7 @@ export const calculateLessonDurationSeconds = (params: LessonDurationCalculation
     )
     .with(LESSON_TYPES.AI_MENTOR, () => readingSeconds + DURATION_DEFAULTS.aiMentorMinutes * 60)
     .with(LESSON_TYPES.EMBED, () => readingSeconds + DURATION_DEFAULTS.embedMinutes * 60)
+    .with(LESSON_TYPES.MICRO_ACTIVITY, () => readingSeconds + 4 * 60)
     .otherwise(() => readingSeconds);
 };
 

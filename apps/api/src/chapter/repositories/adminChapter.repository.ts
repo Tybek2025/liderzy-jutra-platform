@@ -222,6 +222,8 @@ export class AdminChapterRepository {
             ORDER BY ${liveLessons.language}
           )
         `,
+        microActivityConfig: lessons.microActivityConfig,
+        interactiveCheckpoints: lessons.interactiveCheckpoints,
       })
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
