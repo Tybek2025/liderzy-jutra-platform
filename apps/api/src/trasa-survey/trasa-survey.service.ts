@@ -138,6 +138,29 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function parseAnswersObject(raw: unknown): Record<string, unknown> {
+  let current: unknown = raw;
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (isPlainObject(current)) {
+      return current;
+    }
+
+    if (typeof current === "string") {
+      try {
+        current = JSON.parse(current);
+      } catch {
+        return {};
+      }
+      continue;
+    }
+
+    return {};
+  }
+
+  return isPlainObject(current) ? current : {};
+}
+
 function sanitizeOptionalText(value: unknown, maxLength: number): string | null {
   if (typeof value !== "string") return null;
 
@@ -456,7 +479,7 @@ export class TrasaSurveyService implements OnModuleInit {
 
     const insertResult = await this.dbAdmin.execute(sql`
       INSERT INTO trasa_survey_responses (city, age_group, school_type, answers)
-      VALUES (${city}, ${ageGroup}, ${schoolType}, ${serializedAnswers}::jsonb)
+      VALUES (${city}, ${ageGroup}, ${schoolType}, CAST(${serializedAnswers} AS text)::jsonb)
       RETURNING id, city, created_at
     `);
 
@@ -528,7 +551,7 @@ export class TrasaSurveyService implements OnModuleInit {
         schoolMap.set(label, (schoolMap.get(label) ?? 0) + 1);
       }
 
-      const answers = isPlainObject(row.answers) ? row.answers : {};
+      const answers = parseAnswersObject(row.answers);
       const openItem: SurveyOpenAnswerItem = {
         city: typeof row.city === "string" ? row.city : "unknown",
         createdAt,
@@ -640,7 +663,7 @@ export class TrasaSurveyService implements OnModuleInit {
         city: typeof row.city === "string" ? row.city : "",
         ageGroup: typeof row.age_group === "string" ? row.age_group : null,
         schoolType: typeof row.school_type === "string" ? row.school_type : null,
-        answers: isPlainObject(row.answers) ? row.answers : {},
+        answers: parseAnswersObject(row.answers),
         createdAt: toIsoString(row.created_at),
       }));
 
@@ -653,10 +676,9 @@ export class TrasaSurveyService implements OnModuleInit {
 
     const answerKeysSet = new Set<string>();
     for (const row of rows) {
-      if (isPlainObject(row.answers)) {
-        for (const key of Object.keys(row.answers)) {
-          answerKeysSet.add(key);
-        }
+      const answers = parseAnswersObject(row.answers);
+      for (const key of Object.keys(answers)) {
+        answerKeysSet.add(key);
       }
     }
 
@@ -667,7 +689,7 @@ export class TrasaSurveyService implements OnModuleInit {
     const lines: string[] = [headers.map((header) => escapeCsvCell(header)).join(",")];
 
     for (const row of rows) {
-      const answers = isPlainObject(row.answers) ? row.answers : {};
+      const answers = parseAnswersObject(row.answers);
       const cells = [
         escapeCsvCell(row.id),
         escapeCsvCell(toIsoString(row.created_at)),
