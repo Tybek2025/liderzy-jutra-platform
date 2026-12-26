@@ -1321,7 +1321,10 @@
     "focusLab": "Focus Lab & Canvas",
     "portfolio": "Leader Passport",
     "quests": "Leadership Quests",
-    "projects": "Project Studio"
+    "projects": "Project Studio",
+    "trasa": "2027 Tour",
+    "trasaSurvey": "Survey & QR",
+    "platformStats": "Live Stats"
   },
   "microsoftCalendar": {
     "title": "Microsoft Calendar",
@@ -5990,7 +5993,10 @@
     "portfolio": "Leader Passport & Portfolio",
     "quests": "Leadership Quests & Streak",
     "projects": "30-Day Project Studio",
-    "parentalConsent": "Parental Consent Generator (<16) & Trust Zone"
+    "parentalConsent": "Parental Consent Generator (<16) & Trust Zone",
+    "trasa": "Liderzy Jutra 2027 Tour",
+    "trasaSurvey": "Youth Survey & Live Results",
+    "platformStats": "Live Platform Stats"
   },
   "learningPathsView": {
     "hero": {
@@ -10900,5 +10906,9 @@
     "tos": {
       "tocAria": "Terms of service table of contents"
     }
+  },
+  "trasaSurvey": {
+    "prevQuote": "Previous quote",
+    "nextQuote": "Next quote"
   }
 }

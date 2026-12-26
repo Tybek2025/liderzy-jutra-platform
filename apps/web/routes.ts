@@ -40,6 +40,9 @@ export const routes: (
           route("projects", "modules/ProjectStudio/ProjectStudio.page.tsx");
           route("quests", "modules/LeadershipQuests/LeadershipQuests.page.tsx");
           route("portfolio", "modules/Portfolio/Portfolio.page.tsx");
+          route("trasa", "modules/Trasa/Trasa.page.tsx");
+          route("badanie", "modules/TrasaSurvey/TrasaSurvey.page.tsx");
+          route("statystyki", "modules/PlatformStats/PlatformStats.page.tsx");
           route("calendar", "modules/Calendar/Calendar.page.tsx");
           route("reports", "modules/Reports/Reports.page.tsx");
           route("live-training/:id/room", "modules/LiveTraining/LiveTraining.page.tsx", {

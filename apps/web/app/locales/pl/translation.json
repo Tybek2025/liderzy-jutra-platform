@@ -1326,7 +1326,10 @@
     "focusLab": "Focus Lab & Kanwa",
     "portfolio": "Paszport Lidera",
     "quests": "Symulacje Lidera",
-    "projects": "Studio Projektów"
+    "projects": "Studio Projektów",
+    "trasa": "Trasa 2027",
+    "trasaSurvey": "Badanie & QR",
+    "platformStats": "Statystyki Live"
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",
@@ -6290,7 +6293,10 @@
     "portfolio": "Paszport i Portfolio Lidera Jutra",
     "quests": "Symulacje Lidera i Streak",
     "projects": "Studio Projektów 30 Dni",
-    "parentalConsent": "Generator Zgody Rodzica <16 i Strefa Zaufania"
+    "parentalConsent": "Generator Zgody Rodzica <16 i Strefa Zaufania",
+    "trasa": "Trasa Liderów Jutra 2027",
+    "trasaSurvey": "Badanie: Młodzi – Głos, Odwaga, Przyszłość",
+    "platformStats": "Statystyki na żywo"
   },
   "lessonPreview": {
     "breadcrumbs": {
@@ -11023,5 +11029,9 @@
     "tos": {
       "tocAria": "Spis treści regulaminu"
     }
+  },
+  "trasaSurvey": {
+    "prevQuote": "Poprzedni cytat",
+    "nextQuote": "Następny cytat"
   }
 }

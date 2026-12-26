@@ -161,6 +161,24 @@ export const getNavigationConfig = (
           iconName: "Award",
           testId: NAVIGATION_HANDLES.PORTFOLIO_LINK,
         },
+        {
+          label: t("navigationSideBar.trasa"),
+          path: "trasa",
+          iconName: "MapPin",
+          testId: NAVIGATION_HANDLES.TRASA_LINK,
+        },
+        {
+          label: t("navigationSideBar.trasaSurvey"),
+          path: "badanie",
+          iconName: "QrCode",
+          testId: NAVIGATION_HANDLES.TRASA_SURVEY_LINK,
+        },
+        {
+          label: t("navigationSideBar.platformStats"),
+          path: "statystyki",
+          iconName: "Activity",
+          testId: NAVIGATION_HANDLES.PLATFORM_STATS_LINK,
+        },
         ...(isCompetenciesEnabled
           ? ([
               {

@@ -78,6 +78,9 @@ pnpm db:seed-liderzy-jutra
 | `/projects` | **Studio Projektów 30 Dni** (`apps/web/app/modules/ProjectStudio/ProjectStudio.page.tsx`) | Plan 30 dni (auto-import z Focus Lab), heatmapa check-inów, karty ról zespołu (pseudonimy/imiona) oraz eksport Case Study (`.md`/PDF). |
 | `/quests` | **Symulacje Lidera i Streak** (`apps/web/app/modules/LeadershipQuests/LeadershipQuests.page.tsx`) | 7 scenariuszy decyzyjnych (3 kroki, feedback OECD), Daily Streak + Streak Freeze oraz generator karty 1080×1920 PNG na Stories. |
 | `/portfolio` | **Paszport i Portfolio Lidera Jutra** (`apps/web/app/modules/Portfolio/Portfolio.page.tsx`) | Drukowalna karta certyfikatu PDF (`window.print()`), Archetyp Lidera, 8 odznak kompetencyjnych, kompletność % oraz eksport CV (`.md`) i bio na LinkedIn. |
+| `/trasa` | **Trasa Liderów Jutra 2027** (`apps/web/app/modules/Trasa/Trasa.page.tsx`) | 20 miast (18.01–12.02.2027), odliczanie na żywo, 4 filary oraz modal z dwoma kodami QR miasta (ankieta + rejestracja). |
+| `/badanie` | **Badanie Naukowe & QR (Civitas)** (`apps/web/app/modules/TrasaSurvey/TrasaSurvey.page.tsx`) | Anonimowa ankieta „Młodzi – Głos, Odwaga, Przyszłość” (6 sekcji / 27 pytań), wyniki na żywo w trybie projektora, kody QR PNG oraz eksport CSV/JSON. |
+| `/statystyki` | **Statystyki na żywo** (`apps/web/app/modules/PlatformStats/PlatformStats.page.tsx`) | Real-time puls platformy (online 15 min, aktywni 24h/7d, lejek kursów, odpowiedzi wg miast) zasilany przez `apps/api/src/trasa-survey/`. |
 
 Dodatkowo powłoka aplikacji zawiera moduł **`YouthUX`** (`apps/web/app/modules/YouthUX/`): mobilny dock `TeenQuickDock` dla niezalogowanych widoków publicznych, globalny launcher `Ctrl+K` / `Cmd+K` (`CommandQuickJump`) oraz jednorazowy ekran wyboru celu (`WelcomeOnboardingModal`).
 
