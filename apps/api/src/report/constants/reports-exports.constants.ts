@@ -58,14 +58,14 @@ export const REPORT_EXPORT_EMPTY_VALUE = "-";
 export const REPORT_EXPORT_LIST_MARKER = "-";
 
 export const REPORT_EXPORT_COLORS = {
-  primary: "#3F58B6",
-  primaryDark: "#384995",
-  primaryLight: "#F2F5FC",
-  border: "#E5E5E5",
-  muted: "#64748B",
-  text: "#363636",
-  card: "#F3F5F9",
-  rowStripe: "#F7F9FC",
+  primary: "#6C5CFF",
+  primaryDark: "#3C22A9",
+  primaryLight: "#EFECFF",
+  border: "#EFE7F0",
+  muted: "#5F4C65",
+  text: "#2E1C2E",
+  card: "#FAF6FA",
+  rowStripe: "#F7F5FF",
   white: "#FFFFFF",
   success: "#116B51",
   warning: "#88510B",

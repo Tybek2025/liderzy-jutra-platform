@@ -10,7 +10,7 @@ export const getBaseEmailStyles = (primaryColor: string) => ({
   body: {
     ...textWrapping,
     margin: 0,
-    backgroundColor: "#fafafa",
+    backgroundColor: "#faf6fa",
     WebkitTextSizeAdjust: "100%",
   } as CSSProperties,
 
@@ -108,7 +108,7 @@ export const getBaseEmailStyles = (primaryColor: string) => ({
   footerText: {
     ...textWrapping,
     fontSize: "0.75rem",
-    color: "#949494",
+    color: "#5f4c65",
     marginBottom: "3.5rem",
     marginTop: "3.5rem",
   } as CSSProperties,

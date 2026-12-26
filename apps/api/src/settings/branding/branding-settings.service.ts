@@ -45,7 +45,7 @@ type SettingsImageUpload = {
   uploadOptions?: Parameters<FileService["uploadFile"]>[3];
 };
 
-const DEFAULT_EMAIL_PRIMARY_COLOR = "#4596FD";
+const DEFAULT_EMAIL_PRIMARY_COLOR = "#6C5CFF";
 
 @Injectable()
 export class BrandingSettingsService {
@@ -152,7 +152,7 @@ export class BrandingSettingsService {
     const companyName =
       parsedSettings.companyInformation?.companyShortName ||
       parsedSettings.companyInformation?.companyName ||
-      "Mentingo";
+      "Liderzy Jutra";
     const shortName = parsedSettings.companyInformation?.companyShortName || companyName;
     const simpleLogoUrl = buildSettingsImageUrl(
       SETTINGS_IMAGE_ASSET.PLATFORM_SIMPLE_LOGO,
@@ -168,10 +168,10 @@ export class BrandingSettingsService {
       : [{ src: "/app-signet.svg", sizes: "any", type: "image/svg+xml" }];
 
     return {
-      name: `${companyName} LMS`,
-      short_name: `${shortName} LMS`,
-      theme_color: parsedSettings.primaryColor || "#3f58b6",
-      background_color: parsedSettings.contrastColor || "#fcfcfc",
+      name: companyName === "Liderzy Jutra" ? "Platforma Liderzy Jutra" : `${companyName} LMS`,
+      short_name: shortName === "Liderzy Jutra" ? "Liderzy Jutra" : `${shortName} LMS`,
+      theme_color: parsedSettings.primaryColor || "#6C5CFF",
+      background_color: parsedSettings.contrastColor || "#2E1C2E",
       display: "standalone",
       orientation: "portrait",
       start_url: "/",

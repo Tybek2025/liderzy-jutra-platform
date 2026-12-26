@@ -51,9 +51,9 @@ export class UserPasswordEmailRepository {
             'language',
             COALESCE(NULLIF(${userSettings.settings}->>'language', ''), ${SUPPORTED_LANGUAGES.EN}),
             'primaryColor',
-            COALESCE(NULLIF(${globalSettings.settings}->>'primaryColor', ''), '#4796FD'),
+            COALESCE(NULLIF(${globalSettings.settings}->>'primaryColor', ''), '#6C5CFF'),
             'companyName',
-            COALESCE(NULLIF(${globalSettings.settings} #>> '{companyInformation,companyName}', ''), 'Mentingo.com')
+            COALESCE(NULLIF(${globalSettings.settings} #>> '{companyInformation,companyName}', ''), 'Liderzy Jutra')
           )
         `,
       })
@@ -105,9 +105,9 @@ export class UserPasswordEmailRepository {
             'language',
             COALESCE(NULLIF(${userSettings.settings}->>'language', ''), ${SUPPORTED_LANGUAGES.EN}),
             'primaryColor',
-            COALESCE(NULLIF(${globalSettings.settings}->>'primaryColor', ''), '#4796FD'),
+            COALESCE(NULLIF(${globalSettings.settings}->>'primaryColor', ''), '#6C5CFF'),
             'companyName',
-            COALESCE(NULLIF(${globalSettings.settings} #>> '{companyInformation,companyName}', ''), 'Mentingo.com')
+            COALESCE(NULLIF(${globalSettings.settings} #>> '{companyInformation,companyName}', ''), 'Liderzy Jutra')
           )
         `,
       })

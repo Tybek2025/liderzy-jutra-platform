@@ -253,6 +253,34 @@ const createSeedAssessmentQuestion = async (
   }
 };
 
+export async function ensureSeedCategories(
+  db: DatabasePg,
+  categoryTitles: readonly string[],
+  tenantId: UUIDType,
+  language: SupportedLanguages = SUPPORTED_LANGUAGES.PL,
+) {
+  for (const title of categoryTitles) {
+    const [existing] = await db
+      .select()
+      .from(categories)
+      .where(
+        and(
+          sql`${categories.title}->>${categories.baseLanguage} = ${title}`,
+          eq(categories.tenantId, tenantId),
+        ),
+      );
+
+    if (!existing) {
+      await db.insert(categories).values({
+        title: buildJsonbField(language, title),
+        baseLanguage: language,
+        availableLocales: [language],
+        tenantId,
+      });
+    }
+  }
+}
+
 export async function createNiceCourses(
   creatorUserIds: UUIDType[],
   db: DatabasePg,
@@ -337,8 +365,13 @@ export async function createNiceCourses(
         baseLanguage: courseLanguage,
         availableLocales: [courseLanguage],
         thumbnailS3Key: courseData.thumbnailS3Key,
+        thumbnailPositionY: courseData.thumbnailPositionY ?? 50,
+        learningOutcomes: courseData.learningOutcomes?.length
+          ? { [courseLanguage]: courseData.learningOutcomes }
+          : {},
         status: courseData.status,
         priceInCents: courseData.priceInCents,
+        currency: courseData.currency ?? "pln",
         chapterCount: courseData.chapters.length,
         hasCertificate: courseData.hasCertificate,
         authorId: creatorUserId,
@@ -369,6 +402,21 @@ export async function createNiceCourses(
         .returning();
 
       for (const [index, lessonData] of chapterData.lessons.entries()) {
+        const quizThresholdScore =
+          lessonData.type === LESSON_TYPES.QUIZ && "thresholdScore" in lessonData
+            ? (lessonData.thresholdScore ?? 0)
+            : lessonData.type === LESSON_TYPES.QUIZ
+              ? 0
+              : null;
+        const quizAttemptsLimit =
+          lessonData.type === LESSON_TYPES.QUIZ && "attemptsLimit" in lessonData
+            ? (lessonData.attemptsLimit ?? null)
+            : null;
+        const quizCooldownInHours =
+          lessonData.type === LESSON_TYPES.QUIZ && "quizCooldownInHours" in lessonData
+            ? (lessonData.quizCooldownInHours ?? null)
+            : null;
+
         const [lesson] = await db
           .insert(lessons)
           .values({
@@ -379,7 +427,7 @@ export async function createNiceCourses(
             displayOrder: index + 1,
             fileS3Key: null,
             fileType: null,
-            thresholdScore: lessonData.type === LESSON_TYPES.QUIZ ? 0 : null,
+            thresholdScore: quizThresholdScore,
             chapterId: chapter.id,
             createdAt: createdAt,
             updatedAt: createdAt,
@@ -463,14 +511,21 @@ export async function createNiceCourses(
             );
         }
         if (lessonData.type === LESSON_TYPES.QUIZ && lessonData.questions) {
+          const attemptLimitMode =
+            quizAttemptsLimit !== null
+              ? quizCooldownInHours !== null
+                ? ASSESSMENT_ATTEMPT_LIMIT_MODES.COOLDOWN_WINDOW
+                : ASSESSMENT_ATTEMPT_LIMIT_MODES.LIFETIME
+              : ASSESSMENT_ATTEMPT_LIMIT_MODES.NONE;
+
           const [assessment] = await db
             .insert(assessments)
             .values({
               lessonId: lesson.id,
-              passingScorePercentage: "0",
-              attemptLimitMode: ASSESSMENT_ATTEMPT_LIMIT_MODES.NONE,
-              maximumAttempts: null,
-              attemptCooldown: null,
+              passingScorePercentage: String(quizThresholdScore ?? 0),
+              attemptLimitMode,
+              maximumAttempts: quizAttemptsLimit,
+              attemptCooldown: quizCooldownInHours,
               feedbackMode: ASSESSMENT_FEEDBACK_MODES.FULL,
               baseLanguage: courseLanguage,
               availableLocales: [courseLanguage],

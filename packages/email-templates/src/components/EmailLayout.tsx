@@ -56,7 +56,7 @@ export const EmailLayout = ({
         />
       </Head>
       <Body
-        style={{ ...styles.body, fontFamily: '"Open Sans", Arial, sans-serif', color: "#222222" }}
+        style={{ ...styles.body, fontFamily: '"Open Sans", Arial, sans-serif', color: "#2e1c2e" }}
       >
         <table
           role="presentation"
@@ -64,7 +64,7 @@ export const EmailLayout = ({
           cellPadding="0"
           cellSpacing="0"
           style={{
-            backgroundColor: "#fafafa",
+            backgroundColor: "#faf6fa",
             borderCollapse: "collapse",
             borderSpacing: 0,
             tableLayout: "fixed",
@@ -99,7 +99,7 @@ export const EmailLayout = ({
                   width: "500px",
                   padding: 0,
                   verticalAlign: "top",
-                  backgroundColor: "#fafafa",
+                  backgroundColor: "#faf6fa",
                   backgroundImage: getEmailCardBackground(primaryColor),
                 }}
               >

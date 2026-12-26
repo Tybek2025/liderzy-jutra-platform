@@ -1,5 +1,10 @@
 import { faker } from "@faker-js/faker";
-import { SYSTEM_ROLE_SLUGS, type SystemRoleSlug, requireDefined } from "@repo/shared";
+import {
+  SUPPORTED_LANGUAGES,
+  SYSTEM_ROLE_SLUGS,
+  type SystemRoleSlug,
+  requireDefined,
+} from "@repo/shared";
 import * as dotenv from "dotenv";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -8,10 +13,14 @@ import postgres from "postgres";
 import hashPassword from "../common/helpers/hashPassword";
 import { credentials, userDetails, users } from "../storage/schema";
 
+import { LIDERZY_JUTRA_CATEGORIES, liderzyJutraCourses } from "./liderzy-jutra-courses";
 import { insertGlobalSettings, insertOnboardingData, insertUserSettings } from "./seed";
 import {
   assignSystemRoleToUser,
+  createNiceCourses,
+  ensureSeedCategories,
   ensureSeedTenant,
+  refreshSeedSearchDocuments,
   seedSystemRolesForTenant,
   seedTruncateAllTables,
   seedUserRoleGrantSql,
@@ -197,6 +206,16 @@ export async function seedProduction({
 
     const globalSettings = await insertGlobalSettings(db, tenantId);
     console.log("Inserted global settings:", globalSettings);
+
+    await ensureSeedCategories(db, LIDERZY_JUTRA_CATEGORIES, tenantId, SUPPORTED_LANGUAGES.PL);
+    await createNiceCourses(
+      [contentCreatorUser.id, adminUser.id],
+      db,
+      liderzyJutraCourses,
+      tenantId,
+    );
+    await refreshSeedSearchDocuments(db, tenantId);
+    console.log("Seeded Liderzy Jutra categories and courses");
 
     console.log("Seeding completed successfully");
   } catch (error) {

@@ -1,6 +1,7 @@
-/* Mentingo design tokens, owned by the web app.
-   Values come from the Mentingo brand palette (Figma). Tailwind names for them live in
-   app/styles/design-tokens.ts; the reference page is /design-system (dev and test builds).
+/* Liderzy Jutra design tokens (fork of Mentingo LMS), owned by the web app.
+   Palette: Bakłażan (#2E1C2E, 60%), Indygo (#6C5CFF, 30%), Pudrowy róż (#FFA6CC, 10%).
+   Gradient nocny: #2E1C2E → #3A2046 → #3C22A9.
+   Tailwind names live in app/styles/design-tokens.ts; reference page is /design-system.
    Layer 1 (--mtg-*) holds brand primitives; components use layer 2 (--mds-color-*, --mds-space-*,
    --mds-radius-*, --mds-text-* …). Values change at breakpoints (768, 1280, 1920 px).
    Shadows are not tokens here: the app uses the Tailwind shadow scale and drop-shadow-card/primary. */
@@ -10,31 +11,37 @@
 
 /* ---------- LAYER 1 · PRIMITIVES ---------- */
 :root {
-  /* Brand palette: 24 colors from Figma (2026-10-05) */
-  --mtg-primary-200: #daeaff;
-  --mtg-primary-300: #b5d5ff;
-  --mtg-primary-400: #79aff7;
-  --mtg-primary-500: #4796fd; /* brand color */
-  --mtg-primary-600: #006fff;
-  --mtg-primary-700: #2064db; /* calculated (midpoint of 600–800), to be confirmed in Figma */
-  --mtg-primary-800: #3f58b6;
+  /* Liderzy Jutra Brand Primitives */
+  --lj-eggplant: #2e1c2e;
+  --lj-indigo: #6c5cff;
+  --lj-pink: #ffa6cc;
+  --lj-night-gradient: linear-gradient(135deg, #2e1c2e 0%, #3a2046 50%, #3c22a9 100%);
+
+  /* Brand palette: Liderzy Jutra (Bakłażan · Indygo · Pudrowy róż) */
+  --mtg-primary-200: #e6e3ff;
+  --mtg-primary-300: #c7c0ff;
+  --mtg-primary-400: #978cff;
+  --mtg-primary-500: #6c5cff; /* Indygo — brand action color (4.55:1 on white) */
+  --mtg-primary-600: #5847e8; /* hover state */
+  --mtg-primary-700: #4b3bd1; /* accessible active */
+  --mtg-primary-800: #3c22a9; /* deep indigo (Gradient nocny stop) */
   --mtg-white: #ffffff;
-  --mtg-bg-100: #fafafa;
-  --mtg-bg-200: #eaeaea;
-  --mtg-bg-300: #d4d4d4;
-  --mtg-bg-400: #bfbfbf;
-  --mtg-bg-500: #a9a9a9;
-  --mtg-bg-600: #949494;
-  --mtg-bg-700: #7f7f7f;
-  --mtg-bg-800: #696969;
-  --mtg-bg-900: #545454;
-  --mtg-bg-1000: #3e3e3e;
-  --mtg-black: #292929;
-  --mtg-accent: #eb9936;
-  --mtg-error: #f2674a;
-  --mtg-additional-1: #fcded6;
-  --mtg-additional-2: #f5eee6;
-  --mtg-additional-3: #fbfcf8;
+  --mtg-bg-100: #faf6fa; /* subtle blush-lavender page canvas */
+  --mtg-bg-200: #efe7f0;
+  --mtg-bg-300: #dcd0df;
+  --mtg-bg-400: #c3b3c7;
+  --mtg-bg-500: #a795ac;
+  --mtg-bg-600: #8d7a93; /* ≥3.0:1 on white for field boundaries */
+  --mtg-bg-700: #75627b;
+  --mtg-bg-800: #5f4c65; /* ≥5.5:1 on white for muted text */
+  --mtg-bg-900: #49364f;
+  --mtg-bg-1000: #3a263e;
+  --mtg-black: #2e1c2e; /* Bakłażan — base headings & primary text */
+  --mtg-accent: #ffa6cc; /* Pudrowy róż — accent CTA / highlights */
+  --mtg-error: #e54865;
+  --mtg-additional-1: #ffe4f0; /* soft Pudrowy róż tint */
+  --mtg-additional-2: #f4ecf6; /* soft Bakłażan tint */
+  --mtg-additional-3: #f2f0ff; /* soft Indygo tint */
 
   /* Typefaces */
   --mtg-font-gothic: "all-round-gothic", "Century Gothic", system-ui, sans-serif;
@@ -44,81 +51,68 @@
 /* ---------- LAYER 2 · SEMANTIC ALIASES ---------- */
 :root {
   /* Text */
-  --mds-color-text: var(--mtg-black, #292929); /* headings, main text */
-  --mds-color-text-secondary: var(--mtg-bg-1000, #3e3e3e); /* secondary text */
-  --mds-color-text-body: var(--mtg-bg-900, #545454); /* paragraphs */
-  --mds-color-text-muted: var(--mtg-bg-800, #696969); /* descriptions, navigation, icons */
+  --mds-color-text: var(--mtg-black, #2e1c2e); /* headings, main text */
+  --mds-color-text-secondary: var(--mtg-bg-1000, #3a263e); /* secondary text */
+  --mds-color-text-body: var(--mtg-bg-900, #49364f); /* paragraphs */
+  --mds-color-text-muted: var(--mtg-bg-800, #5f4c65); /* descriptions, navigation, icons */
   --mds-color-text-subtle: var(
     --mtg-bg-700,
-    #7f7f7f
-  ); /* 4.0:1: only large text (≥ 19 px bold / 24 px); smaller text uses text-muted */
-  --mds-color-text-placeholder: var(--mtg-bg-800, #696969); /* 5.3:1 on the field background */
-  --mds-color-text-inverse: var(--mtg-white, #ffffff); /* text on blue and on dark backgrounds */
+    #75627b
+  ); /* large text only; smaller text uses text-muted */
+  --mds-color-text-placeholder: var(--mtg-bg-800, #5f4c65);
+  --mds-color-text-inverse: var(--mtg-white, #ffffff); /* text on indigo and on dark bakłażan */
   --mds-color-text-inverse-hover: var(
-    --mtg-primary-300,
-    #b5d5ff
-  ); /* Menu Bar hover on a photo and on dark backgrounds */
-  --mds-color-text-accent: var(
-    --mtg-primary-500,
-    #4796fd
-  ); /* 3.0:1, below WCAG AA even for large text: decoration only; text uses strong-accent */
-  --mds-color-text-strong-accent: var(--mtg-primary-800, #3f58b6); /* blue text, any size (6.4:1) */
-  --mds-color-text-error: var(
-    --mtg-error,
-    #f2674a
-  ); /* 3.1:1: not for text; error text uses text-error-600 */
+    --mtg-accent,
+    #ffa6cc
+  ); /* Pudrowy róż hover on dark Bakłażan backgrounds (8.8:1) */
+  --mds-color-text-accent: var(--mtg-primary-500, #6c5cff); /* Indygo accent */
+  --mds-color-text-strong-accent: var(--mtg-primary-800, #3c22a9); /* high-contrast indigo text */
+  --mds-color-text-error: var(--mtg-error, #e54865);
 
   /* Backgrounds */
-  --mds-color-bg-page: var(--mtg-bg-100, #fafafa);
+  --mds-color-bg-page: var(--mtg-bg-100, #faf6fa);
   --mds-color-bg-surface: var(--mtg-white, #ffffff); /* cards, sections, navigation */
-  --mds-color-bg-field: var(--mtg-bg-100, #fafafa); /* form fields */
-  --mds-color-bg-subtle: var(--mtg-bg-200, #eaeaea); /* hover of icons and Ghost */
-  --mds-color-bg-brand: var(--mtg-primary-500, #4796fd); /* blue sections and banners */
+  --mds-color-bg-field: var(--mtg-bg-100, #faf6fa); /* form fields */
+  --mds-color-bg-subtle: var(--mtg-bg-200, #efe7f0); /* hover of icons and Ghost */
+  --mds-color-bg-brand: var(--mtg-primary-500, #6c5cff); /* Indygo sections and banners */
   --mds-color-bg-inverse: color-mix(
     in srgb,
-    var(--mtg-black, #292929) 40%,
+    var(--mtg-black, #2e1c2e) 55%,
     transparent
   ); /* translucent controls on photos, with backdrop-blur-mds-pill */
-  --mds-color-bg-inverse-hover: rgb(255 255 255 / 0.1); /* hover on dark backgrounds and photos */
+  --mds-color-bg-inverse-hover: rgb(255 166 204 / 0.14); /* subtle pink hover on dark surfaces */
   /* chevron of native selects (calendar month/year); stroke = --mds-color-text-muted */
-  --mds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23696969' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --mds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f4c65' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Borders */
-  --mds-color-border: var(--mtg-bg-200, #eaeaea); /* separators, cards; not for field boundaries */
+  --mds-color-border: var(--mtg-bg-200, #efe7f0); /* separators, cards; not for field boundaries */
   --mds-color-border-strong: var(
     --mtg-bg-600,
-    #949494
-  ); /* fields, checkbox: 3.0:1 on white, the lightest grey meeting WCAG 1.4.11 */
-  --mds-color-border-quiet: var(--mtg-bg-500, #a9a9a9); /* Quiet button */
-  --mds-color-border-error: var(--mtg-error, #f2674a);
+    #8d7a93
+  ); /* fields, checkbox: meets WCAG 1.4.11 */
+  --mds-color-border-quiet: var(--mtg-bg-500, #a795ac); /* Quiet button */
+  --mds-color-border-error: var(--mtg-error, #e54865);
 
   /* Action (buttons, links, selections) */
-  /* White text needs Pressed (6.4:1): on Action it is 3.0:1 and on Action hover 4.45:1. */
-  --mds-color-action: var(--mtg-primary-500, #4796fd);
-  --mds-color-action-hover: var(--mtg-primary-600, #006fff);
-  --mds-color-action-pressed: var(--mtg-primary-800, #3f58b6);
+  --mds-color-action: var(--mtg-primary-500, #6c5cff);
+  --mds-color-action-hover: var(--mtg-primary-600, #5847e8);
+  --mds-color-action-pressed: var(--mtg-primary-800, #3c22a9);
   --mds-color-action-soft: var(
     --mtg-primary-200,
-    #daeaff
+    #e6e3ff
   ); /* hover of Outline and of the white button */
   --mds-color-on-action: var(--mtg-white, #ffffff);
 
   /* Tags, focus */
-  --mds-color-tag-bg: var(--mtg-primary-300, #b5d5ff);
-  --mds-color-tag-text: var(--mtg-black, #292929);
-  --mds-color-tag-white-text: var(--mtg-primary-800, #3f58b6);
-  --mds-color-focus-ring: var(
-    --mtg-primary-800,
-    #3f58b6
-  ); /* fields, checkbox; Primary 300 is only 1.5:1 */
-  --mds-color-focus-outline: var(
-    --mtg-black,
-    #292929
-  ); /* buttons on light backgrounds; white on dark ones */
+  --mds-color-tag-bg: var(--mtg-additional-1, #ffe4f0); /* soft Pudrowy róż pill */
+  --mds-color-tag-text: var(--mtg-black, #2e1c2e); /* Bakłażan text */
+  --mds-color-tag-white-text: var(--mtg-primary-800, #3c22a9);
+  --mds-color-focus-ring: var(--mtg-primary-800, #3c22a9);
+  --mds-color-focus-outline: var(--mtg-black, #2e1c2e);
 
   /* Functional */
-  --mds-color-accent: var(--mtg-accent, #eb9936); /* not for text (2.3:1) */
-  --mds-color-error: var(--mtg-error, #f2674a);
+  --mds-color-accent: var(--mtg-accent, #ffa6cc); /* Pudrowy róż */
+  --mds-color-error: var(--mtg-error, #e54865);
 
   /* Typefaces */
   --mds-font-display: var(--mtg-font-gothic);
