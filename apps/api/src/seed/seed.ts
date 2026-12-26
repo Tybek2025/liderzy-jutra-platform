@@ -178,7 +178,7 @@ export async function insertGlobalSettings(database: DatabasePg, tenantId: UUIDT
     companyInformation: {
       ...DEFAULT_GLOBAL_SETTINGS.companyInformation,
       companyName: "Liderzy Jutra",
-      companyShortName: "Liderzy Jutra",
+      companyShortName: "",
     },
     primaryColor: "#6C5CFF",
     contrastColor: "#FFFFFF",
