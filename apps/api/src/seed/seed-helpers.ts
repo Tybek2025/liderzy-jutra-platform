@@ -531,7 +531,8 @@ export async function createNiceCourses(
               passingScorePercentage: String(quizThresholdScore ?? 0),
               attemptLimitMode,
               maximumAttempts: quizAttemptsLimit,
-              attemptCooldown: quizCooldownInHours,
+              attemptCooldown:
+                quizCooldownInHours !== null ? `${quizCooldownInHours} hours` : null,
               feedbackMode: ASSESSMENT_FEEDBACK_MODES.FULL,
               baseLanguage: courseLanguage,
               availableLocales: [courseLanguage],
