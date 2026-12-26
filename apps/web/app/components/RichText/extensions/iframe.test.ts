@@ -42,7 +42,9 @@ describe("Tiptap iframe URL boundary", () => {
     const iframe = new DOMParser()
       .parseFromString(editor.getHTML(), "text/html")
       .querySelector("iframe");
-    expect(iframe?.getAttribute("sandbox")).toBe("allow-scripts allow-presentation");
+    expect(iframe?.getAttribute("sandbox")).toBe(
+      "allow-same-origin allow-scripts allow-presentation allow-popups",
+    );
     editor.destroy();
   });
   it("permits object URLs only for generated image previews", () => {

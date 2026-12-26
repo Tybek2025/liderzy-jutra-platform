@@ -1,5 +1,5 @@
 import { matchesRequirement, PERMISSIONS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCompetenciesConfiguration } from "~/api/queries/useCompetenciesConfiguration";
@@ -9,13 +9,28 @@ import { MobileMenuToggle } from "./MobileMenuToggle";
 import { Navigation } from "./Navigation";
 import { useNavigationStore } from "./stores/navigationStore";
 
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { PermissionKey } from "~/common/permissions/permission.utils";
 import type { LeafMenuItem } from "~/config/navigationConfig";
 
 const state = vi.hoisted(() => ({ permissions: [] as PermissionKey[], roleSlugs: [] as string[] }));
 
-vi.mock("@remix-run/react", () => ({ useLocation: () => ({ pathname: "/dashboard" }) }));
+vi.mock("@remix-run/react", () => ({
+  useLocation: () => ({ pathname: "/dashboard" }),
+  Link: ({
+    to,
+    children,
+    ...rest
+  }: {
+    to: string;
+    children: ReactNode;
+    [key: string]: unknown;
+  }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("~/api/queries", () => ({
   useCurrentUser: () => ({ data: { id: "user", roleSlugs: state.roleSlugs } }),
@@ -164,18 +179,21 @@ describe("student flat navigation presentation", () => {
     } as ReturnType<typeof usePhishingConfiguration>);
   });
 
-  it("shows one flat 3-item list for students", () => {
+  it("shows one flat 4-item list for students", () => {
     state.roleSlugs = [SYSTEM_ROLE_SLUGS.STUDENT];
     state.permissions = [PERMISSIONS.COURSE_READ];
 
     render(<Navigation />);
 
-    const links = screen.getAllByRole("link");
+    const menu = screen.getByTestId("navigation-menu-navigationSideBar.courses");
+    const links = within(menu).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/courses",
       "/profile/user",
       "/gifty",
+      "/discord",
     ]);
+    expect(screen.getByTestId("sidebar-discord-card")).toBeInTheDocument();
   });
 });
 
@@ -226,6 +244,7 @@ describe("sidebar collapse toggle", () => {
     expect(
       screen.getByRole("button", { name: "navigationSideBar.ariaLabels.expandSidebar" }),
     ).toBeInTheDocument();
+    expect(screen.queryByTestId("sidebar-discord-card")).not.toBeInTheDocument();
   });
 
   it("exposes the sidebar state with aria-expanded and keeps the nav focusable", async () => {

@@ -4,13 +4,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Navigation } from "./Navigation";
 
+import type { ReactNode } from "react";
+
 const state = vi.hoisted(() => ({
   permissions: [] as string[],
   enabled: true,
   totalItems: undefined as number | undefined,
   query: vi.fn(),
 }));
-vi.mock("@remix-run/react", () => ({ useLocation: () => ({ pathname: "/dashboard" }) }));
+vi.mock("@remix-run/react", () => ({
+  useLocation: () => ({ pathname: "/dashboard" }),
+  Link: ({
+    to,
+    children,
+    ...rest
+  }: {
+    to: string;
+    children: ReactNode;
+    [key: string]: unknown;
+  }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("~/api/queries", () => ({
   useCurrentUser: () => ({ data: { id: "staff", roleSlugs: ["trainer"] } }),

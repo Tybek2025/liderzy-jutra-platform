@@ -42,6 +42,7 @@ export const routes: (
           route("quests", "modules/LeadershipQuests/LeadershipQuests.page.tsx");
           route("portfolio", "modules/Portfolio/Portfolio.page.tsx");
           route("trasa", "modules/Trasa/Trasa.page.tsx");
+          route("discord", "modules/DiscordCommunity/DiscordCommunity.page.tsx");
           route("wydarzenie/:city", "modules/Trasa/Trasa.page.tsx", {
             id: "trasa-city-hub",
           });

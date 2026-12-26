@@ -149,7 +149,7 @@ describe("mapNavigationItems", () => {
 describe("getNavigationConfig", () => {
   const t = ((key: string) => key) as TFunction;
 
-  it("returns one flat 3-item navigation list for students without fake modules", () => {
+  it("returns one flat 4-item navigation list for students without fake modules", () => {
     const groups = mapNavigationItems(
       getNavigationConfig(
         t,
@@ -176,6 +176,7 @@ describe("getNavigationConfig", () => {
       "courses",
       "profile/student-1",
       "gifty",
+      "discord",
     ]);
 
     const visibleForStudent = groups
@@ -192,6 +193,7 @@ describe("getNavigationConfig", () => {
       "courses",
       "profile/student-1",
       "gifty",
+      "discord",
     ]);
   });
 

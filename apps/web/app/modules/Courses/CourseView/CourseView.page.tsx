@@ -15,6 +15,7 @@ import { PageWrapper } from "~/components/PageWrapper";
 import { ContentAccessGuard } from "~/Guards/AccessGuard";
 import { usePageTitle } from "~/hooks/usePageTitle";
 import { useNavigationHistoryStore } from "~/lib/stores/navigationHistory";
+import { CourseStudyCompanion } from "~/modules/Courses/components/CourseStudyCompanion";
 import {
   CourseAccessProvider,
   useCourseAccessProvider,
@@ -225,30 +226,79 @@ function CourseContent({
                 openGenerateTranslationModal={openGenerateTranslationModal}
                 setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
               />
-              <div className="flex min-w-0 flex-col gap-3 md:gap-4 xl:flex-row-reverse xl:items-start">
-                <div className="flex shrink-0 flex-col gap-3 md:gap-4 xl:w-80 2xl:w-[23.75rem]">
-                  <SharedCourseLanguagePanel
-                    language={language}
-                    onLanguageChange={handleCourseLanguageChange}
-                    setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
-                  />
-                  <CourseSettingsCard
-                    idOrSlug={id}
-                    language={language}
-                    onLanguageChange={handleCourseLanguageChange}
-                    setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
-                  />
-                  <CourseStatBar language={language} layout="column" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <TableOfContent idOrSlug={id} language={language} />
-                </div>
-              </div>
+              <CourseBodyLayout
+                idOrSlug={id}
+                language={language}
+                onLanguageChange={handleCourseLanguageChange}
+                setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
+              />
             </div>
           </div>
         </PageWrapper>
       </CourseAccessProvider>
     </ContentAccessGuard>
+  );
+}
+
+function CourseBodyLayout({
+  idOrSlug,
+  language,
+  onLanguageChange,
+  setOpenGenerateTranslationModal,
+}: {
+  idOrSlug: string;
+  language: SupportedLanguages;
+  onLanguageChange: (language: SupportedLanguages) => void;
+  setOpenGenerateTranslationModal: (open: boolean) => void;
+}) {
+  const { course, isAdminExperience } = useCourseAccessProvider();
+  const { data: currentUser } = useCurrentUserSessionSuspense();
+
+  const lessonTitleById = (course.chapters ?? []).reduce<Record<string, string>>((acc, chapter) => {
+    for (const lesson of chapter.lessons ?? []) {
+      acc[lesson.id] = lesson.title;
+    }
+    return acc;
+  }, {});
+
+  if (!isAdminExperience) {
+    return (
+      <div className="flex min-w-0 flex-col gap-4">
+        <TableOfContent idOrSlug={idOrSlug} language={language} />
+        {currentUser && (
+          <CourseStudyCompanion
+            courseId={course.id}
+            courseTitle={course.title}
+            lessonTitleById={lessonTitleById}
+            variant="course"
+            defaultOpen={false}
+            isAuthenticated={Boolean(currentUser)}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-w-0 flex-col gap-3 md:gap-4 xl:flex-row-reverse xl:items-start">
+      <div className="flex shrink-0 flex-col gap-3 md:gap-4 xl:w-80 2xl:w-[23.75rem]">
+        <SharedCourseLanguagePanel
+          language={language}
+          onLanguageChange={onLanguageChange}
+          setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
+        />
+        <CourseSettingsCard
+          idOrSlug={idOrSlug}
+          language={language}
+          onLanguageChange={onLanguageChange}
+          setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
+        />
+        <CourseStatBar language={language} layout="column" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <TableOfContent idOrSlug={idOrSlug} language={language} />
+      </div>
+    </div>
   );
 }
 

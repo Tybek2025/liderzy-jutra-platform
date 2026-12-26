@@ -63,7 +63,7 @@ export const TRASA_HOURS = "9:00–13:00";
 export const TRASA_SCHOOL_REGISTER_URL =
   "https://liderzyjutra.com/dla-szkoly/?temat=konferencja#zgloszenie";
 export const TRASA_MAIN_SITE_URL = "https://liderzyjutra.com/trasa/";
-export const TRASA_DISCORD_URL = "https://discord.gg/X3swhrgRhz";
+export const TRASA_DISCORD_URL = "https://discord.gg/Wf5zh74KE";
 
 export const TRASA_SOCIALS: readonly TrasaSocialLink[] = [
   {

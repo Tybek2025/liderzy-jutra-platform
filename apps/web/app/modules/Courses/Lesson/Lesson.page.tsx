@@ -13,6 +13,7 @@ import { useLearningTimeTracker } from "~/hooks/useLearningTimeTracker";
 import { usePageTitle } from "~/hooks/usePageTitle";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
 import Loader from "~/modules/common/Loader/Loader";
+import { CourseStudyCompanion } from "~/modules/Courses/components/CourseStudyCompanion";
 import {
   CourseAccessProvider,
   useCourseAccessProvider,
@@ -159,6 +160,13 @@ export default function LessonPage() {
     chapter?.lessons.some((l) => l.id === lessonId),
   );
 
+  const lessonTitleById = course.chapters.reduce<Record<string, string>>((acc, chapter) => {
+    for (const courseLesson of chapter.lessons) {
+      acc[courseLesson.id] = courseLesson.title;
+    }
+    return acc;
+  }, {});
+
   function findCurrentLessonIndex(
     lessons: GetCourseResponse["data"]["chapters"][number]["lessons"],
     currentLessonId: string,
@@ -248,27 +256,40 @@ export default function LessonPage() {
       >
         <div className="flex w-full max-w-full flex-col gap-6">
           <div className="flex w-full max-w-full flex-col gap-6 lg:grid lg:grid-cols-[1fr_480px] lg:items-start">
-            <div className="flex w-full min-w-0 flex-col divide-y rounded-lg bg-white">
-              <div className="flex items-center px-6 py-4 sm:p-6 sm:px-10 3xl:px-8">
-                <p className="h6 text-neutral-950">
-                  <span className="text-neutral-800">
-                    {t("studentLessonView.other.chapter")} {currentChapter?.displayOrder}:
-                  </span>{" "}
-                  {currentChapter?.title}
-                </p>
+            <div className="flex w-full min-w-0 flex-col gap-4">
+              <div className="flex w-full min-w-0 flex-col divide-y rounded-lg bg-white">
+                <div className="flex items-center px-6 py-4 sm:p-6 sm:px-10 3xl:px-8">
+                  <p className="h6 text-neutral-950">
+                    <span className="text-neutral-800">
+                      {t("studentLessonView.other.chapter")} {currentChapter?.displayOrder}:
+                    </span>{" "}
+                    {currentChapter?.title}
+                  </p>
+                </div>
+                <LessonContent
+                  showPreviewNotice
+                  focusTitleOnMount={focusedLessonId !== lessonId}
+                  onTitleFocused={() => setFocusedLessonId(lessonId)}
+                  key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
+                  lesson={lesson}
+                  course={course}
+                  handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
+                  handleNext={() => handleNextLesson(lessonId, course.chapters)}
+                  isFirstLesson={isFirst}
+                  isLastLesson={isLast}
+                  lessonLoading={lessonLoading}
+                />
               </div>
-              <LessonContent
-                showPreviewNotice
-                focusTitleOnMount={focusedLessonId !== lessonId}
-                onTitleFocused={() => setFocusedLessonId(lessonId)}
-                key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
-                lesson={lesson}
-                course={course}
-                handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
-                handleNext={() => handleNextLesson(lessonId, course.chapters)}
-                isFirstLesson={isFirst}
-                isLastLesson={isLast}
-                lessonLoading={lessonLoading}
+
+              <CourseStudyCompanion
+                courseId={course.id}
+                courseTitle={course.title}
+                lessonId={lesson.id}
+                lessonTitle={lesson.title}
+                lessonTitleById={lessonTitleById}
+                variant="lesson"
+                defaultOpen={false}
+                isAuthenticated={Boolean(user)}
               />
             </div>
             <LessonSidebar course={course} lessonId={lessonId} />

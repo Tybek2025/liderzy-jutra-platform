@@ -81,7 +81,10 @@ export async function seedLiderzyJutraCourses() {
         );
       }
 
-      await ensureSeedCategories(db, LIDERZY_JUTRA_CATEGORIES, tenant.id, SUPPORTED_LANGUAGES.PL);
+      const ensuredCategories = Array.from(
+        new Set([...LIDERZY_JUTRA_CATEGORIES, "Rozwój osobisty i mindset"]),
+      );
+      await ensureSeedCategories(db, ensuredCategories, tenant.id, SUPPORTED_LANGUAGES.PL);
 
       // Prefer a content creator or admin as course author
       const authorRows = await db
@@ -125,6 +128,37 @@ export async function seedLiderzyJutraCourses() {
         })
         .from(courses)
         .where(eq(courses.tenantId, tenant.id));
+
+      // Idempotently upgrade Founder Starter cover to the local Nano Banana illustration.
+      const founderStarterCover = "/course-covers/founders-starter.jpg";
+      const updatedFounderStarter = await db
+        .update(courses)
+        .set({
+          thumbnailS3Key: founderStarterCover,
+          thumbnailPositionY: 50,
+        })
+        .where(
+          and(
+            eq(courses.tenantId, tenant.id),
+            sql`(
+              EXISTS (
+                SELECT 1
+                FROM course_slugs cs
+                WHERE cs.course_short_id = ${courses.shortId}
+                  AND cs.slug = 'founder-starter'
+              )
+              OR LOWER(COALESCE(${courses.title}->>${courses.baseLanguage}, ${courses.title}->>'pl', ${courses.title}->>'en', '')) IN ('founder starter', 'founders starter')
+            )`,
+            sql`${courses.thumbnailS3Key} IS DISTINCT FROM ${founderStarterCover}`,
+          ),
+        )
+        .returning({ id: courses.id });
+
+      if (updatedFounderStarter.length > 0) {
+        console.log(
+          `Tenant ${tenant.host}: updated Founder Starter cover -> ${founderStarterCover} (${updatedFounderStarter.length} row(s)).`,
+        );
+      }
 
       // Backfill cover thumbnails for existing seeded courses that don't have one yet
       for (const courseData of liderzyJutraCourses) {

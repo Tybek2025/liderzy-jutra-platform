@@ -275,7 +275,7 @@ describe("CourseStatBar", () => {
     expect(screen.queryByText("Your progress")).not.toBeInTheDocument();
   });
 
-  it("shows an assigned deadline as read-only to an unauthenticated visitor", () => {
+  it("hides the details card from an unauthenticated visitor", () => {
     mocks.isAuthenticated = false;
     mocks.permissions = [];
     mocks.courseAccessState.canEditCourse = false;
@@ -284,8 +284,8 @@ describe("CourseStatBar", () => {
 
     renderWith().render(<CourseStatBar language="en" />);
 
-    expect(screen.getByRole("heading", { name: "Details" })).toBeInTheDocument();
-    expect(screen.getByText("Deadline information")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Details" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Deadline information")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Open deadline settings" }),
     ).not.toBeInTheDocument();
@@ -308,16 +308,17 @@ describe("CourseStatBar", () => {
     ).toBeInTheDocument();
   });
 
-  it("hides the participant count from learners but keeps the last update", () => {
+  it("hides the details card, participant count and last update from learners", () => {
     mocks.courseAccessState.isAdminExperience = false;
     mocks.courseAccessState.enrolledParticipantCount = 28;
     mocks.courseAccessState.updatedAt = "2026-09-15T10:00:00.000Z";
 
     renderWith().render(<CourseStatBar language="en" />);
 
+    expect(screen.queryByRole("heading", { name: "Details" })).not.toBeInTheDocument();
     expect(screen.queryByText("Participants")).not.toBeInTheDocument();
     expect(screen.queryByText("28")).not.toBeInTheDocument();
-    expect(screen.getByText("Updated")).toBeInTheDocument();
+    expect(screen.queryByText("Updated")).not.toBeInTheDocument();
   });
 
   it("lists every language the course is available in, starting with its base language", () => {

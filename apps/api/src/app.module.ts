@@ -50,6 +50,7 @@ import { StagingGuard } from "./common/guards/staging.guard";
 import { CompetenciesModule } from "./competencies/competencies.module";
 import { ContentMarketplaceModule } from "./content-marketplace/content-marketplace.module";
 import { CourseChatModule } from "./course-chat/course-chat.module";
+import { CourseCompanionModule } from "./course-companion/course-companion.module";
 import { CourseModule } from "./courses/course.module";
 import { DevToolsModule, isDevToolsEnabled } from "./dev-tools/dev-tools.module";
 import { DirectorySyncModule } from "./directory-sync/directory-sync.module";
@@ -145,6 +146,7 @@ import type { RedisClient } from "src/redis";
     CourseRepetitionModule,
     NativeArchiveModule,
     CourseChatModule,
+    CourseCompanionModule,
     ForumModule,
     DiscussionNotificationsModule,
     LearningPathModule,

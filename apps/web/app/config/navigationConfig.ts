@@ -88,6 +88,12 @@ export const getNavigationConfig = (
       iconName: "Gift",
       testId: NAVIGATION_HANDLES.PARTNER_GIFTS_LINK,
     },
+    {
+      label: t("navigationSideBar.discord"),
+      path: "discord",
+      iconName: "MessagesSquare",
+      testId: "navigation-discord",
+    },
   ];
 
   const staffPrimaryItems: NavigationItem[] = [
@@ -124,6 +130,12 @@ export const getNavigationConfig = (
       path: "gifty",
       iconName: "Gift",
       testId: NAVIGATION_HANDLES.PARTNER_GIFTS_LINK,
+    },
+    {
+      label: t("navigationSideBar.discord"),
+      path: "discord",
+      iconName: "MessagesSquare",
+      testId: "navigation-discord",
     },
     ...(isCompetenciesEnabled
       ? ([

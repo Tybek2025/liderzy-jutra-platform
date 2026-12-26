@@ -192,6 +192,12 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
     [course.chapters],
   );
 
+  const showDetailsCard = isAdminExperience;
+
+  if (!showProgressCard && !showDetailsCard && !showAuthorCard) {
+    return null;
+  }
+
   return (
     <div
       className={cn(
@@ -214,54 +220,56 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
         />
       )}
 
-      <section className="flex flex-col gap-y-mds-16 rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
-        <h3 className="flex items-center gap-x-mds-8 text-base font-bold text-mds-text">
-          <Info aria-hidden className="size-mds-icon-md text-mds-text-muted" />
-          {t("modernCourseView.stats.details")}
-        </h3>
-        <div className="flex flex-col divide-y divide-mds-border [&>*:last-child]:pb-0">
-          {showDeadlineCard && (
-            <DeadlineStatCard
-              dueDate={deadlineDueDate}
-              hasDeadline={hasDeadline}
-              isAdminExperience={isAdminExperience}
-              onOpen={canOpenDeadlineAndCertificate ? deadlineSettings.openModal : undefined}
-            />
-          )}
+      {showDetailsCard && (
+        <section className="flex flex-col gap-y-mds-16 rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
+          <h3 className="flex items-center gap-x-mds-8 text-base font-bold text-mds-text">
+            <Info aria-hidden className="size-mds-icon-md text-mds-text-muted" />
+            {t("modernCourseView.stats.details")}
+          </h3>
+          <div className="flex flex-col divide-y divide-mds-border [&>*:last-child]:pb-0">
+            {showDeadlineCard && (
+              <DeadlineStatCard
+                dueDate={deadlineDueDate}
+                hasDeadline={hasDeadline}
+                isAdminExperience={isAdminExperience}
+                onOpen={canOpenDeadlineAndCertificate ? deadlineSettings.openModal : undefined}
+              />
+            )}
 
-          {showCertificateCard && (
-            <CertificateStatCard
-              hasCertificate={hasCertificate}
-              isAdminExperience={isAdminExperience}
-              onOpen={canOpenDeadlineAndCertificate ? openCertificateModal : undefined}
-            />
-          )}
+            {showCertificateCard && (
+              <CertificateStatCard
+                hasCertificate={hasCertificate}
+                isAdminExperience={isAdminExperience}
+                onOpen={canOpenDeadlineAndCertificate ? openCertificateModal : undefined}
+              />
+            )}
 
-          {showLearnerCertificate && <CourseCertificate courseId={course.id} />}
+            {showLearnerCertificate && <CourseCertificate courseId={course.id} />}
 
-          <CourseDetailsRow
-            Icon={Globe}
-            label={t("modernCourseView.stats.language")}
-            value={courseLanguagesLabel}
-          />
-
-          {showParticipants && (
             <CourseDetailsRow
-              Icon={Users}
-              label={t("modernCourseView.stats.participants")}
-              value={course.enrolledParticipantCount}
+              Icon={Globe}
+              label={t("modernCourseView.stats.language")}
+              value={courseLanguagesLabel}
             />
-          )}
 
-          {updatedDateLabel && (
-            <CourseDetailsRow
-              Icon={RefreshCw}
-              label={t("modernCourseView.stats.updated")}
-              value={updatedDateLabel}
-            />
-          )}
-        </div>
-      </section>
+            {showParticipants && (
+              <CourseDetailsRow
+                Icon={Users}
+                label={t("modernCourseView.stats.participants")}
+                value={course.enrolledParticipantCount}
+              />
+            )}
+
+            {updatedDateLabel && (
+              <CourseDetailsRow
+                Icon={RefreshCw}
+                label={t("modernCourseView.stats.updated")}
+                value={updatedDateLabel}
+              />
+            )}
+          </div>
+        </section>
+      )}
 
       {showAuthorCard && (
         <AuthorStatCard

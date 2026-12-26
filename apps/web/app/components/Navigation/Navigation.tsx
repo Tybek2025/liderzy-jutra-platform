@@ -22,6 +22,7 @@ import { areLeaderboardsEnabled } from "~/modules/Gamification/Leaderboard/leade
 
 import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
 
+import { NavigationDiscordCard } from "./NavigationDiscordCard";
 import { NavigationFooter } from "./NavigationFooter";
 import { NavigationHeader } from "./NavigationHeader";
 import { NavigationMenu } from "./NavigationMenu";
@@ -227,6 +228,9 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
           </div>
 
           <div className="mt-mds-4 shrink-0 2xl:mt-0">
+            {showNavigationLabels && (
+              <NavigationDiscordCard setIsMobileNavOpen={setIsMobileNavOpen} />
+            )}
             <NavigationFooter
               setIsMobileNavOpen={setIsMobileNavOpen}
               hasConfigurationIssues={hasConfigurationIssues}

@@ -8,6 +8,8 @@ const IFRAME_EMBED_ROUTES: ReadonlyMap<string, RegExp> = new Map([
   ["docs.google.com", /^\/presentation\/d\/(?:e\/)?[\w-]+\/(?:embed|pubembed|preview)\/?$/],
   ["www.canva.com", /^\/design\/[\w-]+(?:\/[\w-]+)?\/view\/?$/],
   ["canva.com", /^\/design\/[\w-]+(?:\/[\w-]+)?\/view\/?$/],
+  ["www.loom.com", /^\/embed\/[\w-]+\/?$/],
+  ["loom.com", /^\/embed\/[\w-]+\/?$/],
 ]);
 
 const parseAbsoluteUrl = (value: unknown): URL | null => {

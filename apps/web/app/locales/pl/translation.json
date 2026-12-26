@@ -1337,7 +1337,14 @@
     "adminTrasaHub": "Centrum Trasy 2027 (QR)",
     "profileAndCertificates": "Profil i certyfikaty",
     "trasaShort": "Trasa",
-    "partnerGiftsShort": "Gifty"
+    "partnerGiftsShort": "Gifty",
+    "discord": "Discord",
+    "discordJoinAriaLabel": "Dołącz bezpośrednio na Discorda Liderów Jutra",
+    "discordJoinTitle": "Dołącz na Discorda"
+  },
+  "discordCommunity": {
+    "heroImageAlt": "Ilustracja społeczności młodych twórców Liderzy Jutra na Discordzie",
+    "channelListAriaLabel": "Lista kanałów na serwerze Discord"
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",
@@ -6305,6 +6312,7 @@
     "projects": "Studio Projektów 30 Dni",
     "parentalConsent": "Generator Zgody Rodzica <16 i Strefa Zaufania",
     "trasa": "Trasa Liderów Jutra 2027",
+    "discord": "Społeczność Discord — Liderzy Jutra",
     "trasaSurvey": "Badanie: Młodzi – Głos, Odwaga, Przyszłość",
     "platformStats": "Statystyki na żywo",
     "partnerGifts": "Gifty i Kody Partnerów",

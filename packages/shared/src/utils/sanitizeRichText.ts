@@ -5,7 +5,7 @@ import { isAllowedIframeUrl } from "./iframeUrls";
 
 const BLANK_ANSWER_ID_REGEX = /^[a-z0-9-]+$/;
 const BLANK_ANSWER_TAG_PREFIX = "blank-answer-";
-const IFRAME_SANDBOX = "allow-scripts allow-presentation";
+const IFRAME_SANDBOX = "allow-same-origin allow-scripts allow-presentation allow-popups";
 const ALLOWED_URL_SCHEMES = ["http", "https", "mailto", "tel"];
 const CSS_COLOR_VALUES = [/^#[0-9a-f]{3,8}$/i, /^[a-z]+$/i, /^rgba?\([\d.,%\s]+\)$/i];
 const CSS_LENGTH_VALUES = [/^\d+(\.\d+)?(px|%)$/];

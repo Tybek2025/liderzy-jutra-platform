@@ -1,7 +1,7 @@
 import { isAllowedIframeUrl } from "@repo/shared";
 import { Node, mergeAttributes } from "@tiptap/core";
 
-const IFRAME_SANDBOX = "allow-scripts allow-presentation";
+const IFRAME_SANDBOX = "allow-same-origin allow-scripts allow-presentation allow-popups";
 
 const toAllowedIframeUrl = (value: unknown) => (isAllowedIframeUrl(value) ? value : null);
 
@@ -64,7 +64,7 @@ export const Iframe = Node.create({
     return [
       "iframe",
       mergeAttributes(
-        { class: "w-full aspect-video" },
+        { class: "w-full aspect-video rounded-xl border-0 bg-neutral-950" },
         { ...HTMLAttributes, sandbox: IFRAME_SANDBOX },
       ),
     ];

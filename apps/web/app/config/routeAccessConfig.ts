@@ -163,6 +163,7 @@ export const routeAccessConfig = createRouteConfig({
   quests: PUBLIC,
   portfolio: PUBLIC,
   trasa: PUBLIC,
+  discord: PUBLIC,
   "wydarzenie/:city": PUBLIC,
   badanie: PUBLIC,
   gifty: PUBLIC,

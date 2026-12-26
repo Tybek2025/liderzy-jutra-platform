@@ -1332,7 +1332,14 @@
     "adminTrasaHub": "2027 Tour Command Center",
     "profileAndCertificates": "Profile & certificates",
     "trasaShort": "Tour",
-    "partnerGiftsShort": "Gifts"
+    "partnerGiftsShort": "Gifts",
+    "discord": "Discord",
+    "discordJoinAriaLabel": "Join the Liderzy Jutra Discord server directly",
+    "discordJoinTitle": "Join Discord"
+  },
+  "discordCommunity": {
+    "heroImageAlt": "Illustration of the Liderzy Jutra youth community on Discord",
+    "channelListAriaLabel": "Discord server channel list"
   },
   "microsoftCalendar": {
     "title": "Microsoft Calendar",
@@ -6005,6 +6012,7 @@
     "projects": "30-Day Project Studio",
     "parentalConsent": "Parental Consent Generator (<16) & Trust Zone",
     "trasa": "Liderzy Jutra 2027 Tour",
+    "discord": "Discord Community — Liderzy Jutra",
     "trasaSurvey": "Youth Survey & Live Results",
     "platformStats": "Live Platform Stats",
     "partnerGifts": "Partner Gifts & Codes",
