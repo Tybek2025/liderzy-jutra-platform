@@ -237,7 +237,7 @@ export const InputsSection = () => (
           description="Krycie 50% i kursor not-allowed."
           previewClassName="items-start"
         >
-          <FieldExample label="Organizacja" defaultValue="Mentingo" disabled />
+          <FieldExample label="Organizacja" defaultValue="Liderzy Jutra" disabled />
         </ComponentExample>
       </ul>
     </section>

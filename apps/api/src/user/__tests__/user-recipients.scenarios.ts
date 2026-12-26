@@ -108,8 +108,8 @@ export const RECIPIENT_QUERY_CASES: {
 ];
 
 export const DEFAULT_EMAIL_BRANDING = {
-  primaryColor: "#4796FD",
-  companyName: "Mentingo.com",
+  primaryColor: "#6C5CFF",
+  companyName: "Liderzy Jutra",
 } as const;
 
 export const OVERDUE_RECIPIENT_BRANDING_CASES = [

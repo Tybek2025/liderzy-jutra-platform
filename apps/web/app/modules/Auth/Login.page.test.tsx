@@ -84,7 +84,7 @@ describe("Login page", () => {
 
     expect(screen.getByRole("link", { name: version })).toHaveAttribute(
       "href",
-      `https://github.com/Selleo/mentingo/blob/main/CHANGELOG.md#${version}`,
+      `https://github.com/Tybek2025/liderzy-jutra-platform/blob/main/CHANGELOG.md#${version}`,
     );
     expect(screen.queryByText(/App Version|Wersja aplikacji/i)).not.toBeInTheDocument();
   });

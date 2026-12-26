@@ -30,13 +30,13 @@ export const links: LinksFunction = () => {
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning: the pre-paint script adds accessibility attributes before React hydrates.
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="pl" className="scroll-smooth" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         {/* Applies saved accessibility settings before first paint, so a reload does not flash defaults. */}
         <script dangerouslySetInnerHTML={{ __html: ACCESSIBILITY_SETTINGS_PRE_PAINT_SCRIPT }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="generator" content={`Mentingo LMS ${version}`} />
+        <meta name="generator" content={`Liderzy Jutra LMS ${version}`} />
         <Meta />
         <Links />
       </head>

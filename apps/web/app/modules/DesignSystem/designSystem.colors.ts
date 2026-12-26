@@ -14,14 +14,14 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "primary",
     title: "Primary organizacji",
     description:
-      "Kolor marki organizacji, ustawiany przez ThemeProvider z jej ustawień. Nosi akcje: przyciski, linki i aktywne stany. Nie zastępuj go stałymi kolorami Mentingo.",
+      "Kolor marki organizacji, ustawiany przez ThemeProvider z jej ustawień. Nosi akcje: przyciski, linki i aktywne stany. Domyślnie używa palety Liderów Jutra (Indygo #6C5CFF).",
     tokens: scale("primary", "Primary", APP_SCALE_STEPS),
   },
   {
     id: "brand",
-    title: "Paleta Mentingo",
+    title: "Paleta Liderów Jutra",
     description:
-      "Stałe kolory marki Mentingo (--mtg-*). Aplikacja używa ich przez tokeny semantyczne, a nie bezpośrednio.",
+      "Stałe kolory marki Liderzy Jutra: Bakłażan (#2E1C2E), Indygo (#6C5CFF), Pudrowy róż (#FFA6CC). Aplikacja używa ich przez tokeny semantyczne.",
     tokens: [
       {
         variable: "--mtg-primary-200",
@@ -83,7 +83,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "neutral",
     title: "Neutralne",
     description:
-      "Szarości aplikacji (neutral-*), wskazujące na najbliższe szarości palety Mentingo. Tekst to Black, nie czysta czerń.",
+      "Szarości aplikacji (neutral-*), z subtelnym tonem bakłażanowym palety Liderów Jutra. Główny tekst to Bakłażan (#2E1C2E).",
     tokens: [
       {
         variable: "--color-black",

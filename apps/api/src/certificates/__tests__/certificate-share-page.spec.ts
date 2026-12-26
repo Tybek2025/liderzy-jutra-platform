@@ -45,7 +45,7 @@ describe("certificate share page", () => {
     });
 
     expect(html).toContain(`<span class="logo">${MENTINGO_LOGO_SVG}</span>`);
-    expect(html).toContain("background: #3f58b6;");
+    expect(html).toContain("background: #6c5cff;");
     expect(html).toContain("color: #ffffff;");
     expect(html).not.toContain("attacker.test");
   });

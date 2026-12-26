@@ -3,7 +3,7 @@ import { escape } from "lodash";
 
 import type { CertificateSharePageContent } from "./certificates.share.types";
 
-const MENTINGO_PRIMARY_COLOR = "#3f58b6";
+const MENTINGO_PRIMARY_COLOR = "#6c5cff";
 const MENTINGO_CONTRAST_COLOR = "#ffffff";
 
 /** Public certificate share page: a branded top bar above the certificate image, with link-preview metadata. */
@@ -49,7 +49,7 @@ export function buildCertificateSharePageHtml(content: CertificateSharePageConte
       body {
         margin: 0;
         min-height: 100vh;
-        background: #f7f7f7;
+        background: #faf6fa;
         color-scheme: light;
         font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }

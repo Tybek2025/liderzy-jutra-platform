@@ -195,11 +195,11 @@
   },
   "mcpConnection": {
     "platformLogo": "Logo platformy",
-    "title": "Połączyć {{clientName}} z Mentingo?",
-    "description": "Ten asystent może korzystać z Mentingo zgodnie z Twoimi uprawnieniami.",
-    "searchDescription": "Zezwól temu asystentowi na wyszukiwanie dostępnych informacji o kursach, artykułów wiedzy, aktualności oraz pytań i odpowiedzi i zwracanie linków do Mentingo. Nie może zmieniać treści, pobierać treści lekcji ani używać narzędzi administracyjnych.",
+    "title": "Połączyć {{clientName}} z platformą Liderzy Jutra?",
+    "description": "Ten asystent może korzystać z platformy Liderzy Jutra zgodnie z Twoimi uprawnieniami.",
+    "searchDescription": "Zezwól temu asystentowi na wyszukiwanie dostępnych informacji o kursach, artykułów wiedzy, aktualności oraz pytań i odpowiedzi i zwracanie linków do platformy Liderzy Jutra. Nie może zmieniać treści, pobierać treści lekcji ani używać narzędzi administracyjnych.",
     "studentDescription": "Dostęp ucznia tylko do odczytu: wyszukiwanie kursów i lekcji, przeglądanie rozdziałów oraz czytanie treści lekcji w bezpłatnych kursach publicznych lub w kursach publicznych i prywatnych, na które to konto ma aktywny zapis. Informacje o płatnych kursach publicznych pozostają widoczne. Administratorów obowiązują te same zasady. Bez wersji roboczych, kursów archiwalnych, zmian, odpowiedzi do quizów, instrukcji AI ani adresów plików. Dostępne są też opublikowane artykuły, aktualności i pytania i odpowiedzi. Wszyscy użytkownicy Slacka korzystają z dostępu ucznia połączonego konta.",
-    "accountDescription": "Zezwól temu asystentowi na używanie narzędzi Mentingo dostępnych dla Twojego konta, w tym odczytywanie danych i wprowadzanie zmian. Zawsze obowiązują Twoje aktualne uprawnienia i ustawienia organizacji. Przed udzieleniem dostępu sprawdź konto i adres przekierowania.",
+    "accountDescription": "Zezwól temu asystentowi na używanie narzędzi Liderów Jutra dostępnych dla Twojego konta, w tym odczytywanie danych i wprowadzanie zmian. Zawsze obowiązują Twoje aktualne uprawnienia i ustawienia organizacji. Przed udzieleniem dostępu sprawdź konto i adres przekierowania.",
     "explicitDescription": "Sprawdź uprawnienia poniżej. Ograniczają one dostęp asystenta w ramach uprawnień Twojego konta; odczyt w narzędziach zarządzania może obejmować wersje robocze i dane administracyjne.",
     "requestedScopes": "Żądane uprawnienia",
     "signedInAs": "Zalogowano jako {{email}}",
@@ -209,42 +209,42 @@
     "loading": "Wczytywanie połączenia…",
     "unavailableTitle": "Połączenie niedostępne",
     "unavailable": "Wróć do asystenta i rozpocznij łączenie ponownie.",
-    "signInRequired": "Zaloguj się do Mentingo i rozpocznij łączenie ponownie.",
+    "signInRequired": "Zaloguj się do platformy Liderzy Jutra i rozpocznij łączenie ponownie.",
     "signIn": "Zaloguj się"
   },
   "nativeArchive": {
     "importNotice": "Kursy i ścieżki o istniejącym identyfikatorze zostaną pominięte. Nowa zawartość powstanie jako szkic.",
-    "uploadPrompt": "Wybierz lub upuść ZIP pakietu Mentingo",
-    "dropPrompt": "Upuść tutaj pakiet Mentingo",
+    "uploadPrompt": "Wybierz lub upuść ZIP pakietu Liderów Jutra",
+    "dropPrompt": "Upuść tutaj pakiet Liderów Jutra",
     "fileReady": "Gotowy do importu",
     "replaceFile": "Zastąp pakiet",
     "removeFile": "Usuń pakiet",
-    "exportTitle": "Pakiet Mentingo",
+    "exportTitle": "Pakiet Liderów Jutra",
     "exportDescription": {
-      "course": "Wyeksportuj kurs, jego strukturę, ustawienia i pliki do pakietu, który można zaimportować w Mentingo.",
-      "learning-path": "Wyeksportuj ścieżkę, jej kursy, ustawienia i pliki do pakietu, który można zaimportować w Mentingo."
+      "course": "Wyeksportuj kurs, jego strukturę, ustawienia i pliki do pakietu, który można zaimportować na platformie Liderzy Jutra.",
+      "learning-path": "Wyeksportuj ścieżkę, jej kursy, ustawienia i pliki do pakietu, który można zaimportować na platformie Liderzy Jutra."
     },
-    "exportButton": "Eksportuj pakiet Mentingo",
-    "preparing": "Przygotowywanie pakietu Mentingo…",
-    "exportReady": "Pakiet Mentingo został pobrany",
-    "importTitle": "Importuj pakiet Mentingo",
-    "selectFile": "Wybierz ZIP pakietu Mentingo",
-    "importButton": "Importuj pakiet Mentingo",
+    "exportButton": "Eksportuj pakiet Liderów Jutra",
+    "preparing": "Przygotowywanie pakietu Liderów Jutra…",
+    "exportReady": "Pakiet Liderów Jutra został pobrany",
+    "importTitle": "Importuj pakiet Liderów Jutra",
+    "selectFile": "Wybierz ZIP pakietu Liderów Jutra",
+    "importButton": "Importuj pakiet Liderów Jutra",
     "uploading": "Przesyłanie…",
-    "importing": "Importowanie pakietu Mentingo…",
+    "importing": "Importowanie pakietu Liderów Jutra…",
     "alreadyExists": "Ten element już istnieje. Nic nie zmieniono.",
     "importComplete": "Import zakończony: utworzono {{count}} kursów, użyto ponownie {{reused}}.",
     "liveTrainingReview": "Sprawdź harmonogram i materiały zaimportowanego szkolenia na żywo przed użyciem.",
     "dismissReview": "Oznacz jako sprawdzone",
-    "error": "Nie udało się przetworzyć pakietu Mentingo.",
+    "error": "Nie udało się przetworzyć pakietu Liderów Jutra.",
     "errors": {
       "storageUnavailable": "Magazyn plików jest niedostępny. Spróbuj ponownie po jego skonfigurowaniu.",
-      "liveTrainingUnavailable": "Aby zaimportować pakiet Mentingo, należy włączyć szkolenia na żywo.",
+      "liveTrainingUnavailable": "Aby zaimportować pakiet Liderów Jutra, należy włączyć szkolenia na żywo.",
       "embeddingUnavailable": "Przetwarzanie dokumentów AI jest niedostępne.",
-      "unsupportedVersion": "Ta wersja pakietu Mentingo nie jest obsługiwana.",
-      "missingAsset": "W pakiecie Mentingo brakuje wymaganego pliku.",
-      "invalidArchive": "Ten plik ZIP nie jest poprawnym pakietem Mentingo.",
-      "jobFailed": "Coś poszło nie tak podczas przetwarzania pakietu Mentingo. Spróbuj ponownie.",
+      "unsupportedVersion": "Ta wersja pakietu Liderów Jutra nie jest obsługiwana.",
+      "missingAsset": "W pakiecie Liderów Jutra brakuje wymaganego pliku.",
+      "invalidArchive": "Ten plik ZIP nie jest poprawnym pakietem Liderów Jutra.",
+      "jobFailed": "Coś poszło nie tak podczas przetwarzania pakietu Liderów Jutra. Spróbuj ponownie.",
       "videoStillProcessing": "Film w tym kursie jest nadal przetwarzany. Spróbuj ponownie za kilka minut.",
       "videoEncodingFailed": "Nie udało się przetworzyć filmu w tym kursie. Prześlij go ponownie i spróbuj jeszcze raz.",
       "videoMp4Unavailable": "Film w tym kursie nie ma wersji MP4 do pobrania. Włącz MP4 fallback w ustawieniach biblioteki wideo i ponownie zakoduj film.",
@@ -254,8 +254,8 @@
       "liveTrainingIncomplete": "Szkolenie na żywo powiązane z tym kursem jest niekompletne i nie może zostać wyeksportowane.",
       "courseNotFound": "Nie znaleziono kursu do eksportu.",
       "categoryNotFound": "Nie znaleziono kategorii kursu.",
-      "assetTooLarge": "Pliki kursu są za duże, aby zmieściły się w pakiecie Mentingo.",
-      "archiveTooLarge": "Pakiet Mentingo jest za duży."
+      "assetTooLarge": "Pliki kursu są za duże, aby zmieściły się w pakiecie Liderów Jutra.",
+      "archiveTooLarge": "Pakiet Liderów Jutra jest za duży."
     },
     "progress": {
       "waiting": "Oczekiwanie na rozpoczęcie…",
@@ -1244,8 +1244,8 @@
       "description": "Utwórz kurs z pakietu SCORM 1.2."
     },
     "mentingoPackage": {
-      "title": "Pakiet Mentingo",
-      "description": "Odtwórz kurs lub ścieżkę z pakietu Mentingo."
+      "title": "Pakiet Liderów Jutra",
+      "description": "Odtwórz kurs lub ścieżkę z pakietu Liderów Jutra."
     }
   },
   "studentChapterCardView": {
@@ -1324,7 +1324,7 @@
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",
-    "description": "Wyświetlaj główny kalendarz Outlook w Mentingo. Outlook pozostaje źródłem danych.",
+    "description": "Wyświetlaj główny kalendarz Outlook na platformie Liderzy Jutra. Outlook pozostaje źródłem danych.",
     "account": "Połączone konto",
     "lastSync": "Ostatnia udana synchronizacja",
     "status": {
@@ -1351,19 +1351,19 @@
     },
     "adminApproval": {
       "title": "Wymagana zgoda administratora Microsoft",
-      "description": "Organizacja musi zatwierdzić dostęp do kalendarza, zanim Mentingo zsynchronizuje wydarzenia Outlook."
+      "description": "Organizacja musi zatwierdzić dostęp do kalendarza, zanim platforma Liderzy Jutra zsynchronizuje wydarzenia Outlook."
     },
     "disconnect": {
       "title": "Rozłączyć Kalendarz Microsoft?",
-      "description": "Zaimportowane wydarzenia Outlook zostaną usunięte z Mentingo. Kalendarz Outlook nie ulegnie zmianie."
+      "description": "Zaimportowane wydarzenia Outlook zostaną usunięte z platformy Liderzy Jutra. Kalendarz Outlook nie ulegnie zmianie."
     },
     "replace": {
       "title": "Połączyć inne konto Microsoft?",
       "description": "Połączenie konta {{email}} i jego wydarzenia zostaną usunięte przed synchronizacją nowego konta."
     },
     "outbound": {
-      "title": "Synchronizuj wydarzenia Mentingo",
-      "description": "Eksportuj szkolenia na żywo i terminy kursów do osobnego kalendarza Mentingo w Outlook.",
+      "title": "Synchronizuj wydarzenia Liderów Jutra",
+      "description": "Eksportuj szkolenia na żywo i terminy kursów do osobnego kalendarza Liderów Jutra w Outlook.",
       "reauthorize": "Włączenie wymaga zgody Microsoft na zapisywanie wydarzeń.",
       "enable": "Włącz eksport",
       "disable": "Wyłącz eksport"
@@ -1373,9 +1373,9 @@
       "syncFailed": "Nie udało się zsynchronizować Kalendarza Microsoft.",
       "disconnected": "Kalendarz Microsoft został rozłączony.",
       "disconnectFailed": "Nie udało się rozłączyć Kalendarza Microsoft.",
-      "outboundEnabled": "Wydarzenia Mentingo będą eksportowane do Outlook.",
-      "outboundDisabled": "Eksport wydarzeń Mentingo został wyłączony.",
-      "outboundFailed": "Nie udało się wyeksportować wydarzeń Mentingo."
+      "outboundEnabled": "Wydarzenia Liderów Jutra będą eksportowane do Outlook.",
+      "outboundDisabled": "Eksport wydarzeń Liderów Jutra został wyłączony.",
+      "outboundFailed": "Nie udało się wyeksportować wydarzeń Liderów Jutra."
     },
     "oauth": {
       "connected": "Trwa łączenie Kalendarza Microsoft i rozpoczęła się pierwsza synchronizacja.",
@@ -1386,7 +1386,7 @@
   },
   "googleCalendar": {
     "title": "Kalendarz Google",
-    "description": "Przenieś swój główny kalendarz Google do Mentingo. Kalendarz Google pozostaje źródłem prawdy.",
+    "description": "Przenieś swój główny kalendarz Google do platformy Liderzy Jutra. Kalendarz Google pozostaje źródłem prawdy.",
     "account": "Połączone konto",
     "lastSync": "Ostatnia udana synchronizacja",
     "status": {
@@ -1420,25 +1420,25 @@
     },
     "disconnect": {
       "title": "Rozłączyć Kalendarz Google?",
-      "description": "Spowoduje to usunięcie zaimportowanych wydarzeń z Kalendarza Google z Mentingo. Twój Kalendarz Google nie zostanie zmieniony."
+      "description": "Spowoduje to usunięcie zaimportowanych wydarzeń z Kalendarza Google z platformy Liderzy Jutra. Twój Kalendarz Google nie zostanie zmieniony."
     },
     "replace": {
       "title": "Połączyć inne konto Google?",
       "description": "Połączenie dla {{email}} i jego zaimportowane wydarzenia zostaną usunięte przed synchronizacją nowego konta."
     },
     "outbound": {
-      "title": "Synchronizuj wydarzenia Mentingo",
-      "description": "Eksportuj szkolenia na żywo i terminy kursów do osobnego kalendarza Mentingo w Kalendarzu Google.",
-      "calendarDeleted": "Kalendarz Mentingo został usunięty w Kalendarzu Google. Włącz ponownie eksport, aby go odtworzyć."
+      "title": "Synchronizuj wydarzenia Liderów Jutra",
+      "description": "Eksportuj szkolenia na żywo i terminy kursów do osobnego kalendarza Liderów Jutra w Kalendarzu Google.",
+      "calendarDeleted": "Kalendarz platformy Liderzy Jutra został usunięty w Kalendarzu Google. Włącz ponownie eksport, aby go odtworzyć."
     },
     "toast": {
       "syncQueued": "Rozpoczęto synchronizację Kalendarza Google.",
       "syncFailed": "Nie udało się zsynchronizować Kalendarza Google.",
       "disconnected": "Kalendarz Google został rozłączony.",
       "disconnectFailed": "Nie udało się rozłączyć Kalendarza Google.",
-      "outboundEnabled": "Wydarzenia Mentingo będą eksportowane do Kalendarza Google.",
-      "outboundDisabled": "Eksport wydarzeń Mentingo został wyłączony.",
-      "outboundFailed": "Nie udało się wyeksportować wydarzeń Mentingo."
+      "outboundEnabled": "Wydarzenia Liderów Jutra będą eksportowane do Kalendarza Google.",
+      "outboundDisabled": "Eksport wydarzeń Liderów Jutra został wyłączony.",
+      "outboundFailed": "Nie udało się wyeksportować wydarzeń Liderów Jutra."
     },
     "oauth": {
       "connected": "Kalendarz Google jest łączony, a pierwsza synchronizacja została rozpoczęta.",
@@ -8790,7 +8790,7 @@
         "label": "Podgląd",
         "systemTemplateNote": "Szablon systemowy <strong>{{templateLabel}}</strong> — domyślna treść generowana automatycznie podczas wysyłki.",
         "emailDescription": "Ten e-mail zostanie wysłany z treścią odpowiednią dla wybranego wyzwalacza i zmapowanych znaczników.",
-        "platformName": "Mentingo Learning Platform"
+        "platformName": "Platforma Liderzy Jutra"
       },
       "sampleData": {
         "firstName": "Jan",
@@ -9364,7 +9364,7 @@
       "dragHint": "Przeciągnij, aby przesunąć. Upuść na X, aby ukryć. Strzałki przesuwają, Delete ukrywa.",
       "dropToDismiss": "Upuść, aby ukryć"
     },
-    "openSource": "Otwórz w Mentingo",
+    "openSource": "Otwórz na platformie Liderzy Jutra",
     "sourceTypes": {
       "course": "Kurs",
       "lesson": "Lekcja",
@@ -9739,7 +9739,7 @@
       "own": "Wymagania dla stanowiska {{profile}}.",
       "team": "Najważniejsze decyzje dla osób, za które odpowiadasz.",
       "matrix": "Szybko sprawdź, kto spełnia wymagania i gdzie potrzebna jest decyzja.",
-      "review": "Podejmij decyzję na podstawie obserwacji, dokumentu lub wyniku z Mentingo.",
+      "review": "Podejmij decyzję na podstawie obserwacji, dokumentu lub wyniku z platformy Liderzy Jutra.",
       "plans": "Przekształcaj luki w kursy, praktykę stanowiskową, mentoring i recertyfikację.",
       "people": "Przeglądaj pracowników i potwierdzone kompetencje.",
       "catalog": "Wspólny słownik kompetencji, poziomów i sposobów potwierdzania.",
@@ -10087,7 +10087,7 @@
     "demo": "Demo",
     "title": "Pomoc i poradniki",
     "heading": "W czym możemy pomóc?",
-    "subtitle": "Znajdź swój kolejny krok w Mentingo.",
+    "subtitle": "Znajdź swój kolejny krok na platformie Liderzy Jutra.",
     "loading": "Wczytywanie pomocy",
     "askAssistant": "Zapytaj asystenta",
     "assistantHint": "Opisz, co chcesz zrobić.",
@@ -10110,13 +10110,13 @@
     "keywordFallback": "Wyświetlamy wyniki słów kluczowych, ponieważ wyszukiwanie AI jest niedostępne.",
     "languageFallback": "Film dostępny w języku {{language}}",
     "retry": "Spróbuj ponownie",
-    "back": "Wróć do Mentingo",
+    "back": "Wróć do platformy Liderzy Jutra",
     "chapterUnavailable": "Ten rozdział nie jest już dostępny. Pokazujemy film od początku.",
     "errors": {
       "unavailable": "Samouczki są chwilowo niedostępne. Spróbuj ponownie.",
-      "versionUnavailable": "Pomoc nie jest jeszcze dostępna dla tej wersji Mentingo.",
+      "versionUnavailable": "Pomoc nie jest jeszcze dostępna dla tej wersji platformy Liderzy Jutra.",
       "disabled": "Samouczki pomocy nie są włączone w tej instalacji.",
-      "notFound": "Ten samouczek nie jest dostępny dla Twojej wersji Mentingo.",
+      "notFound": "Ten samouczek nie jest dostępny dla Twojej wersji platformy Liderzy Jutra.",
       "invalidRequest": "Wybierz dostępny samouczek lub popraw wyszukiwanie i spróbuj ponownie."
     }
   },
@@ -10705,7 +10705,7 @@
     },
     "form": {
       "administratorEmail": "E-mail administratora Google Workspace",
-      "administratorEmailDescription": "Mentingo odczytuje katalog w imieniu tego administratora. Zmiana wymaga ponownej weryfikacji połączenia.",
+      "administratorEmailDescription": "Platforma Liderzy Jutra odczytuje katalog w imieniu tego administratora. Zmiana wymaga ponownej weryfikacji połączenia.",
       "scope": "Użytkownicy do synchronizacji",
       "scopeTypes": {
         "all_users": "Wszyscy użytkownicy",
@@ -10725,7 +10725,7 @@
       "sendWelcomeEmailDescription": "Nowi synchronizowani użytkownicy otrzymają zaproszenie e-mailem. Pozostaw wyłączone, jeśli logują się przez Google.",
       "archiveLimit": "Ogranicz archiwizację na synchronizację",
       "archiveLimitDescription": "Zatrzymaj synchronizację, która zarchiwizowałaby więcej niż podany procent synchronizowanych użytkowników. Do 5 użytkowników można zawsze zarchiwizować.",
-      "administratorEmailHelp": "Administrator Google Workspace w Twojej domenie (np. superadministrator). Mentingo tylko odczytuje katalog w jego imieniu."
+      "administratorEmailHelp": "Administrator Google Workspace w Twojej domenie (np. superadministrator). Platforma Liderzy Jutra tylko odczytuje katalog w jego imieniu."
     },
     "actions": {
       "verify": "Zweryfikuj połączenie",
@@ -10735,7 +10735,7 @@
     },
     "disconnect": {
       "title": "Rozłączyć synchronizację katalogu?",
-      "description": "Synchronizowani użytkownicy pozostaną w Mentingo i będą zarządzani ręcznie. Możesz połączyć się ponownie później."
+      "description": "Synchronizowani użytkownicy pozostaną na platformie Liderzy Jutra i będą zarządzani ręcznie. Możesz połączyć się ponownie później."
     },
     "roleMappings": {
       "title": "Mapowanie grup na role",
@@ -10815,8 +10815,8 @@
       "invalidScope": "Wybierz co najmniej jedną jednostkę organizacyjną lub grupę.",
       "invalidRole": "Jedna z wybranych ról nie istnieje.",
       "duplicateRoleMapping": "Każdą grupę można zmapować tylko raz.",
-      "duplicateGroupMapping": "Każdą grupę Google i każdą grupę Mentingo można zmapować tylko raz.",
-      "invalidGroup": "Jedna z wybranych grup Mentingo nie istnieje.",
+      "duplicateGroupMapping": "Każdą grupę Google i każdą grupę Liderów Jutra można zmapować tylko raz.",
+      "invalidGroup": "Jedna z wybranych grup Liderów Jutra nie istnieje.",
       "groupMembershipManagedByDirectory": "Członkostwa użytkowników synchronizowanych z Google Workspace w synchronizowanych grupach nie można zmieniać ręcznie.",
       "mappedGroupNotDeletable": "Ta grupa jest synchronizowana z Google Workspace i nie można jej usunąć. Najpierw usuń ją z synchronizacji grup.",
       "directoryUserNotDeletable": "Użytkowników synchronizowanych z Google Workspace nie można usunąć. Są archiwizowani, gdy opuszczą katalog.",
@@ -10825,10 +10825,10 @@
     },
     "groupMappings": {
       "title": "Synchronizacja grup",
-      "description": "Synchronizowani użytkownicy są dodawani do zmapowanych grup Mentingo i z nich usuwani na podstawie członkostwa w grupach Google. Nadal możesz ręcznie dodawać do tych grup inne osoby.",
+      "description": "Synchronizowani użytkownicy są dodawani do zmapowanych grup Liderów Jutra i z nich usuwani na podstawie członkostwa w grupach Google. Nadal możesz ręcznie dodawać do tych grup inne osoby.",
       "addGroup": "Dodaj grupę Google",
       "save": "Zapisz synchronizację grup",
-      "pickGroup": "Istniejąca grupa Mentingo",
+      "pickGroup": "Istniejąca grupa Liderów Jutra",
       "createsNewGroup": "Pozostaw puste, aby utworzyć nową grupę o nazwie „{{name}}”.",
       "remove": "Usuń",
       "removeTitle": "Zatrzymać synchronizację „{{name}}”?",
@@ -10870,14 +10870,14 @@
       "history": "Historia"
     },
     "groups": {
-      "description": "Nadaj członkom grupy Google rolę, synchronizuj ich z grupą Mentingo lub jedno i drugie. Gdy ktoś należy do kilku grup, o jego roli decyduje grupa wyżej na liście.",
+      "description": "Nadaj członkom grupy Google rolę, synchronizuj ich z grupą Liderzy Jutra lub jedno i drugie. Gdy ktoś należy do kilku grup, o jego roli decyduje grupa wyżej na liście.",
       "addPlaceholder": "Wyszukaj grupy Google do dodania…",
       "empty": "Nie dodano jeszcze grup Google.",
       "noRole": "Brak roli",
       "columns": {
         "googleGroup": "Grupa Google",
         "role": "Rola",
-        "mentingoGroup": "Grupa Mentingo",
+        "mentingoGroup": "Grupa Liderów Jutra",
         "actions": "Akcje"
       },
       "notSynced": "Bez synchronizacji",
@@ -10914,13 +10914,13 @@
     },
     "manage": {
       "title": "Udostępnione kalendarze",
-      "description": "Podłącz zewnętrzne kalendarze (np. Kalendarz Google), aby były widoczne w Mentingo dla wszystkich, wybranych grup lub konkretnych osób.",
+      "description": "Podłącz zewnętrzne kalendarze (np. Kalendarz Google), aby były widoczne na platformie Liderzy Jutra dla wszystkich, wybranych grup lub konkretnych osób.",
       "empty": "Brak udostępnionych kalendarzy. Dodaj pierwszy."
     },
     "form": {
       "createTitle": "Dodaj udostępniony kalendarz",
       "editTitle": "Edytuj udostępniony kalendarz",
-      "description": "Wydarzenia są kopiowane z adresu iCal kalendarza i odświeżane co 30 minut. W Mentingo są tylko do odczytu.",
+      "description": "Wydarzenia są kopiowane z adresu iCal kalendarza i odświeżane co 30 minut. Na platformie Liderzy Jutra są tylko do odczytu.",
       "name": "Nazwa kalendarza",
       "namePlaceholder": "np. Dni wolne w firmie",
       "feedUrl": "Adres iCal",
