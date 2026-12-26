@@ -13,6 +13,8 @@ const validBaseData = {
   password: "StrongPass123!",
   language: "en",
   birthday: "",
+  ageConfirmed16Plus: true,
+  acceptedTermsAndPrivacy: true,
 };
 
 describe("makeRegisterSchema", () => {
@@ -41,6 +43,33 @@ describe("makeRegisterSchema", () => {
         expect.objectContaining({
           path: ["formAnswers", "consent-1"],
           message: "registerView.validation.requiredCheckbox",
+        }),
+      ]),
+    );
+  });
+
+  it("requires 16+ age confirmation and terms/privacy acceptance", () => {
+    const schema = makeRegisterSchema(t, undefined, []);
+
+    const result = schema.safeParse({
+      ...validBaseData,
+      ageConfirmed16Plus: false,
+      acceptedTermsAndPrivacy: false,
+    });
+
+    expect(result.success).toBe(false);
+
+    if (result.success) return;
+
+    expect(result.error.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: ["ageConfirmed16Plus"],
+          message: "registerView.validation.age16Required",
+        }),
+        expect.objectContaining({
+          path: ["acceptedTermsAndPrivacy"],
+          message: "registerView.validation.termsRequired",
         }),
       ]),
     );

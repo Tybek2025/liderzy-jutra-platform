@@ -522,8 +522,8 @@ export default function PrivacyPolicyPage() {
                 <p className="mt-1">
                   Jeżeli uznasz, że przetwarzanie Twoich danych narusza przepisy RODO, przysługuje
                   Ci prawo wniesienia skargi do{" "}
-                  <strong>Prezesa Urzędu Ochrony Danych Osobowych (UODO)</strong>, ul. Stawki 2,
-                  00-193 Warszawa (strona:{" "}
+                  <strong>Prezesa Urzędu Ochrony Danych Osobowych (UODO)</strong>, ul. Stanisława
+                  Moniuszki 1A, 00-014 Warszawa (strona:{" "}
                   <a
                     href="https://uodo.gov.pl"
                     target="_blank"

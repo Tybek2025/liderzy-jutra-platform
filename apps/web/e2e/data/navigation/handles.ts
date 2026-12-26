@@ -15,6 +15,8 @@ export const NAVIGATION_HANDLES = {
   LEARNING_PATHS_LINK: "navigation-learning-paths-link",
   MENTORING_LINK: "navigation-mentoring-link",
   FUTURE_SKILLS_LINK: "navigation-future-skills-link",
+  FOCUS_LAB_LINK: "navigation-focus-lab-link",
+  PORTFOLIO_LINK: "navigation-portfolio-link",
   LEADERBOARDS_LINK: "navigation-leaderboards-link",
   FORUM_LINK: "navigation-forum-link",
   CALENDAR_LINK: "navigation-calendar-link",

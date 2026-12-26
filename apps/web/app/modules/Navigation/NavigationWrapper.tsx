@@ -12,6 +12,7 @@ import { AssistantDock } from "~/modules/Assistant/AssistantDock";
 import Loader from "~/modules/common/Loader/Loader";
 import { GamificationRewardToasts } from "~/modules/Gamification/GamificationRewardToasts";
 import { SupportModeBanner } from "~/modules/SupportMode/SupportModeBanner";
+import { CommandQuickJump, TeenQuickDock, WelcomeOnboardingModal } from "~/modules/YouthUX";
 
 export default function NavigationWrapper() {
   const { data: currentUser } = useCurrentUser();
@@ -53,7 +54,9 @@ export default function NavigationWrapper() {
           </RouteGuard>
         </MFAGuard>
       </div>
-      {hasMobileTabBar && <MobileTabBar />}
+      {hasMobileTabBar ? <MobileTabBar /> : <TeenQuickDock />}
+      <CommandQuickJump />
+      <WelcomeOnboardingModal />
     </div>
   );
 }

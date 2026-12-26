@@ -137,6 +137,18 @@ export const getNavigationConfig = (
           iconName: "Sparkles",
           testId: NAVIGATION_HANDLES.FUTURE_SKILLS_LINK,
         },
+        {
+          label: t("navigationSideBar.focusLab"),
+          path: "focus-lab",
+          iconName: "Timer",
+          testId: NAVIGATION_HANDLES.FOCUS_LAB_LINK,
+        },
+        {
+          label: t("navigationSideBar.portfolio"),
+          path: "portfolio",
+          iconName: "Award",
+          testId: NAVIGATION_HANDLES.PORTFOLIO_LINK,
+        },
         ...(isCompetenciesEnabled
           ? ([
               {

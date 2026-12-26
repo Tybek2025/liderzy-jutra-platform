@@ -28,6 +28,7 @@ export { default as TrashIcon } from "./trash-icon.svg?react";
 export { default as UploadIllustration } from "./upload-illustration.svg?react";
 export { default as UploadImageIcon } from "./upload-image.svg?react";
 export {
+  Award,
   LogIn,
   Bot,
   Building,
@@ -37,6 +38,7 @@ export {
   MessagesSquare,
   ShieldCheck,
   Sparkles,
+  Timer,
   ClipboardCheck,
   Medal,
   Milestone,

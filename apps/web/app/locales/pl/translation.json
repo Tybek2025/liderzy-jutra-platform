@@ -1322,7 +1322,9 @@
     "gamification": "Grywalizacja",
     "forum": "Forum",
     "mentoring": "Programy mentoringowe",
-    "futureSkills": "Kompetencje & TeenBond"
+    "futureSkills": "Kompetencje & TeenBond",
+    "focusLab": "Focus Lab & Kanwa",
+    "portfolio": "Paszport Lidera"
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",
@@ -6281,7 +6283,9 @@
     "mentoring": "Programy mentoringowe",
     "futureSkills": "Kompetencje Przyszłości i TeenBond",
     "termsOfService": "Regulamin Platformy",
-    "privacyPolicy": "Polityka Prywatności i Cookies"
+    "privacyPolicy": "Polityka Prywatności i Cookies",
+    "focusLab": "Focus Lab i Kanwa Projektu",
+    "portfolio": "Paszport i Portfolio Lidera Jutra"
   },
   "lessonPreview": {
     "breadcrumbs": {

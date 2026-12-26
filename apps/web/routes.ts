@@ -35,6 +35,8 @@ export const routes: (
           route("development-paths", "modules/LearningPaths/LearningPaths.page.tsx");
           route("mentoring", "modules/Mentoring/Mentoring.page.tsx");
           route("future-skills", "modules/FutureSkills/FutureSkills.page.tsx");
+          route("focus-lab", "modules/FocusLab/FocusLab.page.tsx");
+          route("portfolio", "modules/Portfolio/Portfolio.page.tsx");
           route("calendar", "modules/Calendar/Calendar.page.tsx");
           route("reports", "modules/Reports/Reports.page.tsx");
           route("live-training/:id/room", "modules/LiveTraining/LiveTraining.page.tsx", {

@@ -73,6 +73,10 @@ pnpm db:seed-liderzy-jutra
 | `/legal/polityka-prywatnosci` | **Polityka Prywatności i Cookies** (`apps/web/app/modules/Legal/PrivacyPolicy.page.tsx`) | Pełna klauzula informacyjna RODO (art. 6 i 15–22 RODO, skarga do Prezesa UODO, OVHcloud UE, reset zgody cookies). |
 | `/mentoring` | **Programy mentoringowe** (`apps/web/app/modules/Mentoring/Mentoring.page.tsx`) | 4 programy mentoringowe, katalog 6 mentorów, 60-sekundowy kreator dopasowania mentora oraz dziennik celów SMART z eksportem do `.md`. |
 | `/future-skills` | **Kompetencje Przyszłości & Strefa TeenBond** (`apps/web/app/modules/FutureSkills/FutureSkills.page.tsx`) | 6-osiowy Kompas Kompetencji (SVG radar), integracja z [TeenBond](https://teenbond.com) (Karty Motywatorów + przewodnik facylitatora) oraz mikro-wyzwania z XP. |
+| `/focus-lab` | **Focus Lab & Kanwa Projektu** (`apps/web/app/modules/FocusLab/FocusLab.page.tsx`) | Timer sprintów Deep Focus (SVG ring + XP), 6-blokowa Kanwa Projektu (3 szablony + pitch 60 s + eksport `.md`) oraz AI Prompt Kit. |
+| `/portfolio` | **Paszport i Portfolio Lidera Jutra** (`apps/web/app/modules/Portfolio/Portfolio.page.tsx`) | Drukowalna karta certyfikatu PDF (`window.print()`), Archetyp Lidera, 8 odznak kompetencyjnych, kompletność % oraz eksport CV (`.md`) i bio na LinkedIn. |
+
+Dodatkowo powłoka aplikacji zawiera moduł **`YouthUX`** (`apps/web/app/modules/YouthUX/`): mobilny dock `TeenQuickDock` dla niezalogowanych widoków publicznych, globalny launcher `Ctrl+K` / `Cmd+K` (`CommandQuickJump`) oraz jednorazowy ekran wyboru celu (`WelcomeOnboardingModal`).
 
 Dodatkowo ekran rejestracji (`/auth/register`) wymusza potwierdzenie ukończenia **16 lat** (art. 8 RODO) oraz akceptację Regulaminu i Polityki Prywatności, ekrany logowania i rejestracji prezentują stopkę prawną, a cała aplikacja wyświetla baner zgody na pliki cookies (`lj_cookie_consent_v1`).
 

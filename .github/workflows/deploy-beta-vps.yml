@@ -109,10 +109,16 @@ jobs:
             chmod +x init-object-storage.sh
             printf 'API_IMAGE=%s\nWEB_IMAGE=%s\n' "$API_IMG" "$WEB_IMG" > .images.env
             COMPOSE="docker compose -p liderzy-beta --env-file .env --env-file .images.env -f docker-compose.beta.yml"
-            $COMPOSE pull app frontend
-            $COMPOSE up -d db redis object-storage
-            $COMPOSE run -T --rm --no-deps app migrate
-            $COMPOSE up -d app frontend
+            $COMPOSE pull app frontend < /dev/null
+            $COMPOSE up -d db redis object-storage < /dev/null
+            $COMPOSE run -T --rm --no-deps app migrate < /dev/null
+            $COMPOSE up -d --force-recreate app frontend < /dev/null
+            RUNNING_API="$(docker inspect liderzy-beta-api --format '{{.Config.Image}}')"
+            RUNNING_WEB="$(docker inspect liderzy-beta-web --format '{{.Config.Image}}')"
+            echo "Running API: $RUNNING_API"
+            echo "Running WEB: $RUNNING_WEB"
+            test "$RUNNING_API" = "$API_IMG"
+            test "$RUNNING_WEB" = "$WEB_IMG"
             docker logout ghcr.io >/dev/null 2>&1 || true
-            echo "Deployed beta.liderzyjutra.com -> $API_IMG"
+            echo "Deployed beta.liderzyjutra.com -> $API_IMG / $WEB_IMG"
           EOF
