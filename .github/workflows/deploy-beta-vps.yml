@@ -111,7 +111,7 @@ jobs:
             COMPOSE="docker compose -p liderzy-beta --env-file .env --env-file .images.env -f docker-compose.beta.yml"
             $COMPOSE pull app frontend
             $COMPOSE up -d db redis object-storage
-            $COMPOSE run --rm --no-deps app migrate
+            $COMPOSE run -T --rm --no-deps app migrate
             $COMPOSE up -d app frontend
             docker logout ghcr.io >/dev/null 2>&1 || true
             echo "Deployed beta.liderzyjutra.com -> $API_IMG"
