@@ -1320,7 +1320,9 @@
     "reports": "Raporty",
     "leaderboards": "Rankingi",
     "gamification": "Grywalizacja",
-    "forum": "Forum"
+    "forum": "Forum",
+    "mentoring": "Programy mentoringowe",
+    "futureSkills": "Kompetencje & TeenBond"
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",
@@ -4764,7 +4766,9 @@
       "lastName": "Nazwisko jest wymagane",
       "email": "Nieprawidłowy email",
       "birthday": "Aby się zarejestrować musisz mieć przynajmniej {{ageLimit}} lat",
-      "requiredCheckbox": "Ta zgoda jest wymagana."
+      "requiredCheckbox": "Ta zgoda jest wymagana.",
+      "age16Required": "Aby założyć konto, musisz potwierdzić ukończenie 16 lat (art. 8 RODO).",
+      "termsRequired": "Akceptacja Regulaminu i zapoznanie się z Polityką Prywatności są wymagane."
     },
     "toast": {
       "userAlreadyExists": "Użytkownik z tym adresem e-mail już istnieje.",
@@ -6273,7 +6277,11 @@
     "createTenant": "Utwórz organizację",
     "tenants": "Organizacje",
     "gamification": "Grywalizacja",
-    "notificationUnsubscribe": "Ustawienia powiadomień"
+    "notificationUnsubscribe": "Ustawienia powiadomień",
+    "mentoring": "Programy mentoringowe",
+    "futureSkills": "Kompetencje Przyszłości i TeenBond",
+    "termsOfService": "Regulamin Platformy",
+    "privacyPolicy": "Polityka Prywatności i Cookies"
   },
   "lessonPreview": {
     "breadcrumbs": {
@@ -10988,6 +10996,23 @@
     "eventTitle": {
       "private": "Wydarzenie prywatne",
       "untitled": "Wydarzenie bez tytułu"
+    }
+  },
+  "legal": {
+    "cookies": {
+      "bannerAria": "Informacja o plikach cookies i prywatności"
+    },
+    "footer": {
+      "ariaLabel": "Dokumenty prawne i informacje o ochronie danych"
+    },
+    "consents": {
+      "requiredHint": "Pola oznaczone gwiazdką są wymagane do utworzenia konta."
+    },
+    "privacy": {
+      "tocAria": "Spis treści polityki prywatności"
+    },
+    "tos": {
+      "tocAria": "Spis treści regulaminu"
     }
   }
 }

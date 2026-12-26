@@ -1315,7 +1315,9 @@
     "reports": "Reports",
     "leaderboards": "Leaderboards",
     "gamification": "Gamification",
-    "forum": "Forum"
+    "forum": "Forum",
+    "mentoring": "Mentoring Programs",
+    "futureSkills": "Future Skills & TeenBond"
   },
   "microsoftCalendar": {
     "title": "Microsoft Calendar",
@@ -4498,7 +4500,9 @@
       "lastName": "Last name is required",
       "email": "Invalid email",
       "birthday": "You must be at least {{ageLimit}} years old",
-      "requiredCheckbox": "This consent is required."
+      "requiredCheckbox": "This consent is required.",
+      "age16Required": "You must confirm you are at least 16 years old (Art. 8 GDPR).",
+      "termsRequired": "Accepting the Terms of Service and acknowledging the Privacy Policy are required."
     },
     "toast": {
       "userAlreadyExists": "User with this email already exists",
@@ -5973,7 +5977,11 @@
     "adminLearningPaths": "Development Paths",
     "adminLearningPathEditor": "Development Path Editor",
     "gamification": "Gamification",
-    "notificationUnsubscribe": "Notification settings"
+    "notificationUnsubscribe": "Notification settings",
+    "mentoring": "Mentoring Programs",
+    "futureSkills": "Future Skills & TeenBond",
+    "termsOfService": "Terms of Service",
+    "privacyPolicy": "Privacy Policy & Cookies"
   },
   "learningPathsView": {
     "hero": {
@@ -10865,6 +10873,23 @@
     "eventTitle": {
       "private": "Private event",
       "untitled": "Untitled event"
+    }
+  },
+  "legal": {
+    "cookies": {
+      "bannerAria": "Cookie and privacy consent notice"
+    },
+    "footer": {
+      "ariaLabel": "Legal documents and data protection information"
+    },
+    "consents": {
+      "requiredHint": "Fields marked with an asterisk are required to create an account."
+    },
+    "privacy": {
+      "tocAria": "Privacy policy table of contents"
+    },
+    "tos": {
+      "tocAria": "Terms of service table of contents"
     }
   }
 }

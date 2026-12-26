@@ -31,6 +31,12 @@ export const makeRegisterSchema = (
       language: z.nativeEnum(SUPPORTED_LANGUAGES),
       birthday: z.string().optional(),
       formAnswers: z.record(z.string(), z.boolean()).default({}),
+      ageConfirmed16Plus: z.boolean().refine((value) => value === true, {
+        message: t("registerView.validation.age16Required"),
+      }),
+      acceptedTermsAndPrivacy: z.boolean().refine((value) => value === true, {
+        message: t("registerView.validation.termsRequired"),
+      }),
     })
     .superRefine((data, ctx) => {
       for (const fieldId of requiredFieldIds) {

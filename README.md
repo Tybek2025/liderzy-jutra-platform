@@ -65,6 +65,19 @@ pnpm db:seed-liderzy-jutra
 
 ---
 
+## Nowe moduły Liderów Jutra i zgodność prawna (PL / RODO)
+
+| Ścieżka | Moduł | Opis |
+| --- | --- | --- |
+| `/legal/regulamin` | **Regulamin Platformy** (`apps/web/app/modules/Legal/TermsOfService.page.tsx`) | Publiczny regulamin zgodny z UŚUDE, Kodeksem cywilnym i art. 8 RODO (wymóg 16 lat, ścieżka zgody opiekuna `kontakt@liderzyjutra.com`, reklamacje 14 dni). |
+| `/legal/polityka-prywatnosci` | **Polityka Prywatności i Cookies** (`apps/web/app/modules/Legal/PrivacyPolicy.page.tsx`) | Pełna klauzula informacyjna RODO (art. 6 i 15–22 RODO, skarga do Prezesa UODO, OVHcloud UE, reset zgody cookies). |
+| `/mentoring` | **Programy mentoringowe** (`apps/web/app/modules/Mentoring/Mentoring.page.tsx`) | 4 programy mentoringowe, katalog 6 mentorów, 60-sekundowy kreator dopasowania mentora oraz dziennik celów SMART z eksportem do `.md`. |
+| `/future-skills` | **Kompetencje Przyszłości & Strefa TeenBond** (`apps/web/app/modules/FutureSkills/FutureSkills.page.tsx`) | 6-osiowy Kompas Kompetencji (SVG radar), integracja z [TeenBond](https://teenbond.com) (Karty Motywatorów + przewodnik facylitatora) oraz mikro-wyzwania z XP. |
+
+Dodatkowo ekran rejestracji (`/auth/register`) wymusza potwierdzenie ukończenia **16 lat** (art. 8 RODO) oraz akceptację Regulaminu i Polityki Prywatności, ekrany logowania i rejestracji prezentują stopkę prawną, a cała aplikacja wyświetla baner zgody na pliki cookies (`lj_cookie_consent_v1`).
+
+---
+
 ## Szybki start (lokalnie)
 
 **Wymagania:** Node.js >= 24.22, pnpm 10, Docker + Docker Compose, [Caddy](https://caddyserver.com/) 2.8.4.

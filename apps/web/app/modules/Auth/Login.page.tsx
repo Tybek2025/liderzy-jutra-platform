@@ -22,6 +22,7 @@ import { Separator } from "~/components/ui/separator";
 import { toast } from "~/components/ui/use-toast";
 import { cn } from "~/lib/utils";
 import { UploadFilesToLoginPagePreviewDialog } from "~/modules/Dashboard/Settings/components/admin/UploadFilesToLoginPagePreviewDialog";
+import { LegalFooterLinks } from "~/modules/Legal";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { LOGIN_PAGE_HANDLES } from "../../../e2e/data/auth/handles";
@@ -257,6 +258,8 @@ export default function LoginPage() {
               ))}
             </div>
           )}
+
+          <LegalFooterLinks className="mt-4" />
 
           <p className="bottom-4 mt-4 text-center text-sm text-neutral-300">
             <a

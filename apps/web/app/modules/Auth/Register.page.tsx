@@ -25,6 +25,7 @@ import { Label } from "~/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { LegalFooterLinks, LegalRegistrationConsents } from "~/modules/Legal";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { REGISTER_PAGE_HANDLES } from "../../../e2e/data/auth/handles";
@@ -39,6 +40,8 @@ import type { RegisterBody } from "~/api/generated-api";
 type RegisterFormValues = RegisterBody & {
   birthday: string;
   formAnswers: Record<string, boolean>;
+  ageConfirmed16Plus: boolean;
+  acceptedTermsAndPrivacy: boolean;
 };
 
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.register");
@@ -80,6 +83,8 @@ export default function RegisterPage() {
       language: selectedLanguage,
       birthday: "",
       formAnswers: {},
+      ageConfirmed16Plus: false,
+      acceptedTermsAndPrivacy: false,
     },
     mode: "onChange",
   });
@@ -93,6 +98,8 @@ export default function RegisterPage() {
     handleSubmit,
     control,
     reset,
+    watch,
+    setValue,
     formState: { errors, isValid },
   } = methods;
 
@@ -129,9 +136,14 @@ export default function RegisterPage() {
 
   const onSubmit = async (data: RegisterFormValues) => {
     /**
-     * We need to remove birthday from register data because we don't process personal data
+     * Strip client-only age/legal verification fields before sending RegisterBody to the API.
      */
-    const { birthday: _birthday, ...registerData } = data;
+    const {
+      birthday: _birthday,
+      ageConfirmed16Plus: _ageConfirmed16Plus,
+      acceptedTermsAndPrivacy: _acceptedTermsAndPrivacy,
+      ...registerData
+    } = data;
     registerUser({ data: registerData });
   };
 
@@ -356,6 +368,25 @@ export default function RegisterPage() {
                     </div>
                   )}
 
+                  <LegalRegistrationConsents
+                    ageConfirmed={watch("ageConfirmed16Plus")}
+                    onAgeConfirmedChange={(checked) =>
+                      setValue("ageConfirmed16Plus", checked, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }
+                    termsAccepted={watch("acceptedTermsAndPrivacy")}
+                    onTermsAcceptedChange={(checked) =>
+                      setValue("acceptedTermsAndPrivacy", checked, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }
+                    ageConfirmedError={errors.ageConfirmed16Plus?.message}
+                    termsAcceptedError={errors.acceptedTermsAndPrivacy?.message}
+                  />
+
                   <Button
                     type="submit"
                     className="w-full"
@@ -387,6 +418,8 @@ export default function RegisterPage() {
                     {t("registerView.button.signIn")}
                   </Link>
                 </div>
+
+                <LegalFooterLinks className="mt-4" />
               </CardContent>
             </Card>
           </div>

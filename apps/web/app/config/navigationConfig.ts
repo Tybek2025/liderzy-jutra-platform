@@ -125,6 +125,18 @@ export const getNavigationConfig = (
               },
             ] as NavigationItem[])
           : []),
+        {
+          label: t("navigationSideBar.mentoring"),
+          path: "mentoring",
+          iconName: "Compass",
+          testId: NAVIGATION_HANDLES.MENTORING_LINK,
+        },
+        {
+          label: t("navigationSideBar.futureSkills"),
+          path: "future-skills",
+          iconName: "Sparkles",
+          testId: NAVIGATION_HANDLES.FUTURE_SKILLS_LINK,
+        },
         ...(isCompetenciesEnabled
           ? ([
               {

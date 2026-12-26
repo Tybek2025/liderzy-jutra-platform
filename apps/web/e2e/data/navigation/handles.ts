@@ -13,6 +13,8 @@ export const NAVIGATION_HANDLES = {
   COURSES_GROUP: "navigation-courses-group",
   COURSES_LINK: "navigation-courses-link",
   LEARNING_PATHS_LINK: "navigation-learning-paths-link",
+  MENTORING_LINK: "navigation-mentoring-link",
+  FUTURE_SKILLS_LINK: "navigation-future-skills-link",
   LEADERBOARDS_LINK: "navigation-leaderboards-link",
   FORUM_LINK: "navigation-forum-link",
   CALENDAR_LINK: "navigation-calendar-link",

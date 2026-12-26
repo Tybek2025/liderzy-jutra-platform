@@ -26,11 +26,15 @@ export const routes: (
       route("tenant-inactive", "modules/Errors/TenantInactive.page.tsx");
       route("notifications/unsubscribe", "modules/Notifications/NotificationUnsubscribe.page.tsx");
       route("oauth/connect", "modules/Auth/McpConsent.page.tsx");
+      route("legal/regulamin", "modules/Legal/TermsOfService.page.tsx");
+      route("legal/polityka-prywatnosci", "modules/Legal/PrivacyPolicy.page.tsx");
       route("", "modules/Navigation/NavigationWrapper.tsx", () => {
         route("", "modules/Dashboard/PublicDashboard.layout.tsx", () => {
           route("courses", "modules/Courses/Courses.page.tsx");
           route("course/:id", "modules/Courses/CourseView/CourseView.page.tsx");
           route("development-paths", "modules/LearningPaths/LearningPaths.page.tsx");
+          route("mentoring", "modules/Mentoring/Mentoring.page.tsx");
+          route("future-skills", "modules/FutureSkills/FutureSkills.page.tsx");
           route("calendar", "modules/Calendar/Calendar.page.tsx");
           route("reports", "modules/Reports/Reports.page.tsx");
           route("live-training/:id/room", "modules/LiveTraining/LiveTraining.page.tsx", {

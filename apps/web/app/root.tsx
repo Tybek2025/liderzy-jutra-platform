@@ -14,6 +14,7 @@ import CustomErrorBoundary from "./modules/common/ErrorBoundary/ErrorBoundary";
 import Loader from "./modules/common/Loader/Loader";
 import { Providers } from "./modules/Global/Providers";
 import { ThemeWrapper } from "./modules/Global/ThemeWrapper";
+import { CookieConsentBanner } from "./modules/Legal";
 
 import type { LinksFunction } from "@remix-run/node";
 
@@ -71,6 +72,7 @@ export default function Root() {
           <AccessibilityMotionConfig>
             <PlatformFavicon />
             <Outlet />
+            <CookieConsentBanner />
           </AccessibilityMotionConfig>
         </ThemeWrapper>
       </Suspense>
