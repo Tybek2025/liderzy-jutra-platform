@@ -83,12 +83,6 @@ export const getNavigationConfig = (
         ] satisfies NavigationItem[])
       : []),
     {
-      label: t("navigationSideBar.trasa"),
-      path: "trasa",
-      iconName: "MapPin",
-      testId: NAVIGATION_HANDLES.TRASA_LINK,
-    },
-    {
       label: t("navigationSideBar.partnerGiftsShort"),
       path: "gifty",
       iconName: "Gift",
@@ -125,12 +119,6 @@ export const getNavigationConfig = (
           },
         ] satisfies NavigationItem[])
       : []),
-    {
-      label: t("navigationSideBar.trasa"),
-      path: "trasa",
-      iconName: "MapPin",
-      testId: NAVIGATION_HANDLES.TRASA_LINK,
-    },
     {
       label: t("navigationSideBar.partnerGiftsShort"),
       path: "gifty",

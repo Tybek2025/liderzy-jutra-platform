@@ -1,8 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Navigate, useParams } from "@remix-run/react";
+import { Link, Navigate, useParams } from "@remix-run/react";
 import { MAX_USER_NAME_LENGTH, OnboardingPages, PERMISSIONS } from "@repo/shared";
 import { format } from "date-fns";
-import { useMemo, useState } from "react";
+import { ArrowRight, Award, MapPin } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
@@ -16,6 +17,16 @@ import { PageWrapper } from "~/components/PageWrapper";
 import { Button } from "~/components/ui/button";
 import { usePermissions } from "~/hooks/usePermissions";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { getTrasaCityBySlug } from "~/modules/Trasa/trasa.data";
+import {
+  checkinTrasaBadge,
+  claimTrasaBadge,
+  clearPendingTrasaCheckin,
+  clearPendingTrasaClaim,
+  fetchMyTrasaBadges,
+  readPendingTrasaCheckin,
+  readPendingTrasaClaim,
+} from "~/modules/TrasaSurvey/survey.data";
 import { copyToClipboard } from "~/utils/copyToClipboard";
 import { filterChangedData } from "~/utils/filterChangedData";
 import { setPageTitle } from "~/utils/setPageTitle";
@@ -35,6 +46,7 @@ import type { UpdateUserProfileBody } from "./types";
 import type { MetaFunction } from "@remix-run/react";
 import type { TFunction } from "i18next";
 import type { CurrentUserResponse } from "~/api/generated-api";
+import type { UserTrasaBadgeItem } from "~/modules/TrasaSurvey/survey.data";
 import type { CertificateType } from "~/types/certificate";
 
 const updateUserProfileSchema = (t: TFunction) =>
@@ -76,6 +88,7 @@ type ProfilePageContentProps = {
 
 function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [trasaBadges, setTrasaBadges] = useState<UserTrasaBadgeItem[]>([]);
 
   const { t } = useTranslation();
   const { id = "" } = useParams();
@@ -110,6 +123,52 @@ function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
     hasCompletedTour: currentUser?.onboardingStatus?.profile,
     page: OnboardingPages.PROFILE,
   });
+
+  useEffect(() => {
+    if (!isProfileOwner) {
+      setTrasaBadges([]);
+      return;
+    }
+
+    let active = true;
+
+    const syncTrasaBadges = async () => {
+      let latestBadges: UserTrasaBadgeItem[] | null = null;
+
+      const pendingCheckin = readPendingTrasaCheckin();
+      if (pendingCheckin) {
+        const res = await checkinTrasaBadge(pendingCheckin.city, pendingCheckin.code);
+        if (!active) return;
+        if (res.ok) {
+          clearPendingTrasaCheckin();
+          latestBadges = res.allBadges;
+        }
+      }
+
+      const pendingClaim = readPendingTrasaClaim();
+      if (pendingClaim) {
+        const claimRes = await claimTrasaBadge(pendingClaim.token);
+        if (!active) return;
+        if (claimRes.ok) {
+          clearPendingTrasaClaim();
+          latestBadges = claimRes.allBadges;
+        }
+      }
+
+      if (!latestBadges) {
+        latestBadges = await fetchMyTrasaBadges();
+      }
+      if (active) {
+        setTrasaBadges(latestBadges);
+      }
+    };
+
+    void syncTrasaBadges();
+
+    return () => {
+      active = false;
+    };
+  }, [isProfileOwner]);
 
   const { data: contentCreatorCourses } = useContentCreatorCourses(
     id,
@@ -288,6 +347,47 @@ function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
             <Button variant="outline" className="sr-only">
               {t("contentCreatorView.button.showMore")}
             </Button>
+          </section>
+        )}
+        {isProfileOwner && trasaBadges.length > 0 && (
+          <section className="flex w-full max-w-[720px] flex-col gap-y-4 rounded-b-lg rounded-t-2xl bg-white p-6 drop-shadow">
+            <div className="flex items-center gap-2">
+              <Award className="size-5 text-[#6C5CFF]" />
+              <h2 className="h6 md:h4 text-[#2E1C2E]">Moje odznaki z Trasy 2027</h2>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {trasaBadges.map((badge) => {
+                const cityInfo = getTrasaCityBySlug(badge.city);
+                const cityLabel = cityInfo?.city ?? badge.city;
+                return (
+                  <Link
+                    key={badge.city}
+                    to={`/wydarzenie/${encodeURIComponent(badge.city)}`}
+                    className="group flex items-center justify-between gap-3 rounded-2xl border border-[#6C5CFF]/30 p-4 text-white shadow-sm transition-shadow hover:shadow-md"
+                    style={{
+                      background:
+                        "linear-gradient(135deg, #2E1C2E 0%, #3A2046 55%, #3C22A9 100%)",
+                    }}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#FFA6CC] text-[#2E1C2E]">
+                        <MapPin className="size-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#FFA6CC]">
+                          Trasa Liderów Jutra 2027
+                        </p>
+                        <p className="truncate text-sm font-extrabold text-white">{cityLabel}</p>
+                        <p className="text-[11px] text-[#D9C7E3]">
+                          {new Date(badge.claimedAt).toLocaleDateString("pl-PL")}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="size-4 shrink-0 text-[#FFA6CC] transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                );
+              })}
+            </div>
           </section>
         )}
         {isProfileOwner && <ProfileAchievements userId={id} />}

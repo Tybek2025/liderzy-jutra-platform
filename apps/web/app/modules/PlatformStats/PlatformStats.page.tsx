@@ -481,7 +481,7 @@ export default function PlatformStatsPage() {
       {/* Quick Action Links */}
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {[
-          { label: "Trasa 2027", href: "/trasa", desc: "20 miast i kody QR", icon: "map" },
+          { label: "Centrum Trasy (Admin)", href: "/admin/trasa-hub", desc: "Kody QR i projektor", icon: "map" },
           { label: "Badanie & Projektor", href: "/badanie", desc: "Wyniki Civitas live", icon: "survey" },
           { label: "Kursy", href: "/courses", desc: "Katalog szkoleń", icon: "book" },
           { label: "Paszport Lidera", href: "/portfolio", desc: "Odznaki i certyfikat", icon: "award" },

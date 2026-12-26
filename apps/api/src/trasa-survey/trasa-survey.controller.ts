@@ -6,6 +6,7 @@ import { CurrentUser } from "src/common/decorators/user.decorator";
 import { TrasaSurveyService } from "./trasa-survey.service";
 
 import type {
+  CheckinTrasaBadgeResult,
   ClaimTrasaBadgeResult,
   PlatformPulse,
   SubmitTrasaSurveyResult,
@@ -39,6 +40,15 @@ export class TrasaSurveyController {
     @Body() body: unknown,
   ): Promise<{ data: ClaimTrasaBadgeResult }> {
     const data = await this.trasaSurveyService.claimBadge(userId, body);
+    return { data };
+  }
+
+  @Post("checkin-badge")
+  async checkinBadge(
+    @CurrentUser("userId") userId: UUIDType,
+    @Body() body: unknown,
+  ): Promise<{ data: CheckinTrasaBadgeResult }> {
+    const data = await this.trasaSurveyService.checkinCityBadge(userId, body);
     return { data };
   }
 

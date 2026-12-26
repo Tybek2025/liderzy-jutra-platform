@@ -43,7 +43,7 @@ describe("MobileTabBar", () => {
 
     expect(labels).toEqual([
       "navigationSideBar.courses",
-      "navigationSideBar.trasaShort",
+      "navigationSideBar.partnerGiftsShort",
       "navigationSideBar.profile",
       "navigationSideBar.settings",
     ]);
@@ -65,13 +65,13 @@ describe("MobileTabBar", () => {
     state.permissions = [];
     state.isSupportMode = true;
 
-    renderTabBar("/trasa");
+    renderTabBar("/gifty");
 
     await screen.findByTestId(NAVIGATION_HANDLES.TAB_BAR);
 
     expect(screen.queryByTestId(NAVIGATION_HANDLES.TAB_BAR_COURSES_LINK)).not.toBeInTheDocument();
     expect(screen.queryByTestId(NAVIGATION_HANDLES.TAB_BAR_PROFILE_LINK)).not.toBeInTheDocument();
-    expect(screen.getByTestId(NAVIGATION_HANDLES.TAB_BAR_TRASA_LINK)).toBeInTheDocument();
+    expect(screen.getByTestId(NAVIGATION_HANDLES.PARTNER_GIFTS_LINK)).toBeInTheDocument();
     expect(screen.getByTestId(NAVIGATION_HANDLES.TAB_BAR_SETTINGS_LINK)).toBeInTheDocument();
   });
 });

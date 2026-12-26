@@ -19,6 +19,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
 import { cn } from "~/lib/utils";
+import { getTrasaCityBySlug } from "~/modules/Trasa/trasa.data";
 
 import {
   AGE_GROUPS,
@@ -113,6 +114,7 @@ export function SurveyFormWizard({
     if (city) params.set("miasto", city);
     if (earnedClaimToken) params.set("claim", earnedClaimToken);
     const querySuffix = params.toString() ? `?${params.toString()}` : "";
+    const hasCityEventHub = Boolean(getTrasaCityBySlug(city));
     return (
       <div className="space-y-5">
         <Card className="border-emerald-200 bg-white shadow-md">
@@ -168,6 +170,17 @@ export function SurveyFormWizard({
                   Odbierz odznakę i gifty partnerów
                 </Link>
               </Button>
+              {hasCityEventHub && (
+                <Button
+                  asChild
+                  className="h-11 rounded-xl bg-[#FFA6CC] px-5 text-sm font-bold normal-case tracking-normal text-[#2E1C2E] hover:bg-[#ff94c2]"
+                >
+                  <Link to={`/wydarzenie/${encodeURIComponent(city)}${querySuffix}`}>
+                    <MapPin className="mr-2 h-4 w-4" />
+                    Otwórz hub miasta (Agenda, Partnerzy, Discord)
+                  </Link>
+                </Button>
+              )}
               <Button
                 asChild
                 variant="secondary"

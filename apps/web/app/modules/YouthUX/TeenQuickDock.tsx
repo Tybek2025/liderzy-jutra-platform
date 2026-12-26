@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@remix-run/react";
-import { Award, BookOpen, Compass, Gift, MapPin } from "lucide-react";
+import { Award, BookOpen, Compass, Gift } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "~/lib/utils";
@@ -17,7 +17,6 @@ const DOCK_ITEMS: QuickDockItem[] = [
   { to: "/courses", label: "Kursy", icon: BookOpen },
   { to: "/portfolio", label: "Paszport", icon: Award },
   { to: "/gifty", label: "Gifty", icon: Gift },
-  { to: "/trasa", label: "Trasa", icon: MapPin },
 ];
 
 export function shouldHideYouthUx(pathname: string): boolean {
@@ -44,7 +43,7 @@ export function TeenQuickDock() {
       data-testid="teen-quick-dock"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-[#4B3452] bg-[#2E1C2E] pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(46,28,46,0.35)] md:hidden print:hidden"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-5 px-1.5 py-1.5">
+      <div className="mx-auto grid max-w-lg grid-cols-4 px-1.5 py-1.5">
         {DOCK_ITEMS.map((item) => {
           const IconComponent = item.icon;
           const isActive = pathname === item.to || pathname.startsWith(`${item.to}/`);

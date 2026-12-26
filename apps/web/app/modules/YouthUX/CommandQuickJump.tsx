@@ -8,7 +8,6 @@ import {
   FileText,
   FolderKanban,
   Gift,
-  MapPin,
   QrCode,
   Search,
   ShieldCheck,
@@ -119,15 +118,6 @@ const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
     keywords: "paszport portfolio certyfikat odznaki cv linkedin",
     group: "platform",
     icon: Award,
-  },
-  {
-    id: "trasa",
-    label: "Trasa Liderów Jutra 2027",
-    description: "20 miast, harmonogram, odliczanie i kody QR miast",
-    href: "/trasa",
-    keywords: "trasa 2027 miasta konferencje harmonogram qr",
-    group: "platform",
-    icon: MapPin,
   },
   {
     id: "badanie",

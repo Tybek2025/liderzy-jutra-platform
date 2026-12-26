@@ -10,6 +10,7 @@ import {
   Gift,
   Lock,
   MapPin,
+  MessageCircle,
   QrCode,
   ShieldCheck,
   Sparkles,
@@ -30,13 +31,16 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
+import { TRASA_DISCORD_URL } from "~/modules/Trasa/trasa.data";
 import {
+  checkinTrasaBadge,
   claimTrasaBadge,
+  clearPendingTrasaCheckin,
   clearPendingTrasaClaim,
   fetchMyTrasaBadges,
+  readPendingTrasaCheckin,
   readPendingTrasaClaim,
   savePendingTrasaClaim,
-  type UserTrasaBadgeItem,
 } from "~/modules/TrasaSurvey/survey.data";
 import { setPageTitle } from "~/utils/setPageTitle";
 
@@ -48,8 +52,9 @@ import {
   writeClaimedGiftIds,
 } from "./partnerGifts.data";
 
-import type { MetaFunction } from "@remix-run/react";
 import type { PartnerGiftCategory } from "./partnerGifts.data";
+import type { MetaFunction } from "@remix-run/react";
+import type { UserTrasaBadgeItem } from "~/modules/TrasaSurvey/survey.data";
 
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.partnerGifts");
 
@@ -75,7 +80,7 @@ export default function PartnerGiftsPage() {
     if (claimParam && claimParam.length >= 16) {
       savePendingTrasaClaim({ token: claimParam, city: citySlug || "cala-polska" });
     }
-    setHasPendingClaim(Boolean(claimParam || readPendingTrasaClaim()));
+    setHasPendingClaim(Boolean(claimParam || readPendingTrasaClaim() || readPendingTrasaCheckin()));
     setHydrated(true);
   }, [claimParam, citySlug]);
 
@@ -84,6 +89,24 @@ export default function PartnerGiftsPage() {
     let active = true;
 
     const syncBadges = async () => {
+      let latestBadges: UserTrasaBadgeItem[] | null = null;
+
+      const pendingCheckin = readPendingTrasaCheckin();
+      if (pendingCheckin) {
+        const checkinRes = await checkinTrasaBadge(pendingCheckin.city, pendingCheckin.code);
+        if (!active) return;
+        if (checkinRes.ok) {
+          clearPendingTrasaCheckin();
+          setHasPendingClaim(false);
+          latestBadges = checkinRes.allBadges;
+          const unlockedLabel =
+            resolveCityDisplayName(checkinRes.badge.city) ?? checkinRes.badge.city;
+          setNotice(
+            `Odblokowano unikalną odznakę konferencyjną: Trasa Liderów Jutra 2027 — ${unlockedLabel}!`,
+          );
+        }
+      }
+
       const pending = readPendingTrasaClaim();
       const tokenToClaim = claimParam || pending?.token;
 
@@ -93,17 +116,18 @@ export default function PartnerGiftsPage() {
         if (res.ok) {
           clearPendingTrasaClaim();
           setHasPendingClaim(false);
-          setUserBadges(res.allBadges);
+          latestBadges = res.allBadges;
           const unlockedLabel = resolveCityDisplayName(res.badge.city) ?? res.badge.city;
           setNotice(
             `Odblokowano unikalną odznakę konferencyjną: Trasa Liderów Jutra 2027 — ${unlockedLabel}!`,
           );
-          return;
         }
       }
 
-      const existing = await fetchMyTrasaBadges();
-      if (active) setUserBadges(existing);
+      if (!latestBadges) {
+        latestBadges = await fetchMyTrasaBadges();
+      }
+      if (active) setUserBadges(latestBadges);
     };
 
     void syncBadges();
@@ -298,25 +322,34 @@ export default function PartnerGiftsPage() {
                 return (
                   <div
                     key={badge.city}
-                    className="flex items-center gap-3 rounded-2xl border border-[#6C5CFF]/40 p-4 text-white shadow-md"
+                    className="flex flex-col gap-3 rounded-2xl border border-[#6C5CFF]/40 p-4 text-white shadow-md"
                     style={{
                       background:
                         "linear-gradient(135deg, #2E1C2E 0%, #3A2046 55%, #3C22A9 100%)",
                     }}
                   >
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#FFA6CC] text-[#2E1C2E]">
-                      <MapPin className="size-5" />
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#FFA6CC] text-[#2E1C2E]">
+                        <MapPin className="size-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFA6CC]">
+                          Uczestnik Trasy 2027
+                        </p>
+                        <p className="truncate text-base font-extrabold text-white">{label}</p>
+                        <p className="text-[11px] text-[#D9C7E3]">
+                          Przypisano do konta ·{" "}
+                          {new Date(badge.claimedAt).toLocaleDateString("pl-PL")}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFA6CC]">
-                        Uczestnik Trasy 2027
-                      </p>
-                      <p className="truncate text-base font-extrabold text-white">{label}</p>
-                      <p className="text-[11px] text-[#D9C7E3]">
-                        Przypisano do konta ·{" "}
-                        {new Date(badge.claimedAt).toLocaleDateString("pl-PL")}
-                      </p>
-                    </div>
+                    <Link
+                      to={`/wydarzenie/${encodeURIComponent(badge.city)}`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/25"
+                    >
+                      Otwórz hub miasta (Agenda, Partnerzy, Discord)
+                      <ArrowRight className="size-3.5 text-[#FFA6CC]" />
+                    </Link>
                   </div>
                 );
               })}
@@ -623,25 +656,49 @@ export default function PartnerGiftsPage() {
           <ArrowRight className="size-4 shrink-0 text-[#6C5CFF]" />
         </Link>
 
-        <Link
-          to="/trasa"
-          className="group flex items-center justify-between rounded-xl border border-[#E9DDF0] bg-white p-4 transition-all hover:border-[#6C5CFF] hover:shadow-sm"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#FFA6CC]/25 text-[#2E1C2E]">
-              <Sparkles className="size-5" />
+        {userBadges.length > 0 ? (
+          <Link
+            to={`/wydarzenie/${encodeURIComponent(userBadges[0].city)}`}
+            className="group flex items-center justify-between rounded-xl border border-[#E9DDF0] bg-white p-4 transition-all hover:border-[#6C5CFF] hover:shadow-sm"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#FFA6CC]/25 text-[#2E1C2E]">
+                <MapPin className="size-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#6C5CFF]">
+                  Twoje wydarzenie — Agenda, Partnerzy lokalni i Discord
+                </p>
+                <p className="text-xs text-[#5D4A62]">
+                  Otwórz hub miasta {resolveCityDisplayName(userBadges[0].city) ?? userBadges[0].city}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#6C5CFF]">
-                Trasa Liderów Jutra 2027
-              </p>
-              <p className="text-xs text-[#5D4A62]">
-                Harmonogram 20 miast, agendy i kody QR na aulę
-              </p>
+            <ArrowRight className="size-4 shrink-0 text-[#6C5CFF]" />
+          </Link>
+        ) : (
+          <a
+            href={TRASA_DISCORD_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="group flex items-center justify-between rounded-xl border border-[#E9DDF0] bg-white p-4 transition-all hover:border-[#6C5CFF] hover:shadow-sm"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#5865F2]/10 text-[#5865F2]">
+                <MessageCircle className="size-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#6C5CFF]">
+                  Discord Liderów Jutra
+                </p>
+                <p className="text-xs text-[#5D4A62]">
+                  Dołącz do oficjalnej społeczności uczestników Trasy 2027
+                </p>
+              </div>
             </div>
-          </div>
-          <ArrowRight className="size-4 shrink-0 text-[#6C5CFF]" />
-        </Link>
+            <ExternalLink className="size-4 shrink-0 text-[#6C5CFF]" />
+          </a>
+        )}
       </div>
     </PageWrapper>
   );

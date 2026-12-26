@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "@remix-run/react";
 import { PERMISSIONS } from "@repo/shared";
-import { BookOpen, MapPin, Settings, User } from "lucide-react";
+import { BookOpen, Gift, Settings, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "~/api/queries";
@@ -47,10 +47,10 @@ export function MobileTabBar() {
       },
     },
     {
-      label: t("navigationSideBar.trasaShort"),
-      link: "/trasa",
-      icon: MapPin,
-      testId: NAVIGATION_HANDLES.TAB_BAR_TRASA_LINK,
+      label: t("navigationSideBar.partnerGiftsShort"),
+      link: "/gifty",
+      icon: Gift,
+      testId: NAVIGATION_HANDLES.PARTNER_GIFTS_LINK,
     },
     {
       label: t("navigationSideBar.profile"),

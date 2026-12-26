@@ -698,6 +698,100 @@ export async function claimTrasaBadge(
   }
 }
 
+export interface PendingTrasaCheckin {
+  city: string;
+  code: string;
+}
+
+export const PENDING_TRASA_CHECKIN_KEY = "lj_pending_trasa_checkin_v1";
+
+export function savePendingTrasaCheckin(checkin: PendingTrasaCheckin): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PENDING_TRASA_CHECKIN_KEY, JSON.stringify(checkin));
+  } catch {
+    // Ignore storage errors in restricted browsing modes.
+  }
+}
+
+export function readPendingTrasaCheckin(): PendingTrasaCheckin | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(PENDING_TRASA_CHECKIN_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingTrasaCheckin>;
+    if (
+      typeof parsed.city === "string" &&
+      parsed.city.trim().length > 0 &&
+      typeof parsed.code === "string" &&
+      parsed.code.trim().length >= 8
+    ) {
+      return {
+        city: parsed.city.trim().toLowerCase(),
+        code: parsed.code.trim().toLowerCase(),
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingTrasaCheckin(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(PENDING_TRASA_CHECKIN_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+export async function checkinTrasaBadge(
+  city: string,
+  code: string,
+): Promise<
+  | {
+      ok: true;
+      badge: UserTrasaBadgeItem;
+      allBadges: UserTrasaBadgeItem[];
+      newlyUnlocked: boolean;
+    }
+  | { ok: false; error: string }
+> {
+  try {
+    const response = await fetch("/api/trasa-survey/checkin-badge", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        city: city.trim().toLowerCase(),
+        code: code.trim().toLowerCase(),
+      }),
+    });
+    if (!response.ok) {
+      return { ok: false, error: "Nie udało się potwierdzić obecności w mieście." };
+    }
+    const json = (await response.json()) as {
+      data?: {
+        badge: UserTrasaBadgeItem;
+        allBadges: UserTrasaBadgeItem[];
+        newlyUnlocked: boolean;
+      };
+    };
+    if (!json.data?.badge) {
+      return { ok: false, error: "Nieprawidłowa odpowiedź serwera." };
+    }
+    return {
+      ok: true,
+      badge: json.data.badge,
+      allBadges: json.data.allBadges ?? [json.data.badge],
+      newlyUnlocked: Boolean(json.data.newlyUnlocked),
+    };
+  } catch {
+    return { ok: false, error: "Błąd sieci podczas zapisywania odznaki miasta." };
+  }
+}
+
 export async function fetchMyTrasaBadges(): Promise<UserTrasaBadgeItem[]> {
   try {
     const response = await fetch("/api/trasa-survey/my-badges", {

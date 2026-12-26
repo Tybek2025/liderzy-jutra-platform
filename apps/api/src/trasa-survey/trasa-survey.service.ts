@@ -1,4 +1,4 @@
-import { randomBytes } from "crypto";
+import { createHash, randomBytes, timingSafeEqual } from "crypto";
 
 import { BadRequestException, Inject, Injectable, Logger } from "@nestjs/common";
 import { sql } from "drizzle-orm";
@@ -34,6 +34,12 @@ export interface UserTrasaBadge {
 export interface ClaimTrasaBadgeResult {
   badge: UserTrasaBadge;
   allBadges: UserTrasaBadge[];
+}
+
+export interface CheckinTrasaBadgeResult {
+  badge: UserTrasaBadge;
+  allBadges: UserTrasaBadge[];
+  newlyUnlocked: boolean;
 }
 
 export interface SubmitTrasaSurveyPayload {
@@ -103,6 +109,32 @@ const MAX_ANSWERS_BYTES = 32 * 1024;
 const MAX_EXPORT_ROWS = 10_000;
 const OPEN_ANSWER_KEYS = new Set(["q9", "q10", "q13", "q14", "q15a", "q15b", "q15c", "q26"]);
 const CSV_FORMULA_PREFIX = /^[=+\-@\t\r]/;
+const VALID_TRASA_CITY_SLUGS = new Set([
+  "krakow",
+  "kielce",
+  "lublin",
+  "warszawa",
+  "olsztyn",
+  "trojmiasto",
+  "bydgoszcz",
+  "torun",
+  "poznan",
+  "szczecin",
+  "kalisz",
+  "zielona-gora",
+  "wroclaw",
+  "opole",
+  "katowice",
+  "zywiec",
+  "tarnow",
+  "rzeszow",
+  "lodz",
+  "bialystok",
+]);
+
+function computeCityCheckinCode(citySlug: string): string {
+  return createHash("sha256").update(`lj2027-checkin:${citySlug}`).digest("hex").slice(0, 10);
+}
 
 function extractRows(result: unknown): Record<string, unknown>[] {
   if (Array.isArray(result)) {
@@ -602,6 +634,69 @@ export class TrasaSurveyService implements OnModuleInit {
 
     const allBadges = await this.getUserBadges(userId);
     return { badge, allBadges };
+  }
+
+  async checkinCityBadge(userId: string, payload: unknown): Promise<CheckinTrasaBadgeResult> {
+    if (
+      !isPlainObject(payload) ||
+      typeof payload.city !== "string" ||
+      typeof payload.code !== "string"
+    ) {
+      throw new BadRequestException("Miasto i kod QR wydarzenia są wymagane.");
+    }
+
+    const city = payload.city.trim().toLowerCase();
+    const code = payload.code.trim().toLowerCase();
+
+    if (!VALID_TRASA_CITY_SLUGS.has(city)) {
+      throw new BadRequestException("Nieprawidłowe miasto Trasy.");
+    }
+
+    const expectedCode = computeCityCheckinCode(city);
+    const providedBuf = Buffer.from(code, "utf8");
+    const expectedBuf = Buffer.from(expectedCode, "utf8");
+    if (providedBuf.length !== expectedBuf.length || !timingSafeEqual(providedBuf, expectedBuf)) {
+      throw new BadRequestException("Nieprawidłowy kod QR wydarzenia dla tego miasta.");
+    }
+
+    await this.ensureTable();
+
+    const existingResult = await this.dbAdmin.execute(sql`
+      SELECT city, claimed_at
+      FROM user_trasa_badges
+      WHERE user_id = ${userId}::uuid AND city = ${city}
+      LIMIT 1
+    `);
+
+    const existingRow = extractRows(existingResult)[0];
+    let badge: UserTrasaBadge;
+    let newlyUnlocked: boolean;
+
+    if (existingRow) {
+      newlyUnlocked = false;
+      badge = {
+        city: typeof existingRow.city === "string" ? existingRow.city : city,
+        claimedAt: toIsoString(existingRow.claimed_at),
+      };
+    } else {
+      newlyUnlocked = true;
+      const badgeUpsert = await this.dbAdmin.execute(sql`
+        INSERT INTO user_trasa_badges (user_id, city)
+        VALUES (${userId}::uuid, ${city})
+        ON CONFLICT (user_id, city)
+        DO UPDATE SET claimed_at = user_trasa_badges.claimed_at
+        RETURNING city, claimed_at
+      `);
+
+      const badgeRow = extractRows(badgeUpsert)[0];
+      badge = {
+        city: typeof badgeRow?.city === "string" ? badgeRow.city : city,
+        claimedAt: toIsoString(badgeRow?.claimed_at),
+      };
+    }
+
+    const allBadges = await this.getUserBadges(userId);
+    return { badge, allBadges, newlyUnlocked };
   }
 
   async getUserBadges(userId: string): Promise<UserTrasaBadge[]> {
