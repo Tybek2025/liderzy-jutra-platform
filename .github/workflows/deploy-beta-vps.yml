@@ -80,6 +80,8 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          GH_ACTOR: ${{ github.actor }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           API_IMAGE: ${{ env.IMAGE_PREFIX }}/api:${{ github.sha }}
           WEB_IMAGE: ${{ env.IMAGE_PREFIX }}/web:${{ github.sha }}
         run: |
@@ -96,6 +98,9 @@ jobs:
           scp -i ~/.ssh/id_deploy deploy/docker-compose.beta.yml deploy/init-object-storage.sh \
             "${VPS_USER}@${VPS_HOST}:/opt/liderzy-jutra-beta/"
 
+          printf '%s' "$GH_TOKEN" | ssh -i ~/.ssh/id_deploy "${VPS_USER}@${VPS_HOST}" \
+            "docker login ghcr.io -u '$GH_ACTOR' --password-stdin >/dev/null"
+
           ssh -i ~/.ssh/id_deploy "${VPS_USER}@${VPS_HOST}" bash -s -- "$API_IMAGE" "$WEB_IMAGE" << 'EOF'
             set -euo pipefail
             API_IMG="$1"
@@ -108,5 +113,6 @@ jobs:
             $COMPOSE up -d db redis object-storage
             $COMPOSE run --rm --no-deps app migrate
             $COMPOSE up -d app frontend
+            docker logout ghcr.io >/dev/null 2>&1 || true
             echo "Deployed beta.liderzyjutra.com -> $API_IMG"
           EOF
