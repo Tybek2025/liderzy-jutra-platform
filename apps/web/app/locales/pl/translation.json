@@ -1330,7 +1330,10 @@
     "trasa": "Trasa 2027",
     "trasaSurvey": "Badanie & QR",
     "platformStats": "Statystyki Live",
-    "partnerGifts": "Gifty Partnerów"
+    "partnerGifts": "Gifty Partnerów",
+    "startGuide": "Jak to działa",
+    "growthToolsGroup": "Narzędzia rozwoju",
+    "trasaGroup": "Trasa 2027 i Badanie"
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",
@@ -6298,7 +6301,8 @@
     "trasa": "Trasa Liderów Jutra 2027",
     "trasaSurvey": "Badanie: Młodzi – Głos, Odwaga, Przyszłość",
     "platformStats": "Statystyki na żywo",
-    "partnerGifts": "Gifty i Kody Partnerów"
+    "partnerGifts": "Gifty i Kody Partnerów",
+    "startGuide": "Jak to działa – Przewodnik Startowy"
   },
   "lessonPreview": {
     "breadcrumbs": {

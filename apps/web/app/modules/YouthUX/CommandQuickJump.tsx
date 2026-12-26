@@ -49,6 +49,15 @@ interface QuickJumpItem {
 
 const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
   {
+    id: "start",
+    label: "Jak to działa (Start)",
+    description: "30-sekundowy przewodnik po platformie w 4 krokach",
+    href: "/start",
+    keywords: "start przewodnik pomoc jak to dziala mapa faq",
+    group: "platform",
+    icon: Compass,
+  },
+  {
     id: "courses",
     label: "Kursy",
     description: "Przeglądaj wszystkie kursy i ścieżki nauki",

@@ -31,6 +31,7 @@ export const routes: (
       route("legal/zgoda-rodzica", "modules/ParentalConsent/ParentalConsent.page.tsx");
       route("", "modules/Navigation/NavigationWrapper.tsx", () => {
         route("", "modules/Dashboard/PublicDashboard.layout.tsx", () => {
+          route("start", "modules/StartGuide/StartGuide.page.tsx");
           route("courses", "modules/Courses/Courses.page.tsx");
           route("course/:id", "modules/Courses/CourseView/CourseView.page.tsx");
           route("development-paths", "modules/LearningPaths/LearningPaths.page.tsx");

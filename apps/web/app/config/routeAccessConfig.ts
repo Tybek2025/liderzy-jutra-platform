@@ -153,6 +153,7 @@ export const routeAccessConfig = createRouteConfig({
   },
   // Client and public
   "course/:id": PUBLIC,
+  start: PUBLIC,
   courses: PUBLIC,
   "development-paths": LEARNING_PATH_READ_ACCESS,
   mentoring: PUBLIC,

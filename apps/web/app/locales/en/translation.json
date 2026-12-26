@@ -1325,7 +1325,10 @@
     "trasa": "2027 Tour",
     "trasaSurvey": "Survey & QR",
     "platformStats": "Live Stats",
-    "partnerGifts": "Partner Gifts"
+    "partnerGifts": "Partner Gifts",
+    "startGuide": "How it works",
+    "growthToolsGroup": "Growth Tools",
+    "trasaGroup": "2027 Tour & Survey"
   },
   "microsoftCalendar": {
     "title": "Microsoft Calendar",
@@ -5998,7 +6001,8 @@
     "trasa": "Liderzy Jutra 2027 Tour",
     "trasaSurvey": "Youth Survey & Live Results",
     "platformStats": "Live Platform Stats",
-    "partnerGifts": "Partner Gifts & Codes"
+    "partnerGifts": "Partner Gifts & Codes",
+    "startGuide": "How it works – Start Guide"
   },
   "learningPathsView": {
     "hero": {

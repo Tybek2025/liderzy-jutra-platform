@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@remix-run/react";
-import { Award, Mic, Rocket, Sparkles, Users, X } from "lucide-react";
+import { BookOpen, Compass, Gift, QrCode, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -20,7 +20,7 @@ import type { ComponentType } from "react";
 export const WELCOME_SEEN_STORAGE_KEY = "lj_welcome_seen_v1";
 export const WELCOME_GOAL_STORAGE_KEY = "lj_welcome_goal_v1";
 
-export type WelcomeGoalId = "startup" | "speaking" | "team" | "passport";
+export type WelcomeGoalId = "guide" | "courses" | "gifts" | "survey";
 
 interface WelcomeGoalOption {
   id: WelcomeGoalId;
@@ -33,36 +33,36 @@ interface WelcomeGoalOption {
 
 const GOAL_OPTIONS: WelcomeGoalOption[] = [
   {
-    id: "startup",
-    label: "Startup / Projekt",
-    subtitle: "Kanwa projektu, Pomodoro i AI Prompt Kit",
-    href: "/focus-lab",
+    id: "guide",
+    label: "1. Zobacz, jak to działa",
+    subtitle: "30-sekundowy przewodnik krok po kroku",
+    href: "/start",
     accentClass: "from-[#6C5CFF] to-[#3C22A9]",
-    icon: Rocket,
+    icon: Compass,
   },
   {
-    id: "speaking",
-    label: "Wystąpienia & Marka",
-    subtitle: "Programy mentoringowe i spotkania 1:1",
-    href: "/mentoring",
+    id: "courses",
+    label: "2. Kursy z certyfikatami",
+    subtitle: "4 darmowe kursy z logotypami partnerów A4",
+    href: "/courses",
+    accentClass: "from-[#2E1C2E] to-[#6C5CFF]",
+    icon: BookOpen,
+  },
+  {
+    id: "gifts",
+    label: "3. Odbierz Gifty Partnerów",
+    subtitle: "Calmsie Plus, Founders Path, SuperMemo i więcej",
+    href: "/gifty",
     accentClass: "from-[#E85496] to-[#6C5CFF]",
-    icon: Mic,
+    icon: Gift,
   },
   {
-    id: "team",
-    label: "Zespół & TeenBond",
-    subtitle: "Kompas kompetencji i Karty Motywatorów",
-    href: "/future-skills",
-    accentClass: "from-[#3A2046] to-[#6C5CFF]",
-    icon: Users,
-  },
-  {
-    id: "passport",
-    label: "Paszport & Rozwój",
-    subtitle: "Odznaki, profil lidera i eksport do CV",
-    href: "/portfolio",
-    accentClass: "from-[#2E1C2E] to-[#A82560]",
-    icon: Award,
+    id: "survey",
+    label: "4. Ankieta z Trasy 2027",
+    subtitle: "100% anonimowe badanie + wyniki na żywo",
+    href: "/badanie",
+    accentClass: "from-[#3A2046] to-[#A82560]",
+    icon: QrCode,
   },
 ];
 

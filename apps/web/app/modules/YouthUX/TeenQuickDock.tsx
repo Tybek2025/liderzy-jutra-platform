@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@remix-run/react";
-import { Award, BookOpen, Compass, Sparkles, Timer } from "lucide-react";
+import { Award, BookOpen, Compass, Gift, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "~/lib/utils";
@@ -13,11 +13,11 @@ interface QuickDockItem {
 }
 
 const DOCK_ITEMS: QuickDockItem[] = [
+  { to: "/start", label: "Start", icon: Compass },
   { to: "/courses", label: "Kursy", icon: BookOpen },
-  { to: "/mentoring", label: "Mentoring", icon: Compass },
-  { to: "/future-skills", label: "Kompetencje", icon: Sparkles },
-  { to: "/focus-lab", label: "Focus", icon: Timer },
   { to: "/portfolio", label: "Paszport", icon: Award },
+  { to: "/gifty", label: "Gifty", icon: Gift },
+  { to: "/trasa", label: "Trasa", icon: MapPin },
 ];
 
 export function shouldHideYouthUx(pathname: string): boolean {

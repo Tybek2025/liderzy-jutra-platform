@@ -98,6 +98,12 @@ export const getNavigationConfig = (
       testId: NAVIGATION_HANDLES.COURSES_GROUP,
       items: [
         {
+          label: t("navigationSideBar.startGuide"),
+          path: "start",
+          iconName: "BookOpen",
+          testId: NAVIGATION_HANDLES.START_GUIDE_LINK,
+        },
+        {
           label: t("navigationSideBar.dashboard"),
           path: "dashboard",
           iconName: "Dashboard",
@@ -126,64 +132,16 @@ export const getNavigationConfig = (
             ] as NavigationItem[])
           : []),
         {
-          label: t("navigationSideBar.mentoring"),
-          path: "mentoring",
-          iconName: "Compass",
-          testId: NAVIGATION_HANDLES.MENTORING_LINK,
-        },
-        {
-          label: t("navigationSideBar.futureSkills"),
-          path: "future-skills",
-          iconName: "Sparkles",
-          testId: NAVIGATION_HANDLES.FUTURE_SKILLS_LINK,
-        },
-        {
-          label: t("navigationSideBar.focusLab"),
-          path: "focus-lab",
-          iconName: "Timer",
-          testId: NAVIGATION_HANDLES.FOCUS_LAB_LINK,
-        },
-        {
-          label: t("navigationSideBar.projects"),
-          path: "projects",
-          iconName: "FolderKanban",
-          testId: NAVIGATION_HANDLES.PROJECTS_LINK,
-        },
-        {
-          label: t("navigationSideBar.quests"),
-          path: "quests",
-          iconName: "Zap",
-          testId: NAVIGATION_HANDLES.QUESTS_LINK,
-        },
-        {
           label: t("navigationSideBar.portfolio"),
           path: "portfolio",
           iconName: "Award",
           testId: NAVIGATION_HANDLES.PORTFOLIO_LINK,
         },
         {
-          label: t("navigationSideBar.trasa"),
-          path: "trasa",
-          iconName: "MapPin",
-          testId: NAVIGATION_HANDLES.TRASA_LINK,
-        },
-        {
-          label: t("navigationSideBar.trasaSurvey"),
-          path: "badanie",
-          iconName: "QrCode",
-          testId: NAVIGATION_HANDLES.TRASA_SURVEY_LINK,
-        },
-        {
           label: t("navigationSideBar.partnerGifts"),
           path: "gifty",
           iconName: "Gift",
           testId: NAVIGATION_HANDLES.PARTNER_GIFTS_LINK,
-        },
-        {
-          label: t("navigationSideBar.platformStats"),
-          path: "statystyki",
-          iconName: "Activity",
-          testId: NAVIGATION_HANDLES.PLATFORM_STATS_LINK,
         },
         ...(isCompetenciesEnabled
           ? ([
@@ -220,6 +178,70 @@ export const getNavigationConfig = (
           path: "reports",
           iconName: "FileChartColumnIncreasing",
           accessRequirement: routeAccessConfig.reports,
+        },
+      ],
+    },
+    {
+      title: t("navigationSideBar.growthToolsGroup"),
+      icon: "Sparkles",
+      isExpandable: true,
+      testId: NAVIGATION_HANDLES.GROWTH_TOOLS_GROUP,
+      items: [
+        {
+          label: t("navigationSideBar.mentoring"),
+          path: "mentoring",
+          iconName: "Compass",
+          testId: NAVIGATION_HANDLES.MENTORING_LINK,
+        },
+        {
+          label: t("navigationSideBar.futureSkills"),
+          path: "future-skills",
+          iconName: "Sparkles",
+          testId: NAVIGATION_HANDLES.FUTURE_SKILLS_LINK,
+        },
+        {
+          label: t("navigationSideBar.quests"),
+          path: "quests",
+          iconName: "Zap",
+          testId: NAVIGATION_HANDLES.QUESTS_LINK,
+        },
+        {
+          label: t("navigationSideBar.focusLab"),
+          path: "focus-lab",
+          iconName: "Timer",
+          testId: NAVIGATION_HANDLES.FOCUS_LAB_LINK,
+        },
+        {
+          label: t("navigationSideBar.projects"),
+          path: "projects",
+          iconName: "FolderKanban",
+          testId: NAVIGATION_HANDLES.PROJECTS_LINK,
+        },
+      ],
+    },
+    {
+      title: t("navigationSideBar.trasaGroup"),
+      icon: "MapPin",
+      isExpandable: true,
+      testId: NAVIGATION_HANDLES.TRASA_GROUP,
+      items: [
+        {
+          label: t("navigationSideBar.trasa"),
+          path: "trasa",
+          iconName: "MapPin",
+          testId: NAVIGATION_HANDLES.TRASA_LINK,
+        },
+        {
+          label: t("navigationSideBar.trasaSurvey"),
+          path: "badanie",
+          iconName: "QrCode",
+          testId: NAVIGATION_HANDLES.TRASA_SURVEY_LINK,
+        },
+        {
+          label: t("navigationSideBar.platformStats"),
+          path: "statystyki",
+          iconName: "Activity",
+          testId: NAVIGATION_HANDLES.PLATFORM_STATS_LINK,
         },
       ],
     },
