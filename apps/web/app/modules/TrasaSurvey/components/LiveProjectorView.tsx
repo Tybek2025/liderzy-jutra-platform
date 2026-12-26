@@ -4,10 +4,12 @@ import {
   Download,
   Maximize2,
   Minimize2,
+  QrCode,
   Quote,
   RefreshCw,
   Users,
 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -18,6 +20,7 @@ import { cn } from "~/lib/utils";
 
 import {
   EMPTY_SURVEY_SUMMARY,
+  SURVEY_SECTIONS,
   TOUR_CITIES,
   fetchSurveySummary,
   getCityLabel,
@@ -25,7 +28,7 @@ import {
   getSurveyExportUrl,
 } from "../survey.data";
 
-import type { SurveySummaryData } from "../survey.data";
+import type { SurveyQuestion, SurveySummaryData } from "../survey.data";
 
 interface LiveProjectorViewProps {
   initialCity: string;
@@ -36,6 +39,92 @@ interface DimensionBar {
   label: string;
   count: number;
   percent: number;
+}
+
+const CLOSED_QUESTIONS: readonly SurveyQuestion[] = SURVEY_SECTIONS.flatMap((section) =>
+  section.questions.filter(
+    (q) => q.type === "single" || q.type === "multi" || q.type === "likert",
+  ),
+);
+
+function getQuestionPillClasses(isActive: boolean, isDark: boolean): string {
+  if (isActive) {
+    return "border-[#6C5CFF] bg-[#6C5CFF] text-white";
+  }
+  if (isDark) {
+    return "border-[#4B3452] bg-[#311F36] text-[#E6D9EA] hover:border-[#FFA6CC]";
+  }
+  return "border-[#E6D9EA] bg-[#FAF6FA] text-[#2E1C2E] hover:border-[#6C5CFF]";
+}
+
+function renderClosedQuestionBody(
+  question: SurveyQuestion,
+  likertBars: { key: string; label: string; avg: number; count: number }[],
+  optionBars: DimensionBar[],
+  selectedCity: string,
+  isDark: boolean,
+) {
+  if (question.type === "likert") {
+    return likertBars.map((item) => (
+      <div key={item.key} className="space-y-1">
+        <div className="flex items-center justify-between gap-2 text-xs md:text-sm">
+          <span className="font-medium">{item.label}</span>
+          <span className={cn("shrink-0 font-bold", isDark ? "text-[#FFA6CC]" : "text-[#6C5CFF]")}>
+            {item.count > 0 ? `${item.avg.toFixed(2)} / 5 (${item.count})` : "—"}
+          </span>
+        </div>
+        <div
+          className={cn(
+            "h-3 w-full overflow-hidden rounded-full",
+            isDark ? "bg-[#3A2840]" : "bg-[#EFE4F0]",
+          )}
+        >
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{
+              width: `${Math.min(100, (item.avg / 5) * 100)}%`,
+              background: "linear-gradient(90deg, #6C5CFF 0%, #FFA6CC 100%)",
+            }}
+          />
+        </div>
+      </div>
+    ));
+  }
+
+  if (optionBars.length === 0) {
+    return (
+      <p className={cn("text-xs", isDark ? "text-[#CBB8D0]" : "text-[#8A748E]")}>
+        Brak odpowiedzi dla miasta {getCityLabel(selectedCity)} w tym pytaniu.
+      </p>
+    );
+  }
+
+  return optionBars.map((bar) => (
+    <div key={bar.label} className="space-y-1">
+      <div className="flex items-baseline justify-between gap-2 text-xs md:text-sm">
+        <span className="font-medium leading-snug">{bar.label}</span>
+        <span className={cn("shrink-0 font-bold", isDark ? "text-[#FFA6CC]" : "text-[#6C5CFF]")}>
+          {bar.percent}% ({bar.count})
+        </span>
+      </div>
+      <div
+        className={cn(
+          "h-3 w-full overflow-hidden rounded-full",
+          isDark ? "bg-[#3A2840]" : "bg-[#EFE4F0]",
+        )}
+      >
+        <div
+          className="h-full rounded-full transition-all duration-500"
+          style={{
+            width: `${Math.min(100, Math.max(bar.count > 0 ? 4 : 0, bar.percent))}%`,
+            background: isDark
+              ? "linear-gradient(90deg, #6C5CFF 0%, #FFA6CC 100%)"
+              : "#6C5CFF",
+          }}
+        />
+      </div>
+    </div>
+  ));
 }
 
 function buildOptionBars(
@@ -138,6 +227,14 @@ export function LiveProjectorView({ initialCity, onSummaryLoaded }: LiveProjecto
   const [isOffline, setIsOffline] = useState(false);
   const [isProjectorMode, setIsProjectorMode] = useState(false);
   const [quoteIndex, setQuoteIndex] = useState(0);
+  const [activeClosedId, setActiveClosedId] = useState<string>("q16");
+  const [origin, setOrigin] = useState("https://beta.liderzyjutra.com");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+  }, []);
 
   const loadSummary = useCallback(async () => {
     setIsRefreshing(true);
@@ -223,6 +320,38 @@ export function LiveProjectorView({ initialCity, onSummaryLoaded }: LiveProjecto
       count: summary.likertAverages[item.key]?.count ?? 0,
     }));
   }, [summary]);
+
+  const activeClosedIndex = useMemo(() => {
+    const idx = CLOSED_QUESTIONS.findIndex((q) => q.id === activeClosedId);
+    return idx >= 0 ? idx : 0;
+  }, [activeClosedId]);
+
+  const activeClosedQuestion = CLOSED_QUESTIONS[activeClosedIndex] ?? CLOSED_QUESTIONS[0];
+
+  const activeClosedOptionBars = useMemo(
+    () =>
+      activeClosedQuestion &&
+      (activeClosedQuestion.type === "single" || activeClosedQuestion.type === "multi")
+        ? buildOptionBars(summary, activeClosedQuestion.id, 12)
+        : [],
+    [summary, activeClosedQuestion],
+  );
+
+  const activeClosedLikertBars = useMemo(
+    () =>
+      activeClosedQuestion?.type === "likert"
+        ? (activeClosedQuestion.likertItems ?? []).map((item) => ({
+            key: item.key,
+            label: item.label,
+            avg: summary.likertAverages[item.key]?.avg ?? 0,
+            count: summary.likertAverages[item.key]?.count ?? 0,
+          }))
+        : [],
+    [summary, activeClosedQuestion],
+  );
+
+  const projectorQrCitySlug = selectedCity === "all" ? "cala-polska" : selectedCity;
+  const projectorQrUrl = `${origin}/badanie?miasto=${encodeURIComponent(projectorQrCitySlug)}`;
 
   const content = (
     <div
@@ -353,6 +482,130 @@ export function LiveProjectorView({ initialCity, onSummaryLoaded }: LiveProjecto
           <p className="mt-1 text-3xl font-bold">{summary.byCity.length}</p>
         </div>
       </div>
+
+      {isProjectorMode && (
+        <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#FFA6CC]/55 bg-[#241628] p-4 text-white sm:flex-row">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3A2046] px-3 py-1 text-xs font-bold text-[#FFA6CC]">
+              <QrCode className="h-3.5 w-3.5" />
+              {getCityLabel(selectedCity)}
+            </span>
+            <p className="text-lg font-bold md:text-xl">
+              Zeskanuj i zagłosuj anonimowo — wyniki na żywo!
+            </p>
+            <p className="font-mono text-xs text-[#FFD2E6]">{projectorQrUrl}</p>
+          </div>
+          <div className="shrink-0 rounded-2xl bg-white p-2.5 shadow-lg">
+            <QRCodeSVG
+              value={projectorQrUrl}
+              size={112}
+              level="M"
+              includeMargin
+              fgColor="#2E1C2E"
+              bgColor="#FFFFFF"
+            />
+          </div>
+        </div>
+      )}
+
+      {activeClosedQuestion && (
+        <Card
+          className={cn(
+            "border shadow-sm",
+            isProjectorMode
+              ? "border-[#FFA6CC]/45 bg-[#241628] text-white"
+              : "border-[#6C5CFF]/35 bg-white text-[#2E1C2E]",
+          )}
+        >
+          <CardHeader className="space-y-3 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1">
+                <Badge className="border-[#FFA6CC]/60 bg-[#FFA6CC]/25 text-[#2E1C2E]">
+                  Wszystkie pytania zamknięte na żywo ({CLOSED_QUESTIONS.length})
+                </Badge>
+                <CardTitle
+                  className={cn(
+                    "text-lg font-bold leading-snug md:text-xl",
+                    isProjectorMode ? "text-white" : "text-[#2E1C2E]",
+                  )}
+                >
+                  P{activeClosedQuestion.number}. {activeClosedQuestion.text}
+                </CardTitle>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const prev =
+                      (activeClosedIndex - 1 + CLOSED_QUESTIONS.length) % CLOSED_QUESTIONS.length;
+                    setActiveClosedId(CLOSED_QUESTIONS[prev].id);
+                  }}
+                  aria-label={t("trasaSurvey.prevQuestion", { defaultValue: "Poprzednie pytanie" })}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFD1E4] bg-white text-[#2E1C2E] hover:border-[#6C5CFF]"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <label htmlFor="projector-question-select" className="sr-only">
+                  {t("trasaSurvey.selectQuestion", { defaultValue: "Wybierz pytanie zamknięte" })}
+                </label>
+                <select
+                  id="projector-question-select"
+                  value={activeClosedQuestion.id}
+                  onChange={(event) => setActiveClosedId(event.target.value)}
+                  className="max-w-[240px] rounded-xl border border-[#DFD1E4] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#2E1C2E]"
+                >
+                  {CLOSED_QUESTIONS.map((q) => (
+                    <option key={q.id} value={q.id}>
+                      P{q.number}: {q.text.slice(0, 48)}
+                      {q.text.length > 48 ? "…" : ""}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = (activeClosedIndex + 1) % CLOSED_QUESTIONS.length;
+                    setActiveClosedId(CLOSED_QUESTIONS[next].id);
+                  }}
+                  aria-label={t("trasaSurvey.nextQuestion", { defaultValue: "Następne pytanie" })}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFD1E4] bg-white text-[#2E1C2E] hover:border-[#6C5CFF]"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {CLOSED_QUESTIONS.map((q) => {
+                const isActive = q.id === activeClosedQuestion.id;
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => setActiveClosedId(q.id)}
+                    className={cn(
+                      "rounded-lg border px-2 py-1 text-[11px] font-bold transition",
+                      getQuestionPillClasses(isActive, isProjectorMode),
+                    )}
+                  >
+                    P{q.number}
+                  </button>
+                );
+              })}
+            </div>
+          </CardHeader>
+
+          <CardContent className="space-y-3">
+            {renderClosedQuestionBody(
+              activeClosedQuestion,
+              activeClosedLikertBars,
+              activeClosedOptionBars,
+              selectedCity,
+              isProjectorMode,
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <BarListCard

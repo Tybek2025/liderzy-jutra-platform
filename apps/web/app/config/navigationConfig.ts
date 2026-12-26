@@ -174,6 +174,12 @@ export const getNavigationConfig = (
           testId: NAVIGATION_HANDLES.TRASA_SURVEY_LINK,
         },
         {
+          label: t("navigationSideBar.partnerGifts"),
+          path: "gifty",
+          iconName: "Gift",
+          testId: NAVIGATION_HANDLES.PARTNER_GIFTS_LINK,
+        },
+        {
           label: t("navigationSideBar.platformStats"),
           path: "statystyki",
           iconName: "Activity",

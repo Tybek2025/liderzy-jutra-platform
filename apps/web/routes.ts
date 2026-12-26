@@ -42,6 +42,7 @@ export const routes: (
           route("portfolio", "modules/Portfolio/Portfolio.page.tsx");
           route("trasa", "modules/Trasa/Trasa.page.tsx");
           route("badanie", "modules/TrasaSurvey/TrasaSurvey.page.tsx");
+          route("gifty", "modules/PartnerGifts/PartnerGifts.page.tsx");
           route("statystyki", "modules/PlatformStats/PlatformStats.page.tsx");
           route("calendar", "modules/Calendar/Calendar.page.tsx");
           route("reports", "modules/Reports/Reports.page.tsx");

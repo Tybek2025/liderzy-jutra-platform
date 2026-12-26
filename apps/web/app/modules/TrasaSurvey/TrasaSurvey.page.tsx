@@ -113,24 +113,24 @@ export default function TrasaSurveyPage() {
         <TabsList className="grid h-auto w-full grid-cols-1 gap-1.5 rounded-2xl border border-[#E8DCE8] bg-white p-1.5 shadow-sm sm:grid-cols-3">
           <TabsTrigger
             value="ankieta"
-            className="flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#4A374C] data-[state=active]:bg-[#6C5CFF] data-[state=active]:text-white data-[state=active]:shadow-sm"
+            className="flex min-h-[44px] items-center justify-center gap-2 whitespace-normal rounded-xl px-3 py-2 text-center text-xs font-semibold leading-tight text-[#4A374C] data-[state=active]:bg-[#6C5CFF] data-[state=active]:text-white data-[state=active]:shadow-sm md:px-4 md:py-2.5 md:text-sm"
           >
-            <ClipboardList className="h-4 w-4" />
-            Wypełnij ankietę
+            <ClipboardList className="h-4 w-4 shrink-0" />
+            <span>Wypełnij ankietę</span>
           </TabsTrigger>
           <TabsTrigger
             value="wyniki"
-            className="flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#4A374C] data-[state=active]:bg-[#6C5CFF] data-[state=active]:text-white data-[state=active]:shadow-sm"
+            className="flex min-h-[44px] items-center justify-center gap-2 whitespace-normal rounded-xl px-3 py-2 text-center text-xs font-semibold leading-tight text-[#4A374C] data-[state=active]:bg-[#6C5CFF] data-[state=active]:text-white data-[state=active]:shadow-sm md:px-4 md:py-2.5 md:text-sm"
           >
-            <BarChart3 className="h-4 w-4" />
-            Wyniki na żywo &amp; Projektor
+            <BarChart3 className="h-4 w-4 shrink-0" />
+            <span>Wyniki na żywo &amp; Projektor</span>
           </TabsTrigger>
           <TabsTrigger
             value="qr"
-            className="flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#4A374C] data-[state=active]:bg-[#6C5CFF] data-[state=active]:text-white data-[state=active]:shadow-sm"
+            className="flex min-h-[44px] items-center justify-center gap-2 whitespace-normal rounded-xl px-3 py-2 text-center text-xs font-semibold leading-tight text-[#4A374C] data-[state=active]:bg-[#6C5CFF] data-[state=active]:text-white data-[state=active]:shadow-sm md:px-4 md:py-2.5 md:text-sm"
           >
-            <QrCode className="h-4 w-4" />
-            Kody QR na salę
+            <QrCode className="h-4 w-4 shrink-0" />
+            <span>Kody QR na salę</span>
           </TabsTrigger>
         </TabsList>
 

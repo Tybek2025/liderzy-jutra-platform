@@ -1,11 +1,13 @@
 import { Link } from "@remix-run/react";
-import { ArrowRight, Copy, Download, QrCode, UserPlus } from "lucide-react";
+import { ArrowRight, Copy, Download, QrCode, UserPlus, X } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -25,6 +27,7 @@ interface TrasaQrModalProps {
 const DEFAULT_ORIGIN = "https://beta.liderzyjutra.com";
 
 export function TrasaQrModal({ city, open, onOpenChange, onNotify }: TrasaQrModalProps) {
+  const { t } = useTranslation();
   const [origin, setOrigin] = useState(DEFAULT_ORIGIN);
   const surveyCanvasWrapRef = useRef<HTMLDivElement | null>(null);
   const registerCanvasWrapRef = useRef<HTMLDivElement | null>(null);
@@ -71,22 +74,32 @@ export function TrasaQrModal({ city, open, onOpenChange, onNotify }: TrasaQrModa
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-[#E9DDF0] bg-[#FAF6FA] p-0 sm:max-w-3xl">
+      <DialogContent
+        noCloseButton
+        className="max-h-[90vh] overflow-y-auto border-[#E9DDF0] bg-[#FAF6FA] p-0 sm:max-w-3xl"
+      >
         <div
-          className="rounded-t-lg px-6 pb-5 pt-6 text-white"
+          className="relative rounded-t-lg px-6 pb-5 pr-12 pt-6 text-[#FFFFFF]"
           style={{
             background: "linear-gradient(135deg, #2e1c2e 0%, #3a2046 50%, #3c22a9 100%)",
           }}
         >
+          <DialogClose className="absolute right-4 top-4 rounded-lg p-1.5 text-[#FFFFFF] transition hover:bg-[#FFFFFF]/15 focus:outline-none focus:ring-2 focus:ring-[#FFA6CC]">
+            <X className="size-4" />
+            <span className="sr-only">{t("common.button.close")}</span>
+          </DialogClose>
           <DialogHeader className="text-left">
-            <div className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FFA6CC]/20 px-3 py-1 text-xs font-semibold text-[#FFA6CC]">
+            <div
+              className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-[#FFA6CC]"
+              style={{ backgroundColor: "rgba(255, 166, 204, 0.16)" }}
+            >
               <QrCode className="size-3.5" />
               Kody QR na aulę • {city.dateLabel}.2027
             </div>
-            <DialogTitle className="text-xl font-bold text-white sm:text-2xl">
+            <DialogTitle className="text-xl font-bold text-[#FFFFFF] sm:text-2xl">
               {city.city} — Kody QR miasta
             </DialogTitle>
-            <DialogDescription className="text-sm text-white/80">{city.venue}</DialogDescription>
+            <DialogDescription className="text-sm text-[#EBDFF0]">{city.venue}</DialogDescription>
           </DialogHeader>
         </div>
 

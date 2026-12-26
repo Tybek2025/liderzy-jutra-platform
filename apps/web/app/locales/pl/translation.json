@@ -1329,7 +1329,8 @@
     "projects": "Studio Projektów",
     "trasa": "Trasa 2027",
     "trasaSurvey": "Badanie & QR",
-    "platformStats": "Statystyki Live"
+    "platformStats": "Statystyki Live",
+    "partnerGifts": "Gifty Partnerów"
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",
@@ -6296,7 +6297,8 @@
     "parentalConsent": "Generator Zgody Rodzica <16 i Strefa Zaufania",
     "trasa": "Trasa Liderów Jutra 2027",
     "trasaSurvey": "Badanie: Młodzi – Głos, Odwaga, Przyszłość",
-    "platformStats": "Statystyki na żywo"
+    "platformStats": "Statystyki na żywo",
+    "partnerGifts": "Gifty i Kody Partnerów"
   },
   "lessonPreview": {
     "breadcrumbs": {
@@ -11032,6 +11034,9 @@
   },
   "trasaSurvey": {
     "prevQuote": "Poprzedni cytat",
-    "nextQuote": "Następny cytat"
+    "nextQuote": "Następny cytat",
+    "prevQuestion": "Poprzednie pytanie",
+    "selectQuestion": "Wybierz pytanie zamknięte",
+    "nextQuestion": "Następne pytanie"
   }
 }

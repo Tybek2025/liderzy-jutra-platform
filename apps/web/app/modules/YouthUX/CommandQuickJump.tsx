@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileText,
   FolderKanban,
+  Gift,
   MapPin,
   QrCode,
   Search,
@@ -127,6 +128,15 @@ const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
     keywords: "badanie ankieta kwestionariusz qr civitas mocek projektor",
     group: "platform",
     icon: QrCode,
+  },
+  {
+    id: "gifty",
+    label: "Gifty i Kody Partnerów",
+    description: "Bonusy od partnerów Trasy 2027 (Calmsie, Founders Path, Kogito, SuperMemo, TeenBond)",
+    href: "/gifty",
+    keywords: "gifty kody partnerzy rabaty calmsie supermemo kogito founder teenbond",
+    group: "platform",
+    icon: Gift,
   },
   {
     id: "statystyki",

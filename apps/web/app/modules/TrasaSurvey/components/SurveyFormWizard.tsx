@@ -1,13 +1,16 @@
+import { Link } from "@remix-run/react";
 import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
   Check,
   CircleCheck,
+  Gift,
   Loader2,
   MapPin,
   Shield,
   Sparkles,
+  UserPlus,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -98,47 +101,96 @@ export function SurveyFormWizard({
   };
 
   if (isCompleted) {
+    const cityQuery = city ? `?miasto=${encodeURIComponent(city)}` : "";
     return (
-      <Card className="border-emerald-200 bg-white shadow-md">
-        <CardContent className="mx-auto max-w-xl space-y-5 p-8 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2E1C2E] via-[#6C5CFF] to-[#FFA6CC] text-white shadow-md">
-            <CircleCheck className="h-8 w-8" />
-          </div>
-          <div className="space-y-2">
-            <Badge className="border-emerald-200 bg-emerald-50 text-emerald-800">
-              Odpowiedź zapisana anonimowo
-            </Badge>
-            <h2 className="text-2xl font-bold text-[#2E1C2E]">Dziękujemy za Twój głos!</h2>
-            <p className="text-sm leading-relaxed text-[#5E4A5E]">
-              Twoje odpowiedzi trafiają bezpośrednio do anonimowej bazy badania naukowego{" "}
-              <strong>Liderzy Jutra × Uniwersytet Civitas</strong> i od razu zasilają wyniki na żywo
-              na ekranie głównym.
+      <div className="space-y-5">
+        <Card className="border-emerald-200 bg-white shadow-md">
+          <CardContent className="mx-auto max-w-2xl space-y-5 p-6 text-center md:p-8">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2E1C2E] via-[#6C5CFF] to-[#FFA6CC] text-white shadow-md">
+              <CircleCheck className="h-8 w-8" />
+            </div>
+            <div className="space-y-2">
+              <Badge className="mx-auto w-fit border-emerald-200 bg-emerald-50 text-emerald-800">
+                <Shield className="mr-1 h-3.5 w-3.5" />
+                100% anonimowo
+              </Badge>
+              <h2 className="text-2xl font-bold text-[#2E1C2E]">Dziękujemy za Twój głos!</h2>
+              <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">
+                Twoje odpowiedzi zostały zapisane w 100% anonimowo (nie są połączone z żadnym kontem).
+              </p>
+              <p className="text-sm leading-relaxed text-[#5E4A5E]">
+                Twój głos zasila na żywo badanie naukowe{" "}
+                <strong>Liderzy Jutra × Uniwersytet Civitas</strong> i pomaga współtworzyć raport
+                oraz manifest młodego pokolenia.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <section
+          className="relative overflow-hidden rounded-2xl p-6 text-white shadow-lg md:p-8"
+          style={{
+            background: "linear-gradient(135deg, #2e1c2e 0%, #3a2046 50%, #3c22a9 100%)",
+          }}
+        >
+          <div className="mx-auto max-w-2xl space-y-4 text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFA6CC]/60 bg-[#3A2046] px-3 py-1 text-xs font-bold text-[#FFA6CC]">
+              <Gift className="h-3.5 w-3.5" />
+              Bonus dla uczestników Trasy 2027
+            </span>
+            <h3 className="text-2xl font-bold md:text-3xl">
+              Odbierz Gifty i Kody od Partnerów Trasy 2027
+            </h3>
+            <p className="text-sm leading-relaxed text-[#EDE3F0]">
+              Załóż darmowe konto na Platformie Liderzy Jutra (16+) lub zaloguj się, aby odsłonić
+              vouchery i bonusy m.in. od Calmsie, Founders Path, Kogito Ventures, SuperMemo i
+              TeenBond — całkowicie oddzielnie od anonimowej ankiety.
             </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Button
+                asChild
+                className="h-11 rounded-xl bg-[#6C5CFF] px-5 text-sm font-semibold normal-case tracking-normal text-white hover:bg-[#5848E8]"
+              >
+                <Link to={`/gifty${cityQuery}`}>
+                  <Gift className="mr-2 h-4 w-4 text-[#FFA6CC]" />
+                  Odbierz gifty i kody partnerów
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="secondary"
+                className="h-11 rounded-xl border border-[#FFA6CC]/60 bg-white px-5 text-sm font-semibold normal-case tracking-normal text-[#2E1C2E] hover:bg-[#FAF6FA]"
+              >
+                <Link to={`/auth/register${cityQuery}`}>
+                  <UserPlus className="mr-2 h-4 w-4 text-[#6C5CFF]" />
+                  Załóż darmowe konto (16+)
+                </Link>
+              </Button>
+              <Button
+                type="button"
+                onClick={onViewLiveResults}
+                className="h-11 rounded-xl border border-[#FFA6CC]/50 bg-[#241628] px-5 text-sm font-semibold normal-case tracking-normal text-[#FFFFFF] hover:bg-[#3A2046]"
+              >
+                <BarChart3 className="mr-2 h-4 w-4 text-[#FFA6CC]" />
+                Zobacz wyniki Twojego miasta na żywo
+              </Button>
+            </div>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAnswers({});
+                  setStepIndex(0);
+                  setIsCompleted(false);
+                }}
+                className="text-xs font-semibold text-[#FFD2E6] underline-offset-4 hover:underline"
+              >
+                Wypełnij kolejną ankietę
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Button
-              type="button"
-              onClick={onViewLiveResults}
-              className="h-11 rounded-xl bg-[#6C5CFF] px-5 text-sm font-semibold normal-case tracking-normal text-white hover:bg-[#5848E8]"
-            >
-              <BarChart3 className="mr-2 h-4 w-4" />
-              Zobacz wyniki na żywo
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                setAnswers({});
-                setStepIndex(0);
-                setIsCompleted(false);
-              }}
-              className="h-11 rounded-xl border-[#DFD1E4] px-5 text-sm font-semibold normal-case tracking-normal text-[#2E1C2E]"
-            >
-              Wypełnij kolejną ankietę
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+        </section>
+      </div>
     );
   }
 

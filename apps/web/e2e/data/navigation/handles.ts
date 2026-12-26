@@ -21,6 +21,7 @@ export const NAVIGATION_HANDLES = {
   PORTFOLIO_LINK: "navigation-portfolio-link",
   TRASA_LINK: "navigation-trasa-link",
   TRASA_SURVEY_LINK: "navigation-trasa-survey-link",
+  PARTNER_GIFTS_LINK: "navigation-partner-gifts-link",
   PLATFORM_STATS_LINK: "navigation-platform-stats-link",
   LEADERBOARDS_LINK: "navigation-leaderboards-link",
   FORUM_LINK: "navigation-forum-link",

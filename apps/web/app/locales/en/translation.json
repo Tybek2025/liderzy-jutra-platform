@@ -1324,7 +1324,8 @@
     "projects": "Project Studio",
     "trasa": "2027 Tour",
     "trasaSurvey": "Survey & QR",
-    "platformStats": "Live Stats"
+    "platformStats": "Live Stats",
+    "partnerGifts": "Partner Gifts"
   },
   "microsoftCalendar": {
     "title": "Microsoft Calendar",
@@ -5996,7 +5997,8 @@
     "parentalConsent": "Parental Consent Generator (<16) & Trust Zone",
     "trasa": "Liderzy Jutra 2027 Tour",
     "trasaSurvey": "Youth Survey & Live Results",
-    "platformStats": "Live Platform Stats"
+    "platformStats": "Live Platform Stats",
+    "partnerGifts": "Partner Gifts & Codes"
   },
   "learningPathsView": {
     "hero": {
@@ -10909,6 +10911,9 @@
   },
   "trasaSurvey": {
     "prevQuote": "Previous quote",
-    "nextQuote": "Next quote"
+    "nextQuote": "Next quote",
+    "prevQuestion": "Previous question",
+    "selectQuestion": "Select closed question",
+    "nextQuestion": "Next question"
   }
 }

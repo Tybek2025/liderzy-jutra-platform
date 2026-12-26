@@ -35,6 +35,7 @@ export {
   Building,
   Compass,
   FolderKanban,
+  Gift,
   MailWarning,
   MapPin,
   MessageSquareText,

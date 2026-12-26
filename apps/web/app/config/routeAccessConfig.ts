@@ -163,6 +163,7 @@ export const routeAccessConfig = createRouteConfig({
   portfolio: PUBLIC,
   trasa: PUBLIC,
   badanie: PUBLIC,
+  gifty: PUBLIC,
   statystyki: PUBLIC,
   calendar: CALENDAR_READ_ACCESS,
   "live-training/:id": LIVE_TRAINING_READ_ACCESS,

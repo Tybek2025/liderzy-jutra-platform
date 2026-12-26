@@ -42,7 +42,7 @@ export function TeenQuickDock() {
         defaultValue: "Szybka nawigacja mobilna Liderzy Jutra",
       })}
       data-testid="teen-quick-dock"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#2E1C2E]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#4B3452] bg-[#2E1C2E] pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(46,28,46,0.35)] md:hidden print:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-5 px-1.5 py-1.5">
         {DOCK_ITEMS.map((item) => {
@@ -57,20 +57,20 @@ export function TeenQuickDock() {
               className={cn(
                 "relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-semibold tracking-tight transition",
                 isActive
-                  ? "bg-white/10 text-[#FFA6CC] shadow-[0_0_16px_rgba(108,92,255,0.35)]"
-                  : "text-white/75 hover:bg-white/5 hover:text-white",
+                  ? "bg-[#6C5CFF] text-[#FFFFFF] shadow-[0_0_16px_rgba(108,92,255,0.45)]"
+                  : "text-[#E8DCF0] hover:bg-[#3E2845] hover:text-[#FFFFFF]",
               )}
             >
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0.5 h-0.5 w-6 rounded-full bg-gradient-to-r from-[#6C5CFF] to-[#FFA6CC]"
+                  className="absolute top-0.5 h-0.5 w-6 rounded-full bg-[#FFA6CC]"
                 />
               )}
               <IconComponent
                 className={cn(
                   "size-4 shrink-0 transition",
-                  isActive ? "text-[#FFA6CC]" : "text-white/80",
+                  isActive ? "text-[#FFFFFF]" : "text-[#E8DCF0]",
                 )}
               />
               <span className="truncate leading-none">{item.label}</span>
