@@ -289,10 +289,10 @@ export default function MentoringPage() {
   return (
     <PageWrapper
       breadcrumbs={breadcrumbs}
-      className="min-h-screen bg-[#FAF6FA]"
-      wrapperClassName="bg-[#FAF6FA]"
+      wrapperClassName="min-h-full bg-[#FAF6FA]"
+      className="mx-auto max-w-7xl space-y-6 pb-10"
     >
-      <div className="mx-auto max-w-7xl space-y-6 pb-10">
+      <div className="space-y-6">
         {/* Toast-like inline feedback banner */}
         {notice && (
           <div

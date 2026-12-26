@@ -249,7 +249,7 @@ export function CommandQuickJump({ hideTrigger = false }: CommandQuickJumpProps)
           aria-label={t("youthUx.quickJump.triggerAria", {
             defaultValue: "Otwórz szybkie wyszukiwanie (Ctrl+K)",
           })}
-          className="fixed bottom-5 right-5 z-30 hidden items-center gap-2 rounded-full border border-[#6C5CFF]/35 bg-[#2E1C2E]/95 px-3.5 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-[#FFA6CC]/60 hover:bg-[#3A2046] md:flex print:hidden"
+          className="fixed bottom-4 right-4 z-30 hidden items-center gap-2 rounded-full border border-[#6C5CFF]/35 bg-[#2E1C2E]/95 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-[#FFA6CC]/60 hover:bg-[#3A2046] md:flex print:hidden"
         >
           <Search className="size-3.5 text-[#FFA6CC]" />
           <span>Szybki skok</span>

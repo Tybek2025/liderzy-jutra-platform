@@ -111,7 +111,7 @@ export default function ParentalConsentPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
               to="/auth/login"
-              className="inline-flex items-center rounded-2xl bg-white/95 px-4 py-2 shadow-sm transition hover:bg-white"
+              className="inline-flex items-center rounded-xl bg-white px-3.5 py-2 shadow-sm transition hover:bg-[#FAF6FA]"
             >
               <PlatformLogo className="h-9 w-auto" />
             </Link>
@@ -130,7 +130,7 @@ export default function ParentalConsentPage() {
               <Button
                 asChild
                 size="sm"
-                className="bg-white normal-case tracking-normal text-[#2E1C2E] hover:bg-white/90"
+                className="bg-white normal-case tracking-normal text-[#2E1C2E] hover:bg-[#FAF6FA]"
               >
                 <Link to="/auth/register">
                   <ArrowLeft className="mr-1.5 size-4" />

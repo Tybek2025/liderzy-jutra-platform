@@ -186,7 +186,7 @@ export default function RegisterPage() {
         />
       )}
       <FormProvider {...methods}>
-        <div className="relative min-h-screen flex items-center justify-center">
+        <div className="relative min-h-screen overflow-x-hidden flex items-center justify-center">
           <div className="flex items-start justify-center px-4 py-6">
             <Card className="w-full max-w-md" data-testid={REGISTER_PAGE_HANDLES.PAGE}>
               <CardHeader>
@@ -314,9 +314,9 @@ export default function RegisterPage() {
                     <PasswordValidationDisplay fieldName="password" />
                   </div>
 
-                  {registrationForm?.fields.length && (
+                  {Boolean(registrationForm?.fields.length) && (
                     <div className="grid gap-2">
-                      {registrationForm.fields.map((field) => {
+                      {registrationForm?.fields.map((field) => {
                         const fieldError = errors.formAnswers?.[field.id]?.message;
 
                         return (

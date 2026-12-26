@@ -87,9 +87,9 @@ export function CookieConsentBanner() {
         defaultValue: "Informacja o plikach cookies i prywatności",
       })}
       data-testid="cookie-consent-banner"
-      className="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-4"
+      className="fixed inset-x-0 bottom-0 z-40 p-3 sm:p-4"
     >
-      <div className="mx-auto flex max-w-4xl flex-col gap-3 rounded-2xl border border-[#6C5CFF]/30 bg-white/95 p-4 text-[#2E1C2E] shadow-xl backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+      <div className="mx-auto flex max-w-4xl flex-col gap-3 rounded-2xl border border-[#2E1C2E]/15 bg-white p-4 text-[#2E1C2E] shadow-2xl sm:flex-row sm:items-center sm:justify-between sm:gap-5">
         <div className="flex items-start gap-3">
           <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#2E1C2E] text-[#FFA6CC]">
             <Cookie className="size-4" />

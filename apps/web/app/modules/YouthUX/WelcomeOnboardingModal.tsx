@@ -1,10 +1,12 @@
 import { useLocation, useNavigate } from "@remix-run/react";
-import { Award, Mic, Rocket, Sparkles, Users } from "lucide-react";
+import { Award, Mic, Rocket, Sparkles, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -90,6 +92,7 @@ function markWelcomeSeen(goalId?: WelcomeGoalId): void {
 export function WelcomeOnboardingModal() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const hidden = shouldHideYouthUx(pathname);
@@ -133,16 +136,21 @@ export function WelcomeOnboardingModal() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="max-w-xl gap-0 overflow-hidden border-[#6C5CFF]/25 bg-white p-0 shadow-2xl"
+        noCloseButton
+        className="z-50 max-w-xl gap-0 overflow-hidden border-[#6C5CFF]/25 bg-white p-0 shadow-2xl"
         data-testid="welcome-onboarding-modal"
       >
         <div
-          className="px-6 py-5 text-white"
+          className="relative px-6 py-5 pr-12 text-white"
           style={{
             background:
               "radial-gradient(circle at 88% 20%, rgba(255, 166, 204, 0.28) 0%, transparent 45%), linear-gradient(135deg, #2e1c2e 0%, #3a2046 50%, #3c22a9 100%)",
           }}
         >
+          <DialogClose className="absolute right-4 top-4 rounded-lg p-1.5 text-white transition hover:bg-[#FFFFFF]/15 focus:outline-none focus:ring-2 focus:ring-[#FFA6CC]">
+            <X className="size-4" />
+            <span className="sr-only">{t("common.button.close")}</span>
+          </DialogClose>
           <DialogHeader className="text-left">
             <span className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#FFE8F2]">
               <Sparkles className="size-3.5 text-[#FFA6CC]" />

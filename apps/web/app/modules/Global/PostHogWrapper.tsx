@@ -8,6 +8,12 @@ interface PostHogWrapperProps {
 }
 
 export function PostHogWrapper({ children }: PostHogWrapperProps) {
+  const apiKey = import.meta.env.VITE_POSTHOG_KEY?.trim();
+
+  if (!apiKey) {
+    return <>{children}</>;
+  }
+
   const posthogOptions: Partial<PostHogConfig> = {
     api_host: import.meta.env.VITE_POSTHOG_HOST || "https://eu.i.posthog.com",
     capture_pageleave: true,
@@ -15,7 +21,7 @@ export function PostHogWrapper({ children }: PostHogWrapperProps) {
   };
 
   return (
-    <PostHogProvider apiKey={import.meta.env.VITE_POSTHOG_KEY} options={posthogOptions}>
+    <PostHogProvider apiKey={apiKey} options={posthogOptions}>
       {children}
     </PostHogProvider>
   );
