@@ -125,7 +125,7 @@ export const PARTNER_GIFTS: readonly PartnerGiftItem[] = [
     redeemLabel: "Otwórz SuperMemo",
     isExternal: true,
     steps: [
-      "Skopiuj kod TRASA-SUPERMEMO-2027.",
+      "Skopiuj swój indywidualny kod promocyjny wyświetlony powyżej.",
       "Przejdź na supermemo.com/pl i utwórz lub zaloguj się na swoje konto.",
       "Aktywuj voucher w zakładce realizacji kodów.",
     ],

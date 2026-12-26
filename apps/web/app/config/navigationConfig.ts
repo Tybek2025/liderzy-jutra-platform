@@ -237,12 +237,6 @@ export const getNavigationConfig = (
           iconName: "QrCode",
           testId: NAVIGATION_HANDLES.TRASA_SURVEY_LINK,
         },
-        {
-          label: t("navigationSideBar.platformStats"),
-          path: "statystyki",
-          iconName: "Activity",
-          testId: NAVIGATION_HANDLES.PLATFORM_STATS_LINK,
-        },
       ],
     },
     ...aiGroups,
@@ -308,6 +302,13 @@ export const getNavigationConfig = (
       testId: NAVIGATION_HANDLES.MANAGE_TOGGLE,
       // Each item carries its route's requirement; the section shows when any item is visible.
       items: [
+        {
+          label: t("navigationSideBar.adminTrasaHub"),
+          path: "admin/trasa-hub",
+          iconName: "QrCode",
+          testId: NAVIGATION_HANDLES.ADMIN_TRASA_HUB_LINK,
+          accessRequirement: routeAccessConfig["admin/trasa-hub"],
+        },
         {
           label: t("navigationSideBar.users"),
           path: "admin/users",

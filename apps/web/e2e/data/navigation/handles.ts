@@ -38,6 +38,7 @@ export const NAVIGATION_HANDLES = {
   OVERSIGHT_TOGGLE: "navigation-oversight-toggle",
   ADMIN_LEARNING_PATHS_LINK: "navigation-admin-learning-paths-link",
   USERS_LINK: "navigation-users-link",
+  ADMIN_TRASA_HUB_LINK: "navigation-admin-trasa-hub-link",
   AUTOMATIONS_LINK: "navigation-automations",
   GROUPS_LINK: "navigation-groups-link",
   CATEGORIES_LINK: "navigation-categories-link",

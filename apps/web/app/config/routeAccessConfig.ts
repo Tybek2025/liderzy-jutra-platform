@@ -210,6 +210,7 @@ export const routeAccessConfig = createRouteConfig({
   },
   "admin/development-paths/:id": LEARNING_PATH_ADMIN_ACCESS,
   "admin/users/*": USER_MANAGEMENT_ACCESS,
+  "admin/trasa-hub": USER_MANAGEMENT_ACCESS,
   "admin/automations": {
     anyOf: [
       PERMISSIONS.AUTOMATION_MANAGE,

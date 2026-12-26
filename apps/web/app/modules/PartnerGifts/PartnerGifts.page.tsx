@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "@remix-run/react";
 import {
   ArrowRight,
+  Award,
   Check,
   CheckCircle2,
   ClipboardList,
@@ -8,6 +9,8 @@ import {
   ExternalLink,
   Gift,
   Lock,
+  MapPin,
+  QrCode,
   ShieldCheck,
   Sparkles,
   Unlock,
@@ -27,6 +30,14 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
+import {
+  claimTrasaBadge,
+  clearPendingTrasaClaim,
+  fetchMyTrasaBadges,
+  readPendingTrasaClaim,
+  savePendingTrasaClaim,
+  type UserTrasaBadgeItem,
+} from "~/modules/TrasaSurvey/survey.data";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import {
@@ -48,6 +59,7 @@ export default function PartnerGiftsPage() {
   const [searchParams] = useSearchParams();
 
   const citySlug = searchParams.get("miasto");
+  const claimParam = searchParams.get("claim");
   const cityName = resolveCityDisplayName(citySlug);
 
   const [categoryFilter, setCategoryFilter] = useState<PartnerGiftCategory>("Wszystkie");
@@ -55,11 +67,50 @@ export default function PartnerGiftsPage() {
   const [hydrated, setHydrated] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [userBadges, setUserBadges] = useState<UserTrasaBadgeItem[]>([]);
+  const [hasPendingClaim, setHasPendingClaim] = useState(false);
 
   useEffect(() => {
     setClaimedIds(readClaimedGiftIds());
+    if (claimParam && claimParam.length >= 16) {
+      savePendingTrasaClaim({ token: claimParam, city: citySlug || "cala-polska" });
+    }
+    setHasPendingClaim(Boolean(claimParam || readPendingTrasaClaim()));
     setHydrated(true);
-  }, []);
+  }, [claimParam, citySlug]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let active = true;
+
+    const syncBadges = async () => {
+      const pending = readPendingTrasaClaim();
+      const tokenToClaim = claimParam || pending?.token;
+
+      if (tokenToClaim && tokenToClaim.length >= 16) {
+        const res = await claimTrasaBadge(tokenToClaim);
+        if (!active) return;
+        if (res.ok) {
+          clearPendingTrasaClaim();
+          setHasPendingClaim(false);
+          setUserBadges(res.allBadges);
+          const unlockedLabel = resolveCityDisplayName(res.badge.city) ?? res.badge.city;
+          setNotice(
+            `Odblokowano unikalną odznakę konferencyjną: Trasa Liderów Jutra 2027 — ${unlockedLabel}!`,
+          );
+          return;
+        }
+      }
+
+      const existing = await fetchMyTrasaBadges();
+      if (active) setUserBadges(existing);
+    };
+
+    void syncBadges();
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, claimParam]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -215,6 +266,97 @@ export default function PartnerGiftsPage() {
           </div>
         </div>
       </section>
+
+      {/* Unique Conference City Badge Section (unlocked ONLY via QR + anonymous survey + login) */}
+      <Card className="border-[#E9DDF0] bg-white shadow-sm">
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="flex items-center gap-2 text-lg font-bold text-[#2E1C2E]">
+                <Award className="size-5 text-[#6C5CFF]" />
+                Unikalna Odznaka Uczestnika Konferencji (Trasa 2027)
+              </CardTitle>
+              <CardDescription className="mt-0.5 text-sm text-[#5D4A62]">
+                Odblokowywana wyłącznie po zeskanowaniu kodu QR na konferencji w danym mieście,
+                wypełnieniu 100% anonimowej ankiety i zalogowaniu się na swoje konto.
+              </CardDescription>
+            </div>
+            <Badge className="bg-[#2E1C2E] text-xs font-semibold text-[#FFA6CC] hover:bg-[#2E1C2E]">
+              {userBadges.length > 0
+                ? `Zdobyte odznaki miast: ${userBadges.length}`
+                : hasPendingClaim
+                  ? "Czeka na zalogowanie"
+                  : "Dostępna po QR z konferencji"}
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {userBadges.length > 0 ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {userBadges.map((badge) => {
+                const label = resolveCityDisplayName(badge.city) ?? badge.city;
+                return (
+                  <div
+                    key={badge.city}
+                    className="flex items-center gap-3 rounded-2xl border border-[#6C5CFF]/40 p-4 text-white shadow-md"
+                    style={{
+                      background:
+                        "linear-gradient(135deg, #2E1C2E 0%, #3A2046 55%, #3C22A9 100%)",
+                    }}
+                  >
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#FFA6CC] text-[#2E1C2E]">
+                      <MapPin className="size-5" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFA6CC]">
+                        Uczestnik Trasy 2027
+                      </p>
+                      <p className="truncate text-base font-extrabold text-white">{label}</p>
+                      <p className="text-[11px] text-[#D9C7E3]">
+                        Przypisano do konta ·{" "}
+                        {new Date(badge.claimedAt).toLocaleDateString("pl-PL")}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3 rounded-xl border border-dashed border-[#D8C7E2] bg-[#FAF6FA] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2E1C2E] text-[#FFA6CC]">
+                  <QrCode className="size-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-[#2E1C2E]">
+                    {hasPendingClaim
+                      ? "Twoja unikalna odznaka miasta czeka na przypisanie do konta!"
+                      : "Jeszcze nie masz unikalnej odznaki konferencyjnej"}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#5D4A62]">
+                    {hasPendingClaim
+                      ? "Zaloguj się lub załóż darmowe konto poniżej — odznaka od razu zapisze się na Twoim profilu."
+                      : "Zeskanuj kod QR na konferencji w swoim mieście i wypełnij anonimową ankietę, aby odblokować unikalną odznakę miasta."}
+                  </p>
+                </div>
+              </div>
+              {!hasPendingClaim && (
+                <Button
+                  asChild
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0 gap-1.5 border-[#6C5CFF] bg-white normal-case tracking-normal text-[#2E1C2E] hover:bg-[#FAF6FA]"
+                >
+                  <Link to="/badanie">
+                    Przejdź do ankiety QR
+                    <ArrowRight className="size-3.5 text-[#6C5CFF]" />
+                  </Link>
+                </Button>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Auth Gate Banner when NOT logged in */}
       {!isAuthenticated && (

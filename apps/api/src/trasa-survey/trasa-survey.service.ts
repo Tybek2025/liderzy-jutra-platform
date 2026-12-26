@@ -1,3 +1,5 @@
+import { randomBytes } from "crypto";
+
 import { BadRequestException, Inject, Injectable, Logger } from "@nestjs/common";
 import { sql } from "drizzle-orm";
 
@@ -20,7 +22,18 @@ export interface PlatformPulse {
   surveyResponsesTotal: number;
   surveyResponsesToday: number;
   surveyCitiesCount: number;
+  unlockedBadgesTotal: number;
   updatedAt: string;
+}
+
+export interface UserTrasaBadge {
+  city: string;
+  claimedAt: string;
+}
+
+export interface ClaimTrasaBadgeResult {
+  badge: UserTrasaBadge;
+  allBadges: UserTrasaBadge[];
 }
 
 export interface SubmitTrasaSurveyPayload {
@@ -34,6 +47,7 @@ export interface SubmitTrasaSurveyResult {
   id: string;
   city: string;
   createdAt: string;
+  claimToken: string;
 }
 
 export interface SurveyCityCount {
@@ -274,6 +288,27 @@ export class TrasaSurveyService implements OnModuleInit {
       await this.dbAdmin.execute(sql`
         CREATE INDEX IF NOT EXISTS idx_trasa_survey_created_at ON trasa_survey_responses (created_at DESC)
       `);
+      await this.dbAdmin.execute(sql`
+        CREATE TABLE IF NOT EXISTS trasa_badge_claims (
+          token TEXT PRIMARY KEY,
+          city TEXT NOT NULL,
+          claimed_by_user_id UUID,
+          claimed_at TIMESTAMPTZ,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      await this.dbAdmin.execute(sql`
+        CREATE TABLE IF NOT EXISTS user_trasa_badges (
+          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id UUID NOT NULL,
+          city TEXT NOT NULL,
+          claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          UNIQUE (user_id, city)
+        )
+      `);
+      await this.dbAdmin.execute(sql`
+        CREATE INDEX IF NOT EXISTS idx_user_trasa_badges_user ON user_trasa_badges (user_id)
+      `);
       this.tableReady = true;
       return true;
     } catch (error) {
@@ -300,6 +335,7 @@ export class TrasaSurveyService implements OnModuleInit {
     let surveyResponsesTotal = 0;
     let surveyResponsesToday = 0;
     let surveyCitiesCount = 0;
+    let unlockedBadgesTotal = 0;
 
     try {
       const activityResult = await this.dbAdmin.execute(sql`
@@ -423,6 +459,13 @@ export class TrasaSurveyService implements OnModuleInit {
         surveyResponsesToday = toInt(row.today_responses);
         surveyCitiesCount = toInt(row.cities_count);
       }
+      const badgeResult = await this.dbAdmin.execute(sql`
+        SELECT COUNT(*)::int AS total_badges FROM user_trasa_badges
+      `);
+      const badgeRow = extractRows(badgeResult)[0];
+      if (badgeRow) {
+        unlockedBadgesTotal = toInt(badgeRow.total_badges);
+      }
     } catch (error) {
       this.logger.warn(
         `Platform pulse survey query failed: ${error instanceof Error ? error.message : String(error)}`,
@@ -443,6 +486,7 @@ export class TrasaSurveyService implements OnModuleInit {
       surveyResponsesTotal,
       surveyResponsesToday,
       surveyCitiesCount,
+      unlockedBadgesTotal,
       updatedAt: new Date().toISOString(),
     };
   }
@@ -488,11 +532,92 @@ export class TrasaSurveyService implements OnModuleInit {
       throw new BadRequestException("Could not save survey response.");
     }
 
+    const savedCity = typeof row.city === "string" ? row.city : city;
+    // Generate an anonymous single-use claim token completely unlinked from trasa_survey_responses (Art. 25 RODO).
+    const claimToken = randomBytes(16).toString("hex");
+    await this.dbAdmin.execute(sql`
+      INSERT INTO trasa_badge_claims (token, city)
+      VALUES (${claimToken}, ${savedCity})
+    `);
+
     return {
       id: typeof row.id === "string" ? row.id : String(row.id ?? ""),
-      city: typeof row.city === "string" ? row.city : city,
+      city: savedCity,
       createdAt: toIsoString(row.created_at),
+      claimToken,
     };
+  }
+
+  async claimBadge(userId: string, payload: unknown): Promise<ClaimTrasaBadgeResult> {
+    if (!isPlainObject(payload) || typeof payload.token !== "string") {
+      throw new BadRequestException("Claim token is required.");
+    }
+
+    const token = payload.token.trim();
+    if (token.length < 16 || token.length > 128) {
+      throw new BadRequestException("Invalid claim token.");
+    }
+
+    await this.ensureTable();
+
+    const claimLookup = await this.dbAdmin.execute(sql`
+      SELECT token, city, claimed_by_user_id, claimed_at
+      FROM trasa_badge_claims
+      WHERE token = ${token}
+      LIMIT 1
+    `);
+
+    const claimRow = extractRows(claimLookup)[0];
+    if (!claimRow) {
+      throw new BadRequestException("Nieprawidłowy lub wygasły kod odznaki.");
+    }
+
+    const existingOwner =
+      typeof claimRow.claimed_by_user_id === "string" ? claimRow.claimed_by_user_id : null;
+    if (existingOwner && existingOwner !== userId) {
+      throw new BadRequestException("Ten kod odznaki został już wykorzystany przez inne konto.");
+    }
+
+    const city = typeof claimRow.city === "string" ? claimRow.city : "cala-polska";
+
+    await this.dbAdmin.execute(sql`
+      UPDATE trasa_badge_claims
+      SET claimed_by_user_id = ${userId}::uuid, claimed_at = COALESCE(claimed_at, NOW())
+      WHERE token = ${token}
+    `);
+
+    const badgeUpsert = await this.dbAdmin.execute(sql`
+      INSERT INTO user_trasa_badges (user_id, city)
+      VALUES (${userId}::uuid, ${city})
+      ON CONFLICT (user_id, city)
+      DO UPDATE SET claimed_at = user_trasa_badges.claimed_at
+      RETURNING city, claimed_at
+    `);
+
+    const badgeRow = extractRows(badgeUpsert)[0];
+    const badge: UserTrasaBadge = {
+      city: typeof badgeRow?.city === "string" ? badgeRow.city : city,
+      claimedAt: toIsoString(badgeRow?.claimed_at),
+    };
+
+    const allBadges = await this.getUserBadges(userId);
+    return { badge, allBadges };
+  }
+
+  async getUserBadges(userId: string): Promise<UserTrasaBadge[]> {
+    await this.ensureTable();
+
+    const result = await this.dbAdmin.execute(sql`
+      SELECT city, claimed_at
+      FROM user_trasa_badges
+      WHERE user_id = ${userId}::uuid
+      ORDER BY claimed_at DESC
+    `);
+
+    return extractRows(result).map((row) => ({
+      city: typeof row.city === "string" ? row.city : "cala-polska",
+      claimedAt: toIsoString(row.claimed_at),
+    }));
   }
 
   async getSummary(city?: string): Promise<TrasaSurveySummary> {

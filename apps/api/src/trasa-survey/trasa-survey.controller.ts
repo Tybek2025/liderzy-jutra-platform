@@ -1,15 +1,19 @@
 import { Body, Controller, Get, Post, Query, Res } from "@nestjs/common";
 
 import { Public } from "src/common/decorators/public.decorator";
+import { CurrentUser } from "src/common/decorators/user.decorator";
 
 import { TrasaSurveyService } from "./trasa-survey.service";
 
 import type {
+  ClaimTrasaBadgeResult,
   PlatformPulse,
   SubmitTrasaSurveyResult,
   TrasaSurveySummary,
+  UserTrasaBadge,
 } from "./trasa-survey.service";
 import type { Response } from "express";
+import type { UUIDType } from "src/common";
 
 @Controller("trasa-survey")
 export class TrasaSurveyController {
@@ -27,6 +31,23 @@ export class TrasaSurveyController {
   async submitResponse(@Body() body: unknown): Promise<{ data: SubmitTrasaSurveyResult }> {
     const data = await this.trasaSurveyService.submitResponse(body);
     return { data };
+  }
+
+  @Post("claim-badge")
+  async claimBadge(
+    @CurrentUser("userId") userId: UUIDType,
+    @Body() body: unknown,
+  ): Promise<{ data: ClaimTrasaBadgeResult }> {
+    const data = await this.trasaSurveyService.claimBadge(userId, body);
+    return { data };
+  }
+
+  @Get("my-badges")
+  async getMyBadges(
+    @CurrentUser("userId") userId: UUIDType,
+  ): Promise<{ data: { badges: UserTrasaBadge[] } }> {
+    const badges = await this.trasaSurveyService.getUserBadges(userId);
+    return { data: { badges } };
   }
 
   @Public()

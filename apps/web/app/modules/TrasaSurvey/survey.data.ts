@@ -602,9 +602,54 @@ export function getSurveyExportUrl(format: "csv" | "json", city: string): string
   return `/api/trasa-survey/export?${params.toString()}`;
 }
 
+export interface PendingTrasaClaim {
+  token: string;
+  city: string;
+}
+
+export interface UserTrasaBadgeItem {
+  city: string;
+  claimedAt: string;
+}
+
+export const PENDING_TRASA_CLAIM_KEY = "lj_pending_trasa_claim_v1";
+
+export function savePendingTrasaClaim(claim: PendingTrasaClaim): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PENDING_TRASA_CLAIM_KEY, JSON.stringify(claim));
+  } catch {
+    // Ignore storage errors in restricted browsing modes.
+  }
+}
+
+export function readPendingTrasaClaim(): PendingTrasaClaim | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(PENDING_TRASA_CLAIM_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingTrasaClaim>;
+    if (typeof parsed.token === "string" && parsed.token.length >= 16 && typeof parsed.city === "string") {
+      return { token: parsed.token, city: parsed.city };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingTrasaClaim(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(PENDING_TRASA_CLAIM_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
 export async function submitSurveyResponse(
   payload: SurveySubmitPayload,
-): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+): Promise<{ ok: true; id: string; claimToken: string } | { ok: false; error: string }> {
   try {
     const response = await fetch("/api/trasa-survey/responses", {
       method: "POST",
@@ -614,13 +659,56 @@ export async function submitSurveyResponse(
     if (!response.ok) {
       return { ok: false, error: "Nie udało się zapisać odpowiedzi. Spróbuj ponownie za chwilę." };
     }
-    const json = (await response.json()) as { data?: { id?: string } };
-    return { ok: true, id: json.data?.id ?? "ok" };
+    const json = (await response.json()) as { data?: { id?: string; claimToken?: string } };
+    return {
+      ok: true,
+      id: json.data?.id ?? "ok",
+      claimToken: json.data?.claimToken ?? "",
+    };
   } catch {
     return {
       ok: false,
       error: "Brak połączenia z serwerem ankiety. Sprawdź internet i spróbuj ponownie.",
     };
+  }
+}
+
+export async function claimTrasaBadge(
+  token: string,
+): Promise<{ ok: true; badge: UserTrasaBadgeItem; allBadges: UserTrasaBadgeItem[] } | { ok: false; error: string }> {
+  try {
+    const response = await fetch("/api/trasa-survey/claim-badge", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    if (!response.ok) {
+      return { ok: false, error: "Nie udało się przypisać odznaki do konta." };
+    }
+    const json = (await response.json()) as {
+      data?: { badge: UserTrasaBadgeItem; allBadges: UserTrasaBadgeItem[] };
+    };
+    if (!json.data?.badge) {
+      return { ok: false, error: "Nieprawidłowa odpowiedź serwera." };
+    }
+    return { ok: true, badge: json.data.badge, allBadges: json.data.allBadges ?? [json.data.badge] };
+  } catch {
+    return { ok: false, error: "Błąd sieci podczas odbierania odznaki." };
+  }
+}
+
+export async function fetchMyTrasaBadges(): Promise<UserTrasaBadgeItem[]> {
+  try {
+    const response = await fetch("/api/trasa-survey/my-badges", {
+      credentials: "include",
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) return [];
+    const json = (await response.json()) as { data?: { badges?: UserTrasaBadgeItem[] } };
+    return Array.isArray(json.data?.badges) ? json.data.badges : [];
+  } catch {
+    return [];
   }
 }
 

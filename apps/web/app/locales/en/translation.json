@@ -1328,7 +1328,8 @@
     "partnerGifts": "Partner Gifts",
     "startGuide": "How it works",
     "growthToolsGroup": "Growth Tools",
-    "trasaGroup": "2027 Tour & Survey"
+    "trasaGroup": "2027 Tour & Survey",
+    "adminTrasaHub": "2027 Tour Command Center"
   },
   "microsoftCalendar": {
     "title": "Microsoft Calendar",
@@ -6002,7 +6003,8 @@
     "trasaSurvey": "Youth Survey & Live Results",
     "platformStats": "Live Platform Stats",
     "partnerGifts": "Partner Gifts & Codes",
-    "startGuide": "How it works – Start Guide"
+    "startGuide": "How it works – Start Guide",
+    "adminTrasaHub": "2027 Tour Command Center (Admin)"
   },
   "learningPathsView": {
     "hero": {

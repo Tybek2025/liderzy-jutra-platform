@@ -121,6 +121,7 @@ export const routes: (
           route("beta-courses/:id", "modules/Admin/EditCourse/EditCourse.tsx");
           route("beta-courses/:id/authoring", "modules/CourseAuthoring/CourseAuthoring.page.tsx");
           route("users", "modules/Admin/Users/Users.page.tsx");
+          route("trasa-hub", "modules/Admin/TrasaHub/AdminTrasaHub.page.tsx");
           route("automations", "modules/Admin/Automations/AutomationsWorkspace.page.tsx");
           route("automations/new", "modules/Admin/Automations/AutomationEditor.page.tsx", {
             id: "automation-new",

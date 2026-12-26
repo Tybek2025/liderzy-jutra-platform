@@ -25,6 +25,8 @@ import {
   SCHOOL_TYPES,
   SURVEY_SECTIONS,
   TOUR_CITIES,
+  getCityLabel,
+  savePendingTrasaClaim,
   submitSurveyResponse,
 } from "../survey.data";
 
@@ -51,6 +53,7 @@ export function SurveyFormWizard({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [earnedClaimToken, setEarnedClaimToken] = useState<string>("");
 
   const section = SURVEY_SECTIONS[stepIndex];
   const progressPercent = useMemo(
@@ -96,12 +99,20 @@ export function SurveyFormWizard({
       setSubmitError(result.error);
       return;
     }
+    if (result.claimToken) {
+      savePendingTrasaClaim({ token: result.claimToken, city });
+      setEarnedClaimToken(result.claimToken);
+    }
     setIsCompleted(true);
     onSubmitted();
   };
 
   if (isCompleted) {
-    const cityQuery = city ? `?miasto=${encodeURIComponent(city)}` : "";
+    const cityLabel = getCityLabel(city);
+    const params = new URLSearchParams();
+    if (city) params.set("miasto", city);
+    if (earnedClaimToken) params.set("claim", earnedClaimToken);
+    const querySuffix = params.toString() ? `?${params.toString()}` : "";
     return (
       <div className="space-y-5">
         <Card className="border-emerald-200 bg-white shadow-md">
@@ -136,24 +147,25 @@ export function SurveyFormWizard({
           <div className="mx-auto max-w-2xl space-y-4 text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFA6CC]/60 bg-[#3A2046] px-3 py-1 text-xs font-bold text-[#FFA6CC]">
               <Gift className="h-3.5 w-3.5" />
-              Bonus dla uczestników Trasy 2027
+              Odblokowano pakiet uczestnika: {cityLabel}
             </span>
             <h3 className="text-2xl font-bold md:text-3xl">
-              Odbierz Gifty i Kody od Partnerów Trasy 2027
+              Odbierz unikalną odznakę miasta i Gifty od Partnerów!
             </h3>
             <p className="text-sm leading-relaxed text-[#EDE3F0]">
-              Załóż darmowe konto na Platformie Liderzy Jutra (16+) lub zaloguj się, aby odsłonić
-              vouchery i bonusy m.in. od Calmsie, Founders Path, Kogito Ventures, SuperMemo i
-              TeenBond — całkowicie oddzielnie od anonimowej ankiety.
+              Zaloguj się lub załóż darmowe konto (16+), aby przypisać do swojego konta{" "}
+              <strong>unikalną odznakę konferencyjną „Trasa 2027 — {cityLabel}”</strong> oraz
+              odsłonić kody i bonusy (Calmsie, Founders Path, Kogito Ventures, SuperMemo, TeenBond).
+              Twoja ankieta pozostaje w 100% anonimowa i nie jest łączona z kontem!
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Button
                 asChild
                 className="h-11 rounded-xl bg-[#6C5CFF] px-5 text-sm font-semibold normal-case tracking-normal text-white hover:bg-[#5848E8]"
               >
-                <Link to={`/gifty${cityQuery}`}>
+                <Link to={`/gifty${querySuffix}`}>
                   <Gift className="mr-2 h-4 w-4 text-[#FFA6CC]" />
-                  Odbierz gifty i kody partnerów
+                  Odbierz odznakę i gifty partnerów
                 </Link>
               </Button>
               <Button
@@ -161,7 +173,7 @@ export function SurveyFormWizard({
                 variant="secondary"
                 className="h-11 rounded-xl border border-[#FFA6CC]/60 bg-white px-5 text-sm font-semibold normal-case tracking-normal text-[#2E1C2E] hover:bg-[#FAF6FA]"
               >
-                <Link to={`/auth/register${cityQuery}`}>
+                <Link to={`/auth/register${querySuffix}`}>
                   <UserPlus className="mr-2 h-4 w-4 text-[#6C5CFF]" />
                   Załóż darmowe konto (16+)
                 </Link>

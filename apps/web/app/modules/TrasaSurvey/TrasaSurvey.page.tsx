@@ -1,9 +1,11 @@
-import { useSearchParams } from "@remix-run/react";
-import { BarChart3, ClipboardList, QrCode, Sparkles, Users } from "lucide-react";
+import { Link, useSearchParams } from "@remix-run/react";
+import { PERMISSIONS } from "@repo/shared";
+import { BarChart3, ClipboardList, QrCode, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PageWrapper } from "~/components/PageWrapper";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { usePermissions } from "~/hooks/usePermissions";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { LiveProjectorView } from "./components/LiveProjectorView";
@@ -24,10 +26,14 @@ function parseInitialTab(value: string | null): SurveyTab {
 
 export default function TrasaSurveyPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { hasAccess: isOrganizerAdmin } = usePermissions({
+    required: PERMISSIONS.USER_MANAGE,
+  });
   const cityParam = searchParams.get("miasto") ?? "";
-  const [activeTab, setActiveTab] = useState<SurveyTab>(() =>
-    parseInitialTab(searchParams.get("tab")),
-  );
+  const [activeTab, setActiveTab] = useState<SurveyTab>(() => {
+    const initial = parseInitialTab(searchParams.get("tab"));
+    return initial === "qr" ? "ankieta" : initial;
+  });
   const [totalResponses, setTotalResponses] = useState<number>(0);
 
   useEffect(() => {
@@ -105,12 +111,25 @@ export default function TrasaSurveyPage() {
                 <p className="mt-0.5 text-lg font-bold">{getCityLabel(cityParam)}</p>
               </div>
             )}
+            {isOrganizerAdmin && (
+              <Link
+                to="/admin/trasa-hub"
+                className="inline-flex items-center gap-1.5 self-end rounded-xl border border-[#FFA6CC]/60 bg-[#3A2046] px-4 py-3 text-xs font-bold text-[#FFA6CC] transition hover:bg-[#4B2B5C]"
+              >
+                <ShieldCheck className="size-4" />
+                Panel Organizatora (QR &amp; Eksport)
+              </Link>
+            )}
           </div>
         </div>
       </section>
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-        <TabsList className="grid h-auto w-full grid-cols-1 gap-1.5 rounded-2xl border border-[#E8DCE8] bg-white p-1.5 shadow-sm sm:grid-cols-3">
+        <TabsList
+          className={`grid h-auto w-full grid-cols-1 gap-1.5 rounded-2xl border border-[#E8DCE8] bg-white p-1.5 shadow-sm ${
+            isOrganizerAdmin ? "sm:grid-cols-3" : "sm:grid-cols-2"
+          }`}
+        >
           <TabsTrigger
             value="ankieta"
             className="flex min-h-[44px] items-center justify-center gap-2 whitespace-normal rounded-xl px-3 py-2 text-center text-xs font-semibold leading-tight text-[#4A374C] data-[state=active]:bg-[#6C5CFF] data-[state=active]:text-white data-[state=active]:shadow-sm md:px-4 md:py-2.5 md:text-sm"
@@ -123,15 +142,17 @@ export default function TrasaSurveyPage() {
             className="flex min-h-[44px] items-center justify-center gap-2 whitespace-normal rounded-xl px-3 py-2 text-center text-xs font-semibold leading-tight text-[#4A374C] data-[state=active]:bg-[#6C5CFF] data-[state=active]:text-white data-[state=active]:shadow-sm md:px-4 md:py-2.5 md:text-sm"
           >
             <BarChart3 className="h-4 w-4 shrink-0" />
-            <span>Wyniki na żywo &amp; Projektor</span>
+            <span>Wyniki na żywo</span>
           </TabsTrigger>
-          <TabsTrigger
-            value="qr"
-            className="flex min-h-[44px] items-center justify-center gap-2 whitespace-normal rounded-xl px-3 py-2 text-center text-xs font-semibold leading-tight text-[#4A374C] data-[state=active]:bg-[#6C5CFF] data-[state=active]:text-white data-[state=active]:shadow-sm md:px-4 md:py-2.5 md:text-sm"
-          >
-            <QrCode className="h-4 w-4 shrink-0" />
-            <span>Kody QR na salę</span>
-          </TabsTrigger>
+          {isOrganizerAdmin && (
+            <TabsTrigger
+              value="qr"
+              className="flex min-h-[44px] items-center justify-center gap-2 whitespace-normal rounded-xl px-3 py-2 text-center text-xs font-semibold leading-tight text-[#4A374C] data-[state=active]:bg-[#6C5CFF] data-[state=active]:text-white data-[state=active]:shadow-sm md:px-4 md:py-2.5 md:text-sm"
+            >
+              <QrCode className="h-4 w-4 shrink-0" />
+              <span>Kody QR na salę (Admin)</span>
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="ankieta" className="mt-0">
