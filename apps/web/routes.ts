@@ -28,6 +28,7 @@ export const routes: (
       route("oauth/connect", "modules/Auth/McpConsent.page.tsx");
       route("legal/regulamin", "modules/Legal/TermsOfService.page.tsx");
       route("legal/polityka-prywatnosci", "modules/Legal/PrivacyPolicy.page.tsx");
+      route("legal/zgoda-rodzica", "modules/ParentalConsent/ParentalConsent.page.tsx");
       route("", "modules/Navigation/NavigationWrapper.tsx", () => {
         route("", "modules/Dashboard/PublicDashboard.layout.tsx", () => {
           route("courses", "modules/Courses/Courses.page.tsx");
@@ -36,6 +37,8 @@ export const routes: (
           route("mentoring", "modules/Mentoring/Mentoring.page.tsx");
           route("future-skills", "modules/FutureSkills/FutureSkills.page.tsx");
           route("focus-lab", "modules/FocusLab/FocusLab.page.tsx");
+          route("projects", "modules/ProjectStudio/ProjectStudio.page.tsx");
+          route("quests", "modules/LeadershipQuests/LeadershipQuests.page.tsx");
           route("portfolio", "modules/Portfolio/Portfolio.page.tsx");
           route("calendar", "modules/Calendar/Calendar.page.tsx");
           route("reports", "modules/Reports/Reports.page.tsx");

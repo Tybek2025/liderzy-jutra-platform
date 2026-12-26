@@ -144,6 +144,18 @@ export const getNavigationConfig = (
           testId: NAVIGATION_HANDLES.FOCUS_LAB_LINK,
         },
         {
+          label: t("navigationSideBar.projects"),
+          path: "projects",
+          iconName: "FolderKanban",
+          testId: NAVIGATION_HANDLES.PROJECTS_LINK,
+        },
+        {
+          label: t("navigationSideBar.quests"),
+          path: "quests",
+          iconName: "Zap",
+          testId: NAVIGATION_HANDLES.QUESTS_LINK,
+        },
+        {
           label: t("navigationSideBar.portfolio"),
           path: "portfolio",
           iconName: "Award",

@@ -7,6 +7,7 @@ import { Checkbox } from "~/components/ui/checkbox";
 import { FormValidationError } from "~/components/ui/form-validation-error";
 import { Label } from "~/components/ui/label";
 import { cn } from "~/lib/utils";
+import { ParentalConsentLinkCard } from "~/modules/ParentalConsent";
 
 const CONTACT_EMAIL = "kontakt@liderzyjutra.com";
 
@@ -114,6 +115,7 @@ export function LegalRegistrationConsents({
                 § 2 Regulaminu
               </Link>
               .
+              <ParentalConsentLinkCard variant="compact" className="mt-2" />
             </div>
           )}
         </div>

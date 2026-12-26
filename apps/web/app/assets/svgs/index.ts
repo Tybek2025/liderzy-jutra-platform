@@ -33,6 +33,7 @@ export {
   Bot,
   Building,
   Compass,
+  FolderKanban,
   MailWarning,
   MessageSquareText,
   MessagesSquare,
@@ -46,6 +47,7 @@ export {
   User,
   Users,
   Workflow,
+  Zap,
 } from "lucide-react";
 export { default as Warning } from "./warning.svg?react";
 export { default as Admin } from "./admin.svg?react";

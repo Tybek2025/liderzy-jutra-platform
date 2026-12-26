@@ -1324,7 +1324,9 @@
     "mentoring": "Programy mentoringowe",
     "futureSkills": "Kompetencje & TeenBond",
     "focusLab": "Focus Lab & Kanwa",
-    "portfolio": "Paszport Lidera"
+    "portfolio": "Paszport Lidera",
+    "quests": "Symulacje Lidera",
+    "projects": "Studio Projektów"
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",
@@ -6285,7 +6287,10 @@
     "termsOfService": "Regulamin Platformy",
     "privacyPolicy": "Polityka Prywatności i Cookies",
     "focusLab": "Focus Lab i Kanwa Projektu",
-    "portfolio": "Paszport i Portfolio Lidera Jutra"
+    "portfolio": "Paszport i Portfolio Lidera Jutra",
+    "quests": "Symulacje Lidera i Streak",
+    "projects": "Studio Projektów 30 Dni",
+    "parentalConsent": "Generator Zgody Rodzica <16 i Strefa Zaufania"
   },
   "lessonPreview": {
     "breadcrumbs": {

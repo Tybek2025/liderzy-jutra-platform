@@ -119,6 +119,7 @@ export const routeAccessConfig = createRouteConfig({
   "oauth/connect": PUBLIC,
   "legal/regulamin": PUBLIC,
   "legal/polityka-prywatnosci": PUBLIC,
+  "legal/zgoda-rodzica": PUBLIC,
   // Developer-only reference page; the route exists only outside production builds.
   "design-system": PUBLIC,
 
@@ -157,6 +158,8 @@ export const routeAccessConfig = createRouteConfig({
   mentoring: PUBLIC,
   "future-skills": PUBLIC,
   "focus-lab": PUBLIC,
+  projects: PUBLIC,
+  quests: PUBLIC,
   portfolio: PUBLIC,
   calendar: CALENDAR_READ_ACCESS,
   "live-training/:id": LIVE_TRAINING_READ_ACCESS,

@@ -1319,7 +1319,9 @@
     "mentoring": "Mentoring Programs",
     "futureSkills": "Future Skills & TeenBond",
     "focusLab": "Focus Lab & Canvas",
-    "portfolio": "Leader Passport"
+    "portfolio": "Leader Passport",
+    "quests": "Leadership Quests",
+    "projects": "Project Studio"
   },
   "microsoftCalendar": {
     "title": "Microsoft Calendar",
@@ -5985,7 +5987,10 @@
     "termsOfService": "Terms of Service",
     "privacyPolicy": "Privacy Policy & Cookies",
     "focusLab": "Focus Lab & Project Canvas",
-    "portfolio": "Leader Passport & Portfolio"
+    "portfolio": "Leader Passport & Portfolio",
+    "quests": "Leadership Quests & Streak",
+    "projects": "30-Day Project Studio",
+    "parentalConsent": "Parental Consent Generator (<16) & Trust Zone"
   },
   "learningPathsView": {
     "hero": {

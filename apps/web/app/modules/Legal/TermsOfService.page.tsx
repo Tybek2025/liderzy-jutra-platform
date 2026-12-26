@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { PlatformLogo } from "~/components/PlatformLogo";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
+import { ParentalConsentLinkCard } from "~/modules/ParentalConsent";
 
 import type { MetaFunction } from "@remix-run/react";
 import type { ReactNode } from "react";
@@ -328,6 +329,7 @@ export default function TermsOfServicePage() {
                   dostarczenie zgody.
                 </li>
               </ol>
+              <ParentalConsentLinkCard variant="banner" className="mt-4" />
             </SectionCard>
 
             <SectionCard

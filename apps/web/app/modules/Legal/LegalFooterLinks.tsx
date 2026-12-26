@@ -51,6 +51,20 @@ export function LegalFooterLinks({ variant = "card", className }: LegalFooterLin
       <span aria-hidden="true" className={isDark ? "text-white/35" : "text-[#2E1C2E]/25"}>
         •
       </span>
+      <Link
+        to="/legal/zgoda-rodzica"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(
+          "underline-offset-2 transition hover:underline",
+          isDark ? "hover:text-white" : "hover:text-[#6C5CFF]",
+        )}
+      >
+        Zgoda rodzica (&lt;16)
+      </Link>
+      <span aria-hidden="true" className={isDark ? "text-white/35" : "text-[#2E1C2E]/25"}>
+        •
+      </span>
       <span
         className={cn(
           "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold",

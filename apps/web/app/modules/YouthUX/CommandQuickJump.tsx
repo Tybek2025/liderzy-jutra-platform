@@ -5,11 +5,14 @@ import {
   Compass,
   ExternalLink,
   FileText,
+  FolderKanban,
   Search,
   ShieldCheck,
   Sparkles,
   Timer,
+  UserCheck,
   Users,
+  Zap,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -78,6 +81,24 @@ const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
     icon: Timer,
   },
   {
+    id: "projects",
+    label: "Studio Projektów 30 Dni",
+    description: "Plan 30 dni, check-in, heatmapa i case study zespołu",
+    href: "/projects",
+    keywords: "projekty studio 30 dni heatmapa standup case study zwolnieni",
+    group: "platform",
+    icon: FolderKanban,
+  },
+  {
+    id: "quests",
+    label: "Symulacje Lidera",
+    description: "7 scenariuszy decyzyjnych, daily streak i karta Stories PNG",
+    href: "/quests",
+    keywords: "symulacje quests streak wyzwania scenariusze stories png xp",
+    group: "platform",
+    icon: Zap,
+  },
+  {
     id: "portfolio",
     label: "Paszport Lidera",
     description: "Twój certyfikat kompetencji, odznaki i eksport do CV",
@@ -113,6 +134,15 @@ const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
     keywords: "polityka prywatnosci rodo cookies uodo dane",
     group: "legal",
     icon: ShieldCheck,
+  },
+  {
+    id: "parental-consent",
+    label: "Zgoda rodzica (<16)",
+    description: "Generator zgody art. 8 RODO i strefa zaufania dla rodziców",
+    href: "/legal/zgoda-rodzica",
+    keywords: "zgoda rodzica opiekuna 16 art 8 rodo nauczyciel zaufanie",
+    group: "legal",
+    icon: UserCheck,
   },
 ];
 
