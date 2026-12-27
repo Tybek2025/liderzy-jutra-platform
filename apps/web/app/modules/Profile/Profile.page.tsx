@@ -17,6 +17,7 @@ import { PageWrapper } from "~/components/PageWrapper";
 import { Button } from "~/components/ui/button";
 import { usePermissions } from "~/hooks/usePermissions";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { SocialProfileSection } from "~/modules/Social/components/SocialProfileSection";
 import { getTrasaCityBySlug } from "~/modules/Trasa/trasa.data";
 import {
   checkinTrasaBadge,
@@ -335,6 +336,7 @@ function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
             }}
           />
         )}
+        <SocialProfileSection userId={id} isProfileOwner={isProfileOwner} />
         {canViewExtendedProfile && (
           <section className="flex w-full max-w-[720px] flex-col gap-y-6 rounded-b-lg rounded-t-2xl bg-white p-6 drop-shadow">
             <div className="flex flex-col gap-y-2">

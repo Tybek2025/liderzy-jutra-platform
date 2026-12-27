@@ -709,6 +709,8 @@ export class UserService {
       currentUser.permissions,
       PERMISSIONS.MANAGED_GROUP_RESULTS_READ,
     );
+    const targetUser = await this.userRepository.findActiveUserById(userId);
+    const isSameTenant = Boolean(targetUser && targetUser.tenantId === currentUser.tenantId);
     const { roleSlugs: targetRoleSlugs } = await this.userAccessService.getUserAccess(userId);
     const targetIsAdmin = targetRoleSlugs.includes(SYSTEM_ROLE_SLUGS.ADMIN);
     const targetHasPublicProfile =
@@ -721,7 +723,7 @@ export class UserService {
     const canView =
       canViewSelf ||
       canManageUsers ||
-      (!isGroupManager && targetHasPublicProfile) ||
+      (!isGroupManager && (isSameTenant || targetHasPublicProfile)) ||
       Boolean(managedCourseByAuthor);
 
     if (!canView) throw new ForbiddenException("common.toast.noAccess");

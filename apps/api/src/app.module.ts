@@ -89,6 +89,7 @@ import { ScormModule } from "./scorm/scorm.module";
 import { HelpdeskModule } from "./self-onboarding/self-onboarding.module";
 import { SentryInterceptor } from "./sentry/sentry.interceptor";
 import { SettingsModule } from "./settings/settings.module";
+import { SocialModule } from "./social/social.module";
 import { StatisticsModule } from "./statistics/statistics.module";
 import { DbModule } from "./storage/db/db.module";
 import { TenantRlsInterceptor } from "./storage/db/tenant-rls.interceptor";
@@ -174,6 +175,7 @@ import type { RedisClient } from "src/redis";
     AssistantModule,
     AiPersonReferencesModule,
     SettingsModule,
+    SocialModule,
     ScormModule,
     CertificatesModule,
     AnnouncementsModule,

@@ -1,5 +1,14 @@
 import { Link } from "@remix-run/react";
-import { Activity, BarChart3, Download, MessageSquare, QrCode, RefreshCw, ShieldCheck } from "lucide-react";
+import {
+  Activity,
+  BarChart3,
+  Download,
+  MessageSquare,
+  QrCode,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ApiClient } from "~/api/api-client";
@@ -8,6 +17,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import PlatformStatsPage from "~/modules/PlatformStats/PlatformStats.page";
+import { AdminModerationTab } from "~/modules/Social/components/AdminModerationTab";
 import { LiveProjectorView } from "~/modules/TrasaSurvey/components/LiveProjectorView";
 import { SurveyQrPanel } from "~/modules/TrasaSurvey/components/SurveyQrPanel";
 import { setPageTitle } from "~/utils/setPageTitle";
@@ -16,7 +26,7 @@ import type { MetaFunction } from "@remix-run/react";
 
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.adminTrasaHub");
 
-type AdminTrasaTab = "qr" | "projector" | "stats" | "questions";
+type AdminTrasaTab = "qr" | "projector" | "stats" | "questions" | "moderation";
 
 type AdminCourseQuestion = {
   id: string;
@@ -258,7 +268,7 @@ export default function AdminTrasaHubPage() {
         onValueChange={(value) => setActiveTab(value as AdminTrasaTab)}
         className="space-y-6"
       >
-        <TabsList className="grid h-auto w-full grid-cols-1 gap-1.5 rounded-2xl border border-[#E8DCE8] bg-white p-1.5 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+        <TabsList className="grid h-auto w-full grid-cols-1 gap-1.5 rounded-2xl border border-[#E8DCE8] bg-white p-1.5 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
           <TabsTrigger
             value="qr"
             className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
@@ -287,6 +297,13 @@ export default function AdminTrasaHubPage() {
             <MessageSquare className="size-4 shrink-0" />
             <span>4. Pytania do kursów</span>
           </TabsTrigger>
+          <TabsTrigger
+            value="moderation"
+            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
+          >
+            <ShieldAlert className="size-4 shrink-0" />
+            <span>5. Moderacja i kursy uczniów</span>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="qr">
@@ -303,6 +320,10 @@ export default function AdminTrasaHubPage() {
 
         <TabsContent value="questions">
           <AdminCourseQuestionsPanel />
+        </TabsContent>
+
+        <TabsContent value="moderation">
+          <AdminModerationTab />
         </TabsContent>
       </Tabs>
     </PageWrapper>

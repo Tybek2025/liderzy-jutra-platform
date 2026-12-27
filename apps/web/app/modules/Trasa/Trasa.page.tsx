@@ -44,6 +44,7 @@ import {
 } from "~/modules/TrasaSurvey/survey.data";
 import { setPageTitle } from "~/utils/setPageTitle";
 
+import { WizytowkaGenerator } from "./components/WizytowkaGenerator";
 import {
   getTrasaCityBySlug,
   isValidCityCheckinCode,
@@ -421,6 +422,10 @@ export default function TrasaPage() {
         { title: "Twoje wydarzenie", href: "/trasa" },
       ];
 
+  const defaultUserName = currentUser
+    ? [currentUser.firstName, currentUser.lastName].filter(Boolean).join(" ").trim()
+    : "";
+
   const getBenefitHref = (benefitTo?: string, external?: boolean): string | undefined => {
     if (!benefitTo || external || !activeCity) return benefitTo;
     if (benefitTo === "/gifty" || benefitTo === "/badanie") {
@@ -787,8 +792,24 @@ export default function TrasaPage() {
               Odbierz gifty
               <ArrowRight className="size-4" />
             </Link>
+            <a
+              href="#wizytowka"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#FFA6CC]/70 bg-[#2E1C2E]/70 px-5 py-3 text-sm font-bold text-[#FFA6CC] transition-colors hover:bg-[#3A2046]"
+            >
+              <Sparkles className="size-4" />
+              Stwórz swoją wizytówkę
+            </a>
           </div>
         </div>
+      </section>
+
+      {/* 1.5 Wizytówka Trasy Liderów Jutra 2027 */}
+      <section id="wizytowka" className="scroll-mt-6">
+        <WizytowkaGenerator
+          city={activeCity}
+          defaultName={defaultUserName}
+          isAuthenticated={isAuthenticated}
+        />
       </section>
 
       {/* 2. Agenda i prelegenci */}

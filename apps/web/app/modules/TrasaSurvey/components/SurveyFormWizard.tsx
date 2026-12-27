@@ -152,11 +152,12 @@ export function SurveyFormWizard({
               Odblokowano pakiet uczestnika: {cityLabel}
             </span>
             <h3 className="text-2xl font-bold md:text-3xl">
-              Odbierz unikalną odznakę miasta i Gifty od Partnerów!
+              Odbierz unikalną odznakę miasta, Wizytówkę Trasy i Gifty od Partnerów!
             </h3>
             <p className="text-sm leading-relaxed text-[#EDE3F0]">
               Zaloguj się lub załóż darmowe konto (16+), aby przypisać do swojego konta{" "}
-              <strong>unikalną odznakę konferencyjną „Trasa 2027 — {cityLabel}”</strong> oraz
+              <strong>unikalną odznakę konferencyjną „Trasa 2027 — {cityLabel}”</strong>,
+              wygenerować oficjalną <strong>Wizytówkę Trasy 2027</strong> do wrzucenia na Feed oraz
               odsłonić kody i bonusy (Calmsie, Founders Path, Kogito Ventures, SuperMemo, TeenBond).
               Twoja ankieta pozostaje w 100% anonimowa i nie jest łączona z kontem!
             </p>
@@ -175,9 +176,9 @@ export function SurveyFormWizard({
                   asChild
                   className="h-11 rounded-xl bg-[#FFA6CC] px-5 text-sm font-bold normal-case tracking-normal text-[#2E1C2E] hover:bg-[#ff94c2]"
                 >
-                  <Link to={`/wydarzenie/${encodeURIComponent(city)}${querySuffix}`}>
-                    <MapPin className="mr-2 h-4 w-4" />
-                    Otwórz hub miasta (Agenda, Partnerzy, Discord)
+                  <Link to={`/wydarzenie/${encodeURIComponent(city)}${querySuffix}#wizytowka`}>
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    Wygeneruj wizytówkę i wrzuć post
                   </Link>
                 </Button>
               )}
