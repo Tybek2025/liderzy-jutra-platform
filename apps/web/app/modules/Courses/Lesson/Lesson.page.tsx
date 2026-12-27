@@ -18,6 +18,7 @@ import {
   CourseAccessProvider,
   useCourseAccessProvider,
 } from "~/modules/Courses/context/CourseAccessProvider";
+import { LessonTextHighlighter } from "~/modules/Courses/Lesson/components/LessonTextHighlighter";
 import { LearningModeBanner } from "~/modules/Courses/Lesson/LearningModeBanner";
 import { LessonContent } from "~/modules/Courses/Lesson/LessonContent";
 import { LessonSidebar } from "~/modules/Courses/Lesson/LessonSidebar";
@@ -266,19 +267,27 @@ export default function LessonPage() {
                     {currentChapter?.title}
                   </p>
                 </div>
-                <LessonContent
-                  showPreviewNotice
-                  focusTitleOnMount={focusedLessonId !== lessonId}
-                  onTitleFocused={() => setFocusedLessonId(lessonId)}
-                  key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
-                  lesson={lesson}
-                  course={course}
-                  handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
-                  handleNext={() => handleNextLesson(lessonId, course.chapters)}
-                  isFirstLesson={isFirst}
-                  isLastLesson={isLast}
-                  lessonLoading={lessonLoading}
-                />
+                <LessonTextHighlighter
+                  courseId={course.id}
+                  courseTitle={course.title}
+                  lessonId={lesson.id}
+                  lessonTitle={lesson.title}
+                  isAuthenticated={Boolean(user)}
+                >
+                  <LessonContent
+                    showPreviewNotice
+                    focusTitleOnMount={focusedLessonId !== lessonId}
+                    onTitleFocused={() => setFocusedLessonId(lessonId)}
+                    key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
+                    lesson={lesson}
+                    course={course}
+                    handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
+                    handleNext={() => handleNextLesson(lessonId, course.chapters)}
+                    isFirstLesson={isFirst}
+                    isLastLesson={isLast}
+                    lessonLoading={lessonLoading}
+                  />
+                </LessonTextHighlighter>
               </div>
 
               <CourseStudyCompanion

@@ -1,14 +1,20 @@
 import { Link } from "@remix-run/react";
 import {
+  ArrowRight,
   Check,
   ChevronDown,
   ChevronUp,
   Copy,
   Download,
   ExternalLink,
+  Layers,
   MessageCircle,
   NotebookPen,
+  Pencil,
+  Plus,
+  RotateCcw,
   Send,
+  Trash2,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -16,6 +22,13 @@ import { ApiClient } from "~/api/api-client";
 import { Button } from "~/components/ui/button";
 import { useToast } from "~/components/ui/use-toast";
 import { cn } from "~/lib/utils";
+import {
+  COMPANION_UPDATED_EVENT,
+  readLocalFlashcards,
+  writeLocalFlashcards,
+} from "~/modules/Courses/Lesson/components/LessonTextHighlighter";
+
+import type { CompanionFlashcard } from "~/modules/Courses/Lesson/components/LessonTextHighlighter";
 
 type CompanionNote = {
   lessonKey: string;
@@ -33,13 +46,13 @@ type CompanionQuestion = {
   createdAt: string;
 };
 
-type CompanionTab = "notes" | "questions";
+type CompanionTab = "notes" | "flashcards" | "questions";
 type NotesScope = "lesson" | "all";
 type SaveStatus = "idle" | "saving" | "saved" | "local";
 
 type CourseStudyCompanionProps = {
   courseId: string;
-  courseTitle: string;
+  courseTitle?: string;
   lessonId?: string;
   lessonTitle?: string;
   lessonTitleById?: Record<string, string>;
@@ -92,9 +105,30 @@ const sanitizeFilename = (name: string) =>
     .replace(/[^a-z0-9ąćęłńóśźż]+/gi, "-")
     .replace(/^-+|-+$/g, "") || "kurs";
 
+const getMasteryMeta = (level: number) => {
+  if (level >= 2) {
+    return { label: "Opanowana", className: "bg-emerald-100 text-emerald-800" };
+  }
+  if (level === 1) {
+    return { label: "W trakcie", className: "bg-amber-100 text-amber-800" };
+  }
+  return { label: "Do nauki", className: "bg-[#EFE8F8] text-[#3C22A9]" };
+};
+
+const filterCourseFlashcards = (items: CompanionFlashcard[], courseId: string) =>
+  items
+    .filter((item) => item.courseId === courseId)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+const mergeLocalFlashcardsForCourse = (courseId: string, courseCards: CompanionFlashcard[]) => {
+  const allLocal = readLocalFlashcards();
+  const otherCourses = allLocal.filter((item) => item.courseId !== courseId);
+  writeLocalFlashcards([...courseCards, ...otherCourses]);
+};
+
 export function CourseStudyCompanion({
   courseId,
-  courseTitle,
+  courseTitle = "",
   lessonId,
   lessonTitle,
   lessonTitleById = {},
@@ -105,6 +139,7 @@ export function CourseStudyCompanion({
 }: CourseStudyCompanionProps) {
   const { toast } = useToast();
   const activeLessonKey = lessonId || GENERAL_LESSON_KEY;
+  const resolvedCourseTitle = courseTitle || "Kurs";
 
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [activeTab, setActiveTab] = useState<CompanionTab>("notes");
@@ -114,6 +149,18 @@ export function CourseStudyCompanion({
   const [draftContent, setDraftContent] = useState("");
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [copied, setCopied] = useState(false);
+
+  const [flashcards, setFlashcards] = useState<CompanionFlashcard[]>([]);
+  const [flashcardsLoading, setFlashcardsLoading] = useState(false);
+  const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({});
+  const [showNewFlashcardForm, setShowNewFlashcardForm] = useState(false);
+  const [newTerm, setNewTerm] = useState("");
+  const [newDefinition, setNewDefinition] = useState("");
+  const [creatingFlashcard, setCreatingFlashcard] = useState(false);
+  const [editingFlashcardId, setEditingFlashcardId] = useState<string | null>(null);
+  const [editTerm, setEditTerm] = useState("");
+  const [editDefinition, setEditDefinition] = useState("");
+  const [updatingFlashcard, setUpdatingFlashcard] = useState(false);
 
   const [questions, setQuestions] = useState<CompanionQuestion[]>([]);
   const [questionsLoading, setQuestionsLoading] = useState(false);
@@ -134,45 +181,110 @@ export function CourseStudyCompanion({
     setSaveStatus("idle");
   }, [activeLessonKey]);
 
-  // Load notes from localStorage immediately and sync from API when authenticated
+  const syncNotesFromApi = useCallback(async () => {
+    if (!isAuthenticated) return;
+    try {
+      const res = await ApiClient.instance.get<{ data?: { notes?: CompanionNote[] } }>(
+        `/api/course-companion/${courseId}/notes`,
+      );
+      const remoteNotes = res.data?.data?.notes ?? [];
+      if (remoteNotes.length === 0) return;
+
+      setNotesByKey((prev) => {
+        const merged = { ...prev };
+        for (const note of remoteNotes) {
+          const existing = merged[note.lessonKey];
+          if (
+            !existing ||
+            new Date(note.updatedAt).getTime() >= new Date(existing.updatedAt).getTime()
+          ) {
+            merged[note.lessonKey] = note;
+          }
+        }
+        writeLocalNotes(courseId, merged);
+        notesByKeyRef.current = merged;
+        if (saveTimerRef.current === null) {
+          setDraftContent(merged[activeLessonKeyRef.current]?.content ?? "");
+        }
+        return merged;
+      });
+    } catch {
+      // Silently fall back to local notes when offline or endpoint unavailable
+    }
+  }, [courseId, isAuthenticated]);
+
+  const fetchFlashcards = useCallback(async () => {
+    const localCourseCards = filterCourseFlashcards(readLocalFlashcards(), courseId);
+    setFlashcards(localCourseCards);
+
+    if (!isAuthenticated) return;
+
+    setFlashcardsLoading(true);
+    try {
+      const res = await ApiClient.instance.get<{ data?: { flashcards?: CompanionFlashcard[] } }>(
+        `/api/course-companion/my/flashcards?courseId=${encodeURIComponent(courseId)}`,
+      );
+      const remoteCards = res.data?.data?.flashcards ?? [];
+      const remoteIds = new Set(remoteCards.map((card) => card.id));
+      const unsyncedLocals = localCourseCards.filter(
+        (card) => card.id.startsWith("local-") && !remoteIds.has(card.id),
+      );
+      const merged = filterCourseFlashcards([...remoteCards, ...unsyncedLocals], courseId);
+      setFlashcards(merged);
+      mergeLocalFlashcardsForCourse(courseId, merged);
+    } catch {
+      // Keep local flashcards when offline
+    } finally {
+      setFlashcardsLoading(false);
+    }
+  }, [courseId, isAuthenticated]);
+
+  // Load notes and flashcards immediately from localStorage and sync from API
   useEffect(() => {
     const localNotes = readLocalNotes(courseId);
     setNotesByKey(localNotes);
     notesByKeyRef.current = localNotes;
     setDraftContent(localNotes[activeLessonKeyRef.current]?.content ?? "");
 
-    if (!isAuthenticated) return;
+    if (isAuthenticated) {
+      void syncNotesFromApi();
+    }
+    void fetchFlashcards();
+  }, [courseId, fetchFlashcards, isAuthenticated, syncNotesFromApi]);
 
-    let cancelled = false;
-    void ApiClient.instance
-      .get<{ data?: { notes?: CompanionNote[] } }>(`/api/course-companion/${courseId}/notes`)
-      .then((res) => {
-        if (cancelled) return;
-        const remoteNotes = res.data?.data?.notes ?? [];
-        if (remoteNotes.length === 0) return;
+  // Live updates when LessonTextHighlighter saves a flashcard or appends a quote to notes
+  useEffect(() => {
+    const handleCompanionUpdated = (event: Event) => {
+      const customEvent = event as CustomEvent<{
+        courseId?: string;
+        type?: "flashcard" | "note";
+        lessonKey?: string;
+      }>;
+      const detail = customEvent.detail;
+      if (detail?.courseId && detail.courseId !== courseId) return;
 
-        setNotesByKey((prev) => {
-          const merged = { ...prev };
-          for (const note of remoteNotes) {
-            const existing = merged[note.lessonKey];
-            if (!existing || new Date(note.updatedAt).getTime() >= new Date(existing.updatedAt).getTime()) {
-              merged[note.lessonKey] = note;
-            }
-          }
-          writeLocalNotes(courseId, merged);
-          notesByKeyRef.current = merged;
-          setDraftContent(merged[activeLessonKeyRef.current]?.content ?? "");
-          return merged;
-        });
-      })
-      .catch(() => {
-        // Silently fall back to local notes when offline or endpoint unavailable
-      });
+      if (detail?.type === "flashcard") {
+        void fetchFlashcards();
+        return;
+      }
 
-    return () => {
-      cancelled = true;
+      if (detail?.type === "note") {
+        const latestLocal = readLocalNotes(courseId);
+        setNotesByKey(latestLocal);
+        notesByKeyRef.current = latestLocal;
+        if (!detail.lessonKey || detail.lessonKey === activeLessonKeyRef.current) {
+          setDraftContent(latestLocal[activeLessonKeyRef.current]?.content ?? "");
+          setSaveStatus("saved");
+        }
+        void syncNotesFromApi();
+      }
     };
-  }, [courseId, isAuthenticated]);
+
+    window.addEventListener(COMPANION_UPDATED_EVENT, handleCompanionUpdated);
+    return () => {
+      window.removeEventListener(COMPANION_UPDATED_EVENT, handleCompanionUpdated);
+    };
+  }, [courseId, fetchFlashcards, syncNotesFromApi]);
 
   const fetchQuestions = useCallback(async () => {
     if (!isAuthenticated) return;
@@ -250,10 +362,182 @@ export function CourseStudyCompanion({
       }
 
       saveTimerRef.current = window.setTimeout(() => {
+        saveTimerRef.current = null;
         void persistNote(key, nextValue);
       }, SAVE_DEBOUNCE_MS);
     },
     [activeLessonKey, persistNote],
+  );
+
+  const handleCreateFlashcard = useCallback(async () => {
+    const trimmedTerm = newTerm.trim();
+    const trimmedDefinition = newDefinition.trim();
+    if (!trimmedTerm || !trimmedDefinition) return;
+
+    setCreatingFlashcard(true);
+    const nowIso = new Date().toISOString();
+    let createdCard: CompanionFlashcard = {
+      id: `local-${Date.now()}`,
+      courseId,
+      courseTitle: resolvedCourseTitle,
+      lessonId: lessonId ?? null,
+      lessonTitle: lessonTitle ?? null,
+      term: trimmedTerm,
+      definition: trimmedDefinition,
+      sourceQuote: null,
+      masteryLevel: 0,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    if (isAuthenticated) {
+      try {
+        const res = await ApiClient.instance.post<{ data?: { flashcard?: CompanionFlashcard } }>(
+          "/api/course-companion/my/flashcards",
+          {
+            courseId,
+            courseTitle: resolvedCourseTitle,
+            lessonId: lessonId ?? null,
+            lessonTitle: lessonTitle ?? null,
+            term: trimmedTerm,
+            definition: trimmedDefinition,
+            sourceQuote: null,
+          },
+        );
+        if (res.data?.data?.flashcard) {
+          createdCard = res.data.data.flashcard;
+        }
+      } catch {
+        // Keep local fallback
+      }
+    }
+
+    setFlashcards((prev) => {
+      const next = filterCourseFlashcards([createdCard, ...prev], courseId);
+      mergeLocalFlashcardsForCourse(courseId, next);
+      return next;
+    });
+    setNewTerm("");
+    setNewDefinition("");
+    setShowNewFlashcardForm(false);
+    setCreatingFlashcard(false);
+    toast({ description: "Dodano nową fiszkę do tego kursu!" });
+  }, [courseId, isAuthenticated, lessonId, lessonTitle, newDefinition, newTerm, resolvedCourseTitle, toast]);
+
+  const handleToggleFlip = useCallback((id: string) => {
+    setFlippedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
+  const handleStartEditFlashcard = useCallback((card: CompanionFlashcard) => {
+    setEditingFlashcardId(card.id);
+    setEditTerm(card.term);
+    setEditDefinition(card.definition);
+  }, []);
+
+  const handleCancelEditFlashcard = useCallback(() => {
+    setEditingFlashcardId(null);
+    setEditTerm("");
+    setEditDefinition("");
+  }, []);
+
+  const handleSaveEditFlashcard = useCallback(
+    async (card: CompanionFlashcard) => {
+      const trimmedTerm = editTerm.trim();
+      const trimmedDefinition = editDefinition.trim();
+      if (!trimmedTerm || !trimmedDefinition) return;
+
+      setUpdatingFlashcard(true);
+      let updatedCard: CompanionFlashcard = {
+        ...card,
+        term: trimmedTerm,
+        definition: trimmedDefinition,
+        updatedAt: new Date().toISOString(),
+      };
+
+      if (isAuthenticated && !card.id.startsWith("local-")) {
+        try {
+          const res = await ApiClient.instance.patch<{ data?: { flashcard?: CompanionFlashcard } }>(
+            `/api/course-companion/my/flashcards/${card.id}`,
+            { term: trimmedTerm, definition: trimmedDefinition },
+          );
+          if (res.data?.data?.flashcard) {
+            updatedCard = res.data.data.flashcard;
+          }
+        } catch {
+          // Keep optimistic local update
+        }
+      }
+
+      setFlashcards((prev) => {
+        const next = prev.map((item) => (item.id === card.id ? updatedCard : item));
+        mergeLocalFlashcardsForCourse(courseId, next);
+        return next;
+      });
+      setEditingFlashcardId(null);
+      setUpdatingFlashcard(false);
+      toast({ description: "Zaktualizowano fiszkę." });
+    },
+    [courseId, editDefinition, editTerm, isAuthenticated, toast],
+  );
+
+  const handleCycleMastery = useCallback(
+    async (card: CompanionFlashcard) => {
+      const nextLevel = (card.masteryLevel + 1) % 3;
+      let updatedCard: CompanionFlashcard = {
+        ...card,
+        masteryLevel: nextLevel,
+        updatedAt: new Date().toISOString(),
+      };
+
+      setFlashcards((prev) => {
+        const next = prev.map((item) => (item.id === card.id ? updatedCard : item));
+        mergeLocalFlashcardsForCourse(courseId, next);
+        return next;
+      });
+
+      if (isAuthenticated && !card.id.startsWith("local-")) {
+        try {
+          const res = await ApiClient.instance.patch<{ data?: { flashcard?: CompanionFlashcard } }>(
+            `/api/course-companion/my/flashcards/${card.id}`,
+            { masteryLevel: nextLevel },
+          );
+          if (res.data?.data?.flashcard) {
+            updatedCard = res.data.data.flashcard;
+            setFlashcards((prev) => {
+              const next = prev.map((item) => (item.id === card.id ? updatedCard : item));
+              mergeLocalFlashcardsForCourse(courseId, next);
+              return next;
+            });
+          }
+        } catch {
+          // Keep optimistic update locally
+        }
+      }
+    },
+    [courseId, isAuthenticated],
+  );
+
+  const handleDeleteFlashcard = useCallback(
+    async (card: CompanionFlashcard) => {
+      if (isAuthenticated && !card.id.startsWith("local-")) {
+        try {
+          await ApiClient.instance.delete(`/api/course-companion/my/flashcards/${card.id}`);
+        } catch {
+          // Remove locally regardless so UI stays responsive
+        }
+      }
+
+      setFlashcards((prev) => {
+        const next = prev.filter((item) => item.id !== card.id);
+        mergeLocalFlashcardsForCourse(courseId, next);
+        return next;
+      });
+      if (editingFlashcardId === card.id) {
+        setEditingFlashcardId(null);
+      }
+      toast({ description: "Usunięto fiszkę." });
+    },
+    [courseId, editingFlashcardId, isAuthenticated, toast],
   );
 
   const resolveNoteLabel = useCallback(
@@ -274,7 +558,7 @@ export function CourseStudyCompanion({
   );
 
   const buildNotesExportText = useCallback(() => {
-    const header = `Notatki z kursu: ${courseTitle}\nWygenerowano: ${new Date().toLocaleDateString("pl-PL")}\n${"=".repeat(48)}\n`;
+    const header = `Notatki z kursu: ${resolvedCourseTitle}\nWygenerowano: ${new Date().toLocaleDateString("pl-PL")}\n${"=".repeat(48)}\n`;
     if (notesScope === "lesson" && lessonId) {
       return `${header}\n## ${resolveNoteLabel(activeLessonKey)}\n\n${draftContent.trim()}\n`;
     }
@@ -284,7 +568,15 @@ export function CourseStudyCompanion({
       .map((note) => `## ${resolveNoteLabel(note.lessonKey)}\n\n${note.content.trim()}`)
       .join("\n\n---\n\n");
     return `${header}\n${body}\n`;
-  }, [activeLessonKey, courseTitle, draftContent, lessonId, nonEmptyNotes, notesScope, resolveNoteLabel]);
+  }, [
+    activeLessonKey,
+    draftContent,
+    lessonId,
+    nonEmptyNotes,
+    notesScope,
+    resolveNoteLabel,
+    resolvedCourseTitle,
+  ]);
 
   const handleCopyNotes = useCallback(async () => {
     const text = buildNotesExportText();
@@ -306,12 +598,12 @@ export function CourseStudyCompanion({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `notatki-${sanitizeFilename(courseTitle)}.txt`;
+    link.download = `notatki-${sanitizeFilename(resolvedCourseTitle)}.txt`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-  }, [buildNotesExportText, courseTitle]);
+  }, [buildNotesExportText, resolvedCourseTitle]);
 
   const handleSubmitQuestion = useCallback(async () => {
     const trimmed = questionDraft.trim();
@@ -355,17 +647,26 @@ export function CourseStudyCompanion({
     }
   }, [courseId, fetchQuestions, isAuthenticated, lessonId, lessonTitle, questionDraft, toast]);
 
-  const openToTab = useCallback((tab: CompanionTab) => {
-    setIsOpen((prevOpen) => {
-      if (prevOpen && activeTab === tab) return false;
-      return true;
-    });
-    setActiveTab(tab);
-  }, [activeTab]);
+  const openToTab = useCallback(
+    (tab: CompanionTab) => {
+      setIsOpen((prevOpen) => {
+        if (prevOpen && activeTab === tab) return false;
+        return true;
+      });
+      setActiveTab(tab);
+    },
+    [activeTab],
+  );
 
   const hasExportableText =
     notesScope === "lesson" ? draftContent.trim().length > 0 : nonEmptyNotes.length > 0;
-  const companionAriaLabel = "Notatnik i pytania do kursu";
+  const companionAriaLabel = "Notatnik, fiszki i pytania do kursu";
+  const editCardLabel = "Edytuj fiszkę";
+  const deleteCardLabel = "Usuń fiszkę";
+  const cycleMasteryLabel = "Zmień poziom opanowania fiszki";
+  const notesTabLabel = variant === "course" ? "Moje notatki" : "Notatnik";
+  const questionsTabLabel =
+    variant === "course" ? "Zapytaj twórcę kursu" : "Pytanie do twórcy";
 
   const getSaveStatusMeta = () => {
     if (saveStatus === "saving") return { label: "Zapisywanie...", className: "text-[#6B5A73]" };
@@ -414,6 +715,421 @@ export function CourseStudyCompanion({
     );
   };
 
+  const renderFlashcardsList = () => {
+    if (flashcardsLoading && flashcards.length === 0) {
+      return <p className="text-sm text-[#7D6C85]">Ładowanie fiszek...</p>;
+    }
+
+    if (flashcards.length === 0) {
+      return (
+        <div className="rounded-xl border border-dashed border-[#DDD3F0] bg-[#FAF8FC] p-6 text-center text-sm text-[#6B5A73]">
+          <p className="font-semibold text-[#2E1C2E]">Nie masz jeszcze żadnych fiszek w tym kursie.</p>
+          <p className="mt-1 text-xs text-[#6B5A73]">
+            Zaznacz dowolny fragment tekstu w lekcji, aby utworzyć fiszkę jednym kliknięciem, albo
+            użyj przycisku „+ Nowa fiszka” powyżej.
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="grid gap-3 sm:grid-cols-2">
+        {flashcards.map((card) => {
+          const isFlipped = Boolean(flippedIds[card.id]);
+          const isEditing = editingFlashcardId === card.id;
+          const masteryMeta = getMasteryMeta(card.masteryLevel);
+          const sideLabel = isFlipped ? "Tył • Definicja" : "Przód • Pojęcie";
+          const mainText = isFlipped ? card.definition : card.term;
+
+          if (isEditing) {
+            return (
+              <div
+                key={card.id}
+                className="space-y-2.5 rounded-xl border border-[#6C5CFF] bg-[#FAF7FF] p-3.5"
+              >
+                <input
+                  type="text"
+                  maxLength={240}
+                  value={editTerm}
+                  onChange={(event) => setEditTerm(event.target.value)}
+                  placeholder="Pojęcie (przód)"
+                  className="w-full rounded-lg border border-[#DDD3F0] bg-white px-3 py-2 text-sm text-[#2E1C2E] focus:border-[#6C5CFF] focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/20"
+                />
+                <textarea
+                  rows={3}
+                  maxLength={1500}
+                  value={editDefinition}
+                  onChange={(event) => setEditDefinition(event.target.value)}
+                  placeholder="Twoja definicja (tył)"
+                  className="w-full resize-y rounded-lg border border-[#DDD3F0] bg-white px-3 py-2 text-sm text-[#2E1C2E] focus:border-[#6C5CFF] focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/20"
+                />
+                <div className="flex items-center justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCancelEditFlashcard}
+                    disabled={updatingFlashcard}
+                    className="h-8 rounded-lg text-xs"
+                  >
+                    Anuluj
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={updatingFlashcard || !editTerm.trim() || !editDefinition.trim()}
+                    onClick={() => void handleSaveEditFlashcard(card)}
+                    className="h-8 rounded-lg bg-[#3C22A9] text-xs text-white hover:bg-[#311b8d]"
+                  >
+                    Zapisz
+                  </Button>
+                </div>
+              </div>
+            );
+          }
+
+          return (
+            <div
+              key={card.id}
+              className={cn(
+                "flex flex-col justify-between overflow-hidden rounded-xl border transition",
+                isFlipped
+                  ? "border-[#CBB9F2] bg-[#F7F3FF]"
+                  : "border-[#EAE2F5] bg-[#FCFBFE] hover:border-[#CBB9F2]",
+              )}
+            >
+              <button
+                type="button"
+                onClick={() => handleToggleFlip(card.id)}
+                className="flex flex-1 flex-col items-start p-3.5 text-left"
+              >
+                <div className="flex w-full items-center justify-between gap-2 text-[11px]">
+                  <span className="font-bold uppercase tracking-wide text-[#6C5CFF]">
+                    {sideLabel}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[#7D6C85]">
+                    <RotateCcw className="size-3" aria-hidden="true" />
+                    Obróć
+                  </span>
+                </div>
+                <p className="mt-2 whitespace-pre-wrap text-sm font-medium leading-relaxed text-[#2E1C2E]">
+                  {mainText}
+                </p>
+                {isFlipped && card.sourceQuote && (
+                  <p className="mt-2 line-clamp-2 border-l-2 border-[#CBB9F2] pl-2 text-xs italic text-[#6B5A73]">
+                    „{card.sourceQuote}”
+                  </p>
+                )}
+              </button>
+
+              <div className="flex items-center justify-between gap-2 border-t border-[#EFE8F8] bg-white/75 px-3 py-2">
+                <button
+                  type="button"
+                  onClick={() => void handleCycleMastery(card)}
+                  aria-label={cycleMasteryLabel}
+                  className={cn(
+                    "rounded-full px-2 py-0.5 text-[11px] font-semibold transition hover:opacity-85",
+                    masteryMeta.className,
+                  )}
+                >
+                  {masteryMeta.label}
+                </button>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleStartEditFlashcard(card)}
+                    aria-label={editCardLabel}
+                    className="inline-flex size-7 items-center justify-center rounded-lg text-[#6B5A73] transition hover:bg-[#EFE8F8] hover:text-[#2E1C2E]"
+                  >
+                    <Pencil className="size-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteFlashcard(card)}
+                    aria-label={deleteCardLabel}
+                    className="inline-flex size-7 items-center justify-center rounded-lg text-[#6B5A73] transition hover:bg-red-50 hover:text-red-600"
+                  >
+                    <Trash2 className="size-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const renderTabContent = () => {
+    if (activeTab === "notes") {
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {lessonId ? (
+              <div className="inline-flex rounded-xl bg-[#F4EFFB] p-1 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setNotesScope("lesson")}
+                  className={cn(
+                    "rounded-lg px-3 py-1.5 transition",
+                    notesScope === "lesson"
+                      ? "bg-white text-[#3C22A9] shadow-sm"
+                      : "text-[#6B5A73] hover:text-[#2E1C2E]",
+                  )}
+                >
+                  Ta lekcja
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNotesScope("all")}
+                  className={cn(
+                    "rounded-lg px-3 py-1.5 transition",
+                    notesScope === "all"
+                      ? "bg-white text-[#3C22A9] shadow-sm"
+                      : "text-[#6B5A73] hover:text-[#2E1C2E]",
+                  )}
+                >
+                  Wszystkie notatki z kursu ({nonEmptyNotes.length})
+                </button>
+              </div>
+            ) : (
+              <p className="text-sm font-semibold text-[#2E1C2E]">
+                Wszystkie Twoje prywatne notatki z kursu
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              {saveStatusMeta && (
+                <span className={cn("text-xs font-medium", saveStatusMeta.className)}>
+                  {saveStatusMeta.label}
+                </span>
+              )}
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!hasExportableText}
+                onClick={() => void handleCopyNotes()}
+                className="h-8 gap-1.5 rounded-lg text-xs"
+              >
+                {copied ? (
+                  <Check className="size-3.5 text-emerald-600" aria-hidden="true" />
+                ) : (
+                  <Copy className="size-3.5" aria-hidden="true" />
+                )}
+                Kopiuj
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!hasExportableText}
+                onClick={handleDownloadNotes}
+                className="h-8 gap-1.5 rounded-lg text-xs"
+              >
+                <Download className="size-3.5" aria-hidden="true" />
+                Pobierz notatki (.txt)
+              </Button>
+            </div>
+          </div>
+
+          {notesScope === "lesson" && lessonId ? (
+            <div className="space-y-1.5">
+              <textarea
+                value={draftContent}
+                onChange={(event) => handleDraftChange(event.target.value)}
+                placeholder="Zapisz tu najważniejsze wnioski, pomysły do projektu albo rzeczy do sprawdzenia później..."
+                rows={5}
+                className="w-full resize-y rounded-xl border border-[#DDD3F0] bg-[#FCFBFE] p-3.5 text-sm leading-relaxed text-[#2E1C2E] placeholder:text-[#8E7D96] focus:border-[#6C5CFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/20"
+              />
+              <p className="text-xs text-[#7D6C85]">
+                Twoje notatki są prywatne i zapisują się automatycznie.
+                {!isAuthenticated && " Zaloguj się, aby synchronizować je między urządzeniami."}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {nonEmptyNotes.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#DDD3F0] bg-[#FAF8FC] p-6 text-center text-sm text-[#6B5A73]">
+                  Nie masz jeszcze żadnych notatek w tym kursie. Wejdź do lekcji i zapisz swoje
+                  pierwsze wnioski!
+                </div>
+              ) : (
+                nonEmptyNotes.map((note) => (
+                  <div
+                    key={note.lessonKey}
+                    className="rounded-xl border border-[#EAE2F5] bg-[#FCFBFE] p-4"
+                  >
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-sm font-semibold text-[#3C22A9]">
+                        {resolveNoteLabel(note.lessonKey)}
+                      </h4>
+                      <span className="text-[11px] text-[#7D6C85]">
+                        {formatPolishDate(note.updatedAt)}
+                      </span>
+                    </div>
+                    <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#2E1C2E]">
+                      {note.content}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (activeTab === "flashcards") {
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-[#2E1C2E]">
+              Twoje fiszki w tym kursie ({flashcards.length})
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setShowNewFlashcardForm((prev) => !prev)}
+                className="h-8 gap-1.5 rounded-lg bg-[#3C22A9] text-xs text-white hover:bg-[#311b8d]"
+              >
+                <Plus className="size-3.5" aria-hidden="true" />
+                {showNewFlashcardForm ? "Ukryj formularz" : "Nowa fiszka"}
+              </Button>
+              <Link
+                to="/notatki?tab=fiszki"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#DDD3F0] bg-[#FAF7FC] px-3 text-xs font-semibold text-[#3C22A9] transition hover:border-[#6C5CFF] hover:bg-white"
+              >
+                Otwórz wszystkie notatki i tryb powtórek
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          {showNewFlashcardForm && (
+            <div className="space-y-3 rounded-xl border border-[#DDD3F0] bg-[#FAF7FC] p-4">
+              <div className="space-y-1">
+                <label
+                  htmlFor={`companion-new-term-${courseId}`}
+                  className="block text-xs font-bold uppercase tracking-wide text-[#5C4A66]"
+                >
+                  Pojęcie (przód fiszki)
+                </label>
+                <input
+                  id={`companion-new-term-${courseId}`}
+                  type="text"
+                  maxLength={240}
+                  value={newTerm}
+                  onChange={(event) => setNewTerm(event.target.value)}
+                  placeholder="Wpisz pojęcie, hasło lub pytanie..."
+                  className="w-full rounded-xl border border-[#DDD3F0] bg-white px-3.5 py-2 text-sm text-[#2E1C2E] placeholder:text-[#8E7D96] focus:border-[#6C5CFF] focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/20"
+                />
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor={`companion-new-def-${courseId}`}
+                  className="block text-xs font-bold uppercase tracking-wide text-[#5C4A66]"
+                >
+                  Twoja definicja (tył fiszki)
+                </label>
+                <textarea
+                  id={`companion-new-def-${courseId}`}
+                  rows={3}
+                  maxLength={1500}
+                  value={newDefinition}
+                  onChange={(event) => setNewDefinition(event.target.value)}
+                  placeholder="Wpisz odpowiedź lub własne wyjaśnienie..."
+                  className="w-full resize-y rounded-xl border border-[#DDD3F0] bg-white px-3.5 py-2 text-sm leading-relaxed text-[#2E1C2E] placeholder:text-[#8E7D96] focus:border-[#6C5CFF] focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/20"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowNewFlashcardForm(false)}
+                  disabled={creatingFlashcard}
+                  className="h-8 rounded-lg text-xs"
+                >
+                  Anuluj
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={creatingFlashcard || !newTerm.trim() || !newDefinition.trim()}
+                  onClick={() => void handleCreateFlashcard()}
+                  className="h-8 rounded-lg bg-[#3C22A9] text-xs text-white hover:bg-[#311b8d]"
+                >
+                  {creatingFlashcard ? "Zapisywanie..." : "Zapisz fiszkę"}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {renderFlashcardsList()}
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-5">
+        <div className="rounded-xl border border-[#E4DDF5] bg-[#F7F4FF] p-4 text-sm leading-relaxed text-[#2E1C2E]">
+          <p>
+            Masz pytanie do tej lekcji albo chcesz coś pogłębić? Zapisz je tutaj — zbieramy pytania
+            od uczniów i przekazujemy twórcom kursów oraz omawiamy na cotygodniowych spotkaniach z
+            mentorem na Discordzie!
+          </p>
+          <Link
+            to="/discord"
+            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#3C22A9] underline underline-offset-2 hover:text-[#2E1C2E]"
+          >
+            Zobacz spotkania z mentorem na Discordzie
+            <ExternalLink className="size-3" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="space-y-2.5">
+          <textarea
+            value={questionDraft}
+            onChange={(event) => setQuestionDraft(event.target.value)}
+            placeholder={
+              lessonTitle
+                ? `Twoje pytanie do lekcji „${lessonTitle}”...`
+                : "O co chcesz zapytać twórcę tego kursu?"
+            }
+            rows={3}
+            className="w-full resize-y rounded-xl border border-[#DDD3F0] bg-[#FCFBFE] p-3.5 text-sm leading-relaxed text-[#2E1C2E] placeholder:text-[#8E7D96] focus:border-[#6C5CFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/20"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-[#7D6C85]">{getQuestionHelperText()}</span>
+            <Button
+              type="button"
+              disabled={submittingQuestion || questionDraft.trim().length < 5 || !isAuthenticated}
+              onClick={() => void handleSubmitQuestion()}
+              className="gap-1.5 rounded-xl bg-[#3C22A9] text-white hover:bg-[#311b8d]"
+            >
+              <Send className="size-4" aria-hidden="true" />
+              {submittingQuestion ? "Wysyłanie..." : "Wyślij pytanie"}
+            </Button>
+          </div>
+        </div>
+
+        {isAuthenticated && (
+          <div className="space-y-2.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B5A73]">
+              Twoje wysłane pytania ({questions.length})
+            </h4>
+            {renderQuestionsHistory()}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <section
       aria-label={companionAriaLabel}
@@ -435,7 +1151,7 @@ export function CourseStudyCompanion({
             )}
           >
             <NotebookPen className="size-4" aria-hidden="true" />
-            {variant === "course" ? "Moje notatki i pytania do kursu" : "Notatnik"}
+            {notesTabLabel}
             {nonEmptyNotes.length > 0 && (
               <span
                 className={cn(
@@ -452,6 +1168,32 @@ export function CourseStudyCompanion({
 
           <button
             type="button"
+            onClick={() => openToTab("flashcards")}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition",
+              isOpen && activeTab === "flashcards"
+                ? "border-[#3C22A9] bg-[#3C22A9] text-white shadow-sm"
+                : "border-[#DDD3F0] bg-white text-[#2E1C2E] hover:border-[#6C5CFF] hover:text-[#3C22A9]",
+            )}
+          >
+            <Layers className="size-4" aria-hidden="true" />
+            Fiszki
+            {flashcards.length > 0 && (
+              <span
+                className={cn(
+                  "rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none",
+                  isOpen && activeTab === "flashcards"
+                    ? "bg-white/20 text-white"
+                    : "bg-[#3C22A9]/10 text-[#3C22A9]",
+                )}
+              >
+                {flashcards.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => openToTab("questions")}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition",
@@ -461,7 +1203,7 @@ export function CourseStudyCompanion({
             )}
           >
             <MessageCircle className="size-4" aria-hidden="true" />
-            Pytanie do twórcy
+            {questionsTabLabel}
           </button>
         </div>
 
@@ -485,180 +1227,7 @@ export function CourseStudyCompanion({
         </button>
       </div>
 
-      {isOpen && (
-        <div className="border-t border-[#EEE6FA] p-4 sm:p-5">
-          {activeTab === "notes" ? (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {lessonId ? (
-                  <div className="inline-flex rounded-xl bg-[#F4EFFB] p-1 text-xs font-semibold">
-                    <button
-                      type="button"
-                      onClick={() => setNotesScope("lesson")}
-                      className={cn(
-                        "rounded-lg px-3 py-1.5 transition",
-                        notesScope === "lesson"
-                          ? "bg-white text-[#3C22A9] shadow-sm"
-                          : "text-[#6B5A73] hover:text-[#2E1C2E]",
-                      )}
-                    >
-                      Ta lekcja
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setNotesScope("all")}
-                      className={cn(
-                        "rounded-lg px-3 py-1.5 transition",
-                        notesScope === "all"
-                          ? "bg-white text-[#3C22A9] shadow-sm"
-                          : "text-[#6B5A73] hover:text-[#2E1C2E]",
-                      )}
-                    >
-                      Wszystkie notatki z kursu ({nonEmptyNotes.length})
-                    </button>
-                  </div>
-                ) : (
-                  <p className="text-sm font-semibold text-[#2E1C2E]">
-                    Wszystkie Twoje prywatne notatki z kursu
-                  </p>
-                )}
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {saveStatusMeta && (
-                    <span className={cn("text-xs font-medium", saveStatusMeta.className)}>
-                      {saveStatusMeta.label}
-                    </span>
-                  )}
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={!hasExportableText}
-                    onClick={() => void handleCopyNotes()}
-                    className="h-8 gap-1.5 rounded-lg text-xs"
-                  >
-                    {copied ? (
-                      <Check className="size-3.5 text-emerald-600" aria-hidden="true" />
-                    ) : (
-                      <Copy className="size-3.5" aria-hidden="true" />
-                    )}
-                    Kopiuj
-                  </Button>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={!hasExportableText}
-                    onClick={handleDownloadNotes}
-                    className="h-8 gap-1.5 rounded-lg text-xs"
-                  >
-                    <Download className="size-3.5" aria-hidden="true" />
-                    Pobierz notatki (.txt)
-                  </Button>
-                </div>
-              </div>
-
-              {notesScope === "lesson" && lessonId ? (
-                <div className="space-y-1.5">
-                  <textarea
-                    value={draftContent}
-                    onChange={(event) => handleDraftChange(event.target.value)}
-                    placeholder="Zapisz tu najważniejsze wnioski, pomysły do projektu albo rzeczy do sprawdzenia później..."
-                    rows={5}
-                    className="w-full resize-y rounded-xl border border-[#DDD3F0] bg-[#FCFBFE] p-3.5 text-sm leading-relaxed text-[#2E1C2E] placeholder:text-[#8E7D96] focus:border-[#6C5CFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/20"
-                  />
-                  <p className="text-xs text-[#7D6C85]">
-                    Twoje notatki są prywatne i zapisują się automatycznie.
-                    {!isAuthenticated && " Zaloguj się, aby synchronizować je między urządzeniami."}
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {nonEmptyNotes.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-[#DDD3F0] bg-[#FAF8FC] p-6 text-center text-sm text-[#6B5A73]">
-                      Nie masz jeszcze żadnych notatek w tym kursie. Wejdź do lekcji i zapisz swoje
-                      pierwsze wnioski!
-                    </div>
-                  ) : (
-                    nonEmptyNotes.map((note) => (
-                      <div
-                        key={note.lessonKey}
-                        className="rounded-xl border border-[#EAE2F5] bg-[#FCFBFE] p-4"
-                      >
-                        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                          <h4 className="text-sm font-semibold text-[#3C22A9]">
-                            {resolveNoteLabel(note.lessonKey)}
-                          </h4>
-                          <span className="text-[11px] text-[#7D6C85]">
-                            {formatPolishDate(note.updatedAt)}
-                          </span>
-                        </div>
-                        <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#2E1C2E]">
-                          {note.content}
-                        </p>
-                      </div>
-                    ))
-                  )}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-5">
-              <div className="rounded-xl border border-[#E4DDF5] bg-[#F7F4FF] p-4 text-sm leading-relaxed text-[#2E1C2E]">
-                <p>
-                  Masz pytanie do tej lekcji albo chcesz coś pogłębić? Zapisz je tutaj — zbieramy
-                  pytania od uczniów i przekazujemy twórcom kursów oraz omawiamy na cotygodniowych
-                  spotkaniach z mentorem na Discordzie!
-                </p>
-                <Link
-                  to="/discord"
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#3C22A9] underline underline-offset-2 hover:text-[#2E1C2E]"
-                >
-                  Zobacz spotkania z mentorem na Discordzie
-                  <ExternalLink className="size-3" aria-hidden="true" />
-                </Link>
-              </div>
-
-              <div className="space-y-2.5">
-                <textarea
-                  value={questionDraft}
-                  onChange={(event) => setQuestionDraft(event.target.value)}
-                  placeholder={
-                    lessonTitle
-                      ? `Twoje pytanie do lekcji „${lessonTitle}”...`
-                      : "O co chcesz zapytać twórcę tego kursu?"
-                  }
-                  rows={3}
-                  className="w-full resize-y rounded-xl border border-[#DDD3F0] bg-[#FCFBFE] p-3.5 text-sm leading-relaxed text-[#2E1C2E] placeholder:text-[#8E7D96] focus:border-[#6C5CFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/20"
-                />
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs text-[#7D6C85]">{getQuestionHelperText()}</span>
-                  <Button
-                    type="button"
-                    disabled={submittingQuestion || questionDraft.trim().length < 5 || !isAuthenticated}
-                    onClick={() => void handleSubmitQuestion()}
-                    className="gap-1.5 rounded-xl bg-[#3C22A9] text-white hover:bg-[#311b8d]"
-                  >
-                    <Send className="size-4" aria-hidden="true" />
-                    {submittingQuestion ? "Wysyłanie..." : "Wyślij pytanie"}
-                  </Button>
-                </div>
-              </div>
-
-              {isAuthenticated && (
-                <div className="space-y-2.5">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B5A73]">
-                    Twoje wysłane pytania ({questions.length})
-                  </h4>
-                  {renderQuestionsHistory()}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+      {isOpen && <div className="border-t border-[#EEE6FA] p-4 sm:p-5">{renderTabContent()}</div>}
     </section>
   );
 }

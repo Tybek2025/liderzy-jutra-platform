@@ -1334,8 +1334,22 @@
     "trasaShort": "Tour",
     "partnerGiftsShort": "Gifts",
     "discord": "Discord",
+    "notes": "Notes & Flashcards",
     "discordJoinAriaLabel": "Join the Liderzy Jutra Discord server directly",
     "discordJoinTitle": "Join Discord"
+  },
+  "notesHub": {
+    "courseFiltersAriaLabel": "Filter notes and flashcards by course",
+    "tabsAriaLabel": "Study hub sections",
+    "searchAriaLabel": "Search flashcards and notes",
+    "clearSearchAriaLabel": "Clear search",
+    "flipCardAriaLabel": "Click to flip flashcard",
+    "editFlashcardAriaLabel": "Edit flashcard",
+    "deleteFlashcardAriaLabel": "Delete flashcard",
+    "studyProgressAriaLabel": "Flashcard study progress",
+    "closeStudyModeAriaLabel": "Close study mode",
+    "closeFormAriaLabel": "Close flashcard form",
+    "studyFilterAriaLabel": "Flashcards scope for review"
   },
   "discordCommunity": {
     "heroImageAlt": "Illustration of the Liderzy Jutra youth community on Discord",
@@ -6013,6 +6027,7 @@
     "parentalConsent": "Parental Consent Generator (<16) & Trust Zone",
     "trasa": "Liderzy Jutra 2027 Tour",
     "discord": "Discord Community — Liderzy Jutra",
+    "notesHub": "My Notes & Flashcards — Liderzy Jutra",
     "trasaSurvey": "Youth Survey & Live Results",
     "platformStats": "Live Platform Stats",
     "partnerGifts": "Partner Gifts & Codes",

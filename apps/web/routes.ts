@@ -96,6 +96,7 @@ export const routes: (
           route("content-marketplace", "modules/ContentMarketplace/ContentMarketplace.page.tsx");
           route("notifications", "modules/Notifications/Notifications.page.tsx");
           route("settings", "modules/Dashboard/Settings/Settings.page.tsx");
+          route("notatki", "modules/NotesHub/NotesHub.page.tsx");
           route("provider-information", "modules/ProviderInformation/ProviderInformation.page.tsx");
           route("articles/:articleId/edit", "modules/Articles/ArticleForm.page.tsx", {
             id: "edit-article",

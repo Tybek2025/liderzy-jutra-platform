@@ -72,6 +72,12 @@ export const getNavigationConfig = (
       },
       testId: NAVIGATION_HANDLES.COURSES_LINK,
     },
+    {
+      label: t("navigationSideBar.notes"),
+      path: "notatki",
+      iconName: "BookOpen",
+      testId: "navigation-notes",
+    },
     ...(currentUserId
       ? ([
           {
@@ -114,6 +120,12 @@ export const getNavigationConfig = (
         anyOf: [PERMISSIONS.COURSE_READ, PERMISSIONS.MANAGED_GROUP_RESULTS_READ],
       },
       testId: NAVIGATION_HANDLES.COURSES_LINK,
+    },
+    {
+      label: t("navigationSideBar.notes"),
+      path: "notatki",
+      iconName: "BookOpen",
+      testId: "navigation-notes",
     },
     ...(isLearningPathsEnabled && shouldShowLearningPaths
       ? ([

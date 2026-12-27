@@ -179,7 +179,7 @@ describe("student flat navigation presentation", () => {
     } as ReturnType<typeof usePhishingConfiguration>);
   });
 
-  it("shows one flat 4-item list for students", () => {
+  it("shows one flat 5-item list for students", () => {
     state.roleSlugs = [SYSTEM_ROLE_SLUGS.STUDENT];
     state.permissions = [PERMISSIONS.COURSE_READ];
 
@@ -189,6 +189,7 @@ describe("student flat navigation presentation", () => {
     const links = within(menu).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/courses",
+      "/notatki",
       "/profile/user",
       "/gifty",
       "/discord",

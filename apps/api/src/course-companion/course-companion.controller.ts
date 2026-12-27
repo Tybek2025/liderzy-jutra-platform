@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put, Res } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Res } from "@nestjs/common";
 import { PERMISSIONS } from "@repo/shared";
 
 import { RequirePermission } from "src/common/decorators/require-permission.decorator";
@@ -10,6 +10,9 @@ import type {
   AdminCourseCreatorQuestionItem,
   CourseCreatorQuestionItem,
   CourseNoteItem,
+  GlobalStudentNoteItem,
+  GlobalStudentQuestionItem,
+  StudentFlashcardItem,
 } from "./course-companion.service";
 import type { Response } from "express";
 import type { UUIDType } from "src/common";
@@ -18,7 +21,60 @@ import type { UUIDType } from "src/common";
 export class CourseCompanionController {
   constructor(private readonly courseCompanionService: CourseCompanionService) {}
 
-  // Keep static admin routes BEFORE :courseId routes so "admin" is never parsed as :courseId.
+  // Keep static admin and my/* routes BEFORE :courseId routes so they are never parsed as :courseId.
+  @Get("my/notes")
+  async getAllMyNotes(
+    @CurrentUser("userId") userId: UUIDType,
+  ): Promise<{ data: { notes: GlobalStudentNoteItem[] } }> {
+    const notes = await this.courseCompanionService.getAllUserNotes(userId);
+    return { data: { notes } };
+  }
+
+  @Get("my/questions")
+  async getAllMyQuestions(
+    @CurrentUser("userId") userId: UUIDType,
+  ): Promise<{ data: { questions: GlobalStudentQuestionItem[] } }> {
+    const questions = await this.courseCompanionService.getAllUserQuestions(userId);
+    return { data: { questions } };
+  }
+
+  @Get("my/flashcards")
+  async getMyFlashcards(
+    @CurrentUser("userId") userId: UUIDType,
+    @Query("courseId") courseId?: string,
+  ): Promise<{ data: { flashcards: StudentFlashcardItem[] } }> {
+    const flashcards = await this.courseCompanionService.getUserFlashcards(userId, courseId);
+    return { data: { flashcards } };
+  }
+
+  @Post("my/flashcards")
+  async createMyFlashcard(
+    @CurrentUser("userId") userId: UUIDType,
+    @Body() body: unknown,
+  ): Promise<{ data: { flashcard: StudentFlashcardItem } }> {
+    const flashcard = await this.courseCompanionService.createUserFlashcard(userId, body);
+    return { data: { flashcard } };
+  }
+
+  @Patch("my/flashcards/:id")
+  async updateMyFlashcard(
+    @CurrentUser("userId") userId: UUIDType,
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ): Promise<{ data: { flashcard: StudentFlashcardItem } }> {
+    const flashcard = await this.courseCompanionService.updateUserFlashcard(userId, id, body);
+    return { data: { flashcard } };
+  }
+
+  @Delete("my/flashcards/:id")
+  async deleteMyFlashcard(
+    @CurrentUser("userId") userId: UUIDType,
+    @Param("id") id: string,
+  ): Promise<{ data: { deleted: true } }> {
+    const result = await this.courseCompanionService.deleteUserFlashcard(userId, id);
+    return { data: result };
+  }
+
   @Get("admin/questions")
   @RequirePermission(PERMISSIONS.USER_MANAGE)
   async listAdminQuestions(

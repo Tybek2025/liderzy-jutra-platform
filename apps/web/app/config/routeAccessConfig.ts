@@ -140,6 +140,7 @@ export const routeAccessConfig = createRouteConfig({
   notifications: {
     allOf: [PERMISSIONS.ANNOUNCEMENT_READ],
   },
+  notatki: AUTHENTICATED_USER_ACCESS,
   settings: PUBLIC,
   "profile/:id": PUBLIC,
   "course/:courseId/lesson/:lessonId": PUBLIC,

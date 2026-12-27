@@ -1,4 +1,10 @@
-import { BadRequestException, Inject, Injectable, Logger } from "@nestjs/common";
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from "@nestjs/common";
 import { sql } from "drizzle-orm";
 
 import { DB_ADMIN } from "src/storage/db/db.providers";
@@ -12,6 +18,14 @@ export interface CourseNoteItem {
   updatedAt: string;
 }
 
+export interface GlobalStudentNoteItem {
+  courseId: string;
+  courseTitle: string;
+  lessonKey: string;
+  content: string;
+  updatedAt: string;
+}
+
 export interface CourseCreatorQuestionItem {
   id: string;
   courseId: string;
@@ -20,6 +34,31 @@ export interface CourseCreatorQuestionItem {
   question: string;
   status: string;
   createdAt: string;
+}
+
+export interface GlobalStudentQuestionItem {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  lessonId: string | null;
+  lessonTitle: string | null;
+  question: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface StudentFlashcardItem {
+  id: string;
+  courseId: string | null;
+  courseTitle: string | null;
+  lessonId: string | null;
+  lessonTitle: string | null;
+  term: string;
+  definition: string;
+  sourceQuote: string | null;
+  masteryLevel: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AdminCourseCreatorQuestionItem {
@@ -45,6 +84,12 @@ const MAX_NOTE_CONTENT_LENGTH = 16_000;
 const MIN_QUESTION_LENGTH = 5;
 const MAX_QUESTION_LENGTH = 1500;
 const MAX_LESSON_TITLE_LENGTH = 200;
+const MAX_COURSE_TITLE_LENGTH = 200;
+const MAX_FLASHCARD_TERM_LENGTH = 240;
+const MAX_FLASHCARD_DEFINITION_LENGTH = 1500;
+const MAX_FLASHCARD_SOURCE_QUOTE_LENGTH = 600;
+const MAX_USER_QUESTIONS_ROWS = 200;
+const MAX_USER_FLASHCARDS_ROWS = 500;
 const MAX_ADMIN_LIST_ROWS = 200;
 const MAX_EXPORT_ROWS = 5000;
 const CSV_FORMULA_PREFIX = /^[=+\-@\t\r]/;
@@ -98,6 +143,41 @@ function parseOptionalUuid(value: unknown, fieldName: string): string | null {
   }
 
   return assertValidUuid(value, fieldName);
+}
+
+function parseOptionalText(value: unknown, fieldName: string, maxLength: number): string | null {
+  if (value === null || value === undefined) {
+    return null;
+  }
+
+  if (typeof value !== "string") {
+    throw new BadRequestException(`Pole ${fieldName} musi być tekstem.`);
+  }
+
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, maxLength) : null;
+}
+
+function mapFlashcardRow(row: Record<string, unknown>): StudentFlashcardItem {
+  const parsedMastery = Number(row.mastery_level);
+  const masteryLevel =
+    Number.isInteger(parsedMastery) && parsedMastery >= 0 && parsedMastery <= 2
+      ? parsedMastery
+      : 0;
+
+  return {
+    id: typeof row.id === "string" ? row.id : String(row.id ?? ""),
+    courseId: typeof row.course_id === "string" ? row.course_id : null,
+    courseTitle: typeof row.course_title === "string" ? row.course_title : null,
+    lessonId: typeof row.lesson_id === "string" ? row.lesson_id : null,
+    lessonTitle: typeof row.lesson_title === "string" ? row.lesson_title : null,
+    term: typeof row.term === "string" ? row.term : "",
+    definition: typeof row.definition === "string" ? row.definition : "",
+    sourceQuote: typeof row.source_quote === "string" ? row.source_quote : null,
+    masteryLevel,
+    createdAt: toIsoString(row.created_at),
+    updatedAt: toIsoString(row.updated_at),
+  };
 }
 
 function formatAuthorName(firstName: unknown, lastName: unknown): string {
@@ -189,6 +269,30 @@ export class CourseCompanionService implements OnModuleInit {
       await this.dbAdmin.execute(sql`
         CREATE INDEX IF NOT EXISTS idx_course_creator_questions_user_course
         ON course_creator_questions (user_id, course_id)
+      `);
+      await this.dbAdmin.execute(sql`
+        CREATE TABLE IF NOT EXISTS student_course_flashcards (
+          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id UUID NOT NULL,
+          course_id UUID,
+          course_title TEXT,
+          lesson_id UUID,
+          lesson_title TEXT,
+          term TEXT NOT NULL,
+          definition TEXT NOT NULL,
+          source_quote TEXT,
+          mastery_level INT NOT NULL DEFAULT 0,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      await this.dbAdmin.execute(sql`
+        CREATE INDEX IF NOT EXISTS idx_student_course_flashcards_user
+        ON student_course_flashcards (user_id, created_at DESC)
+      `);
+      await this.dbAdmin.execute(sql`
+        CREATE INDEX IF NOT EXISTS idx_student_course_flashcards_user_course
+        ON student_course_flashcards (user_id, course_id)
       `);
 
       this.tablesReady = true;
@@ -348,6 +452,355 @@ export class CourseCompanionService implements OnModuleInit {
       status: typeof row.status === "string" ? row.status : "submitted",
       createdAt: toIsoString(row.created_at),
     };
+  }
+
+  async getAllUserNotes(userId: string): Promise<GlobalStudentNoteItem[]> {
+    const validUserId = assertValidUuid(userId, "userId");
+
+    await this.ensureTables();
+
+    const result = await this.dbAdmin.execute(sql`
+      SELECT
+        n.course_id,
+        COALESCE(c.title->>c.base_language, c.title->>'pl', c.title->>'en', 'Kurs') AS course_title,
+        n.lesson_key,
+        n.content,
+        n.updated_at
+      FROM student_course_notes n
+      LEFT JOIN courses c ON c.id = n.course_id
+      WHERE n.user_id = ${validUserId}::uuid
+      ORDER BY n.updated_at DESC
+    `);
+
+    return extractRows(result).map((row) => ({
+      courseId: typeof row.course_id === "string" ? row.course_id : "",
+      courseTitle: typeof row.course_title === "string" ? row.course_title : "Kurs",
+      lessonKey: typeof row.lesson_key === "string" ? row.lesson_key : "course",
+      content: typeof row.content === "string" ? row.content : "",
+      updatedAt: toIsoString(row.updated_at),
+    }));
+  }
+
+  async getAllUserQuestions(userId: string): Promise<GlobalStudentQuestionItem[]> {
+    const validUserId = assertValidUuid(userId, "userId");
+
+    await this.ensureTables();
+
+    const result = await this.dbAdmin.execute(sql`
+      SELECT
+        q.id,
+        q.course_id,
+        COALESCE(c.title->>c.base_language, c.title->>'pl', c.title->>'en', 'Kurs') AS course_title,
+        q.lesson_id,
+        q.lesson_title,
+        q.question,
+        q.status,
+        q.created_at
+      FROM course_creator_questions q
+      LEFT JOIN courses c ON c.id = q.course_id
+      WHERE q.user_id = ${validUserId}::uuid
+      ORDER BY q.created_at DESC
+      LIMIT ${MAX_USER_QUESTIONS_ROWS}
+    `);
+
+    return extractRows(result).map((row) => ({
+      id: typeof row.id === "string" ? row.id : String(row.id ?? ""),
+      courseId: typeof row.course_id === "string" ? row.course_id : "",
+      courseTitle: typeof row.course_title === "string" ? row.course_title : "Kurs",
+      lessonId: typeof row.lesson_id === "string" ? row.lesson_id : null,
+      lessonTitle: typeof row.lesson_title === "string" ? row.lesson_title : null,
+      question: typeof row.question === "string" ? row.question : "",
+      status: typeof row.status === "string" ? row.status : "submitted",
+      createdAt: toIsoString(row.created_at),
+    }));
+  }
+
+  async getUserFlashcards(userId: string, courseId?: string): Promise<StudentFlashcardItem[]> {
+    const validUserId = assertValidUuid(userId, "userId");
+    const trimmedCourseId = typeof courseId === "string" ? courseId.trim() : "";
+    const validCourseId = trimmedCourseId ? assertValidUuid(trimmedCourseId, "courseId") : null;
+
+    await this.ensureTables();
+
+    const result = validCourseId
+      ? await this.dbAdmin.execute(sql`
+          SELECT
+            f.id,
+            f.course_id,
+            COALESCE(NULLIF(BTRIM(f.course_title), ''), c.title->>c.base_language, c.title->>'pl', c.title->>'en') AS course_title,
+            f.lesson_id,
+            f.lesson_title,
+            f.term,
+            f.definition,
+            f.source_quote,
+            f.mastery_level,
+            f.created_at,
+            f.updated_at
+          FROM student_course_flashcards f
+          LEFT JOIN courses c ON c.id = f.course_id
+          WHERE f.user_id = ${validUserId}::uuid
+            AND f.course_id = ${validCourseId}::uuid
+          ORDER BY f.created_at DESC
+          LIMIT ${MAX_USER_FLASHCARDS_ROWS}
+        `)
+      : await this.dbAdmin.execute(sql`
+          SELECT
+            f.id,
+            f.course_id,
+            COALESCE(NULLIF(BTRIM(f.course_title), ''), c.title->>c.base_language, c.title->>'pl', c.title->>'en') AS course_title,
+            f.lesson_id,
+            f.lesson_title,
+            f.term,
+            f.definition,
+            f.source_quote,
+            f.mastery_level,
+            f.created_at,
+            f.updated_at
+          FROM student_course_flashcards f
+          LEFT JOIN courses c ON c.id = f.course_id
+          WHERE f.user_id = ${validUserId}::uuid
+          ORDER BY f.created_at DESC
+          LIMIT ${MAX_USER_FLASHCARDS_ROWS}
+        `);
+
+    return extractRows(result).map((row) => mapFlashcardRow(row));
+  }
+
+  async createUserFlashcard(userId: string, payload: unknown): Promise<StudentFlashcardItem> {
+    const validUserId = assertValidUuid(userId, "userId");
+
+    if (!isPlainObject(payload)) {
+      throw new BadRequestException("Nieprawidłowe dane fiszki.");
+    }
+
+    if (typeof payload.term !== "string") {
+      throw new BadRequestException("Pojęcie na fiszce jest wymagane.");
+    }
+
+    const term = payload.term.trim();
+    if (term.length < 1 || term.length > MAX_FLASHCARD_TERM_LENGTH) {
+      throw new BadRequestException(
+        `Pojęcie musi mieć od 1 do ${MAX_FLASHCARD_TERM_LENGTH} znaków.`,
+      );
+    }
+
+    if (typeof payload.definition !== "string") {
+      throw new BadRequestException("Definicja na fiszce jest wymagana.");
+    }
+
+    const definition = payload.definition.trim();
+    if (definition.length < 1 || definition.length > MAX_FLASHCARD_DEFINITION_LENGTH) {
+      throw new BadRequestException(
+        `Definicja musi mieć od 1 do ${MAX_FLASHCARD_DEFINITION_LENGTH} znaków.`,
+      );
+    }
+
+    const sourceQuote = parseOptionalText(
+      payload.sourceQuote,
+      "sourceQuote",
+      MAX_FLASHCARD_SOURCE_QUOTE_LENGTH,
+    );
+    const courseId = parseOptionalUuid(payload.courseId, "courseId");
+    const courseTitle = parseOptionalText(
+      payload.courseTitle,
+      "courseTitle",
+      MAX_COURSE_TITLE_LENGTH,
+    );
+    const lessonId = parseOptionalUuid(payload.lessonId, "lessonId");
+    const lessonTitle = parseOptionalText(
+      payload.lessonTitle,
+      "lessonTitle",
+      MAX_LESSON_TITLE_LENGTH,
+    );
+
+    await this.ensureTables();
+
+    const insertResult = await this.dbAdmin.execute(sql`
+      WITH inserted AS (
+        INSERT INTO student_course_flashcards (
+          user_id,
+          course_id,
+          course_title,
+          lesson_id,
+          lesson_title,
+          term,
+          definition,
+          source_quote
+        )
+        VALUES (
+          ${validUserId}::uuid,
+          ${courseId}::uuid,
+          ${courseTitle},
+          ${lessonId}::uuid,
+          ${lessonTitle},
+          ${term},
+          ${definition},
+          ${sourceQuote}
+        )
+        RETURNING
+          id,
+          course_id,
+          course_title,
+          lesson_id,
+          lesson_title,
+          term,
+          definition,
+          source_quote,
+          mastery_level,
+          created_at,
+          updated_at
+      )
+      SELECT
+        f.id,
+        f.course_id,
+        COALESCE(NULLIF(BTRIM(f.course_title), ''), c.title->>c.base_language, c.title->>'pl', c.title->>'en') AS course_title,
+        f.lesson_id,
+        f.lesson_title,
+        f.term,
+        f.definition,
+        f.source_quote,
+        f.mastery_level,
+        f.created_at,
+        f.updated_at
+      FROM inserted f
+      LEFT JOIN courses c ON c.id = f.course_id
+    `);
+
+    const row = extractRows(insertResult)[0];
+    if (!row) {
+      throw new BadRequestException("Nie udało się zapisać fiszki.");
+    }
+
+    return mapFlashcardRow(row);
+  }
+
+  async updateUserFlashcard(
+    userId: string,
+    flashcardId: string,
+    payload: unknown,
+  ): Promise<StudentFlashcardItem> {
+    const validUserId = assertValidUuid(userId, "userId");
+    const validFlashcardId = assertValidUuid(flashcardId, "flashcardId");
+
+    if (!isPlainObject(payload)) {
+      throw new BadRequestException("Nieprawidłowe dane aktualizacji fiszki.");
+    }
+
+    let nextTerm: string | null = null;
+    if (payload.term !== undefined) {
+      if (typeof payload.term !== "string") {
+        throw new BadRequestException("Pojęcie na fiszce musi być tekstem.");
+      }
+
+      const trimmedTerm = payload.term.trim();
+      if (trimmedTerm.length < 1 || trimmedTerm.length > MAX_FLASHCARD_TERM_LENGTH) {
+        throw new BadRequestException(
+          `Pojęcie musi mieć od 1 do ${MAX_FLASHCARD_TERM_LENGTH} znaków.`,
+        );
+      }
+
+      nextTerm = trimmedTerm;
+    }
+
+    let nextDefinition: string | null = null;
+    if (payload.definition !== undefined) {
+      if (typeof payload.definition !== "string") {
+        throw new BadRequestException("Definicja na fiszce musi być tekstem.");
+      }
+
+      const trimmedDefinition = payload.definition.trim();
+      if (
+        trimmedDefinition.length < 1 ||
+        trimmedDefinition.length > MAX_FLASHCARD_DEFINITION_LENGTH
+      ) {
+        throw new BadRequestException(
+          `Definicja musi mieć od 1 do ${MAX_FLASHCARD_DEFINITION_LENGTH} znaków.`,
+        );
+      }
+
+      nextDefinition = trimmedDefinition;
+    }
+
+    let nextMasteryLevel: number | null = null;
+    if (payload.masteryLevel !== undefined) {
+      if (
+        typeof payload.masteryLevel !== "number" ||
+        !Number.isInteger(payload.masteryLevel) ||
+        payload.masteryLevel < 0 ||
+        payload.masteryLevel > 2
+      ) {
+        throw new BadRequestException("Poziom opanowania musi być liczbą całkowitą 0, 1 lub 2.");
+      }
+
+      nextMasteryLevel = payload.masteryLevel;
+    }
+
+    if (nextTerm === null && nextDefinition === null && nextMasteryLevel === null) {
+      throw new BadRequestException("Brak pól do aktualizacji fiszki.");
+    }
+
+    await this.ensureTables();
+
+    const updateResult = await this.dbAdmin.execute(sql`
+      WITH updated AS (
+        UPDATE student_course_flashcards
+        SET
+          term = COALESCE(${nextTerm}::text, term),
+          definition = COALESCE(${nextDefinition}::text, definition),
+          mastery_level = COALESCE(${nextMasteryLevel}::int, mastery_level),
+          updated_at = NOW()
+        WHERE id = ${validFlashcardId}::uuid
+          AND user_id = ${validUserId}::uuid
+        RETURNING
+          id,
+          course_id,
+          course_title,
+          lesson_id,
+          lesson_title,
+          term,
+          definition,
+          source_quote,
+          mastery_level,
+          created_at,
+          updated_at
+      )
+      SELECT
+        f.id,
+        f.course_id,
+        COALESCE(NULLIF(BTRIM(f.course_title), ''), c.title->>c.base_language, c.title->>'pl', c.title->>'en') AS course_title,
+        f.lesson_id,
+        f.lesson_title,
+        f.term,
+        f.definition,
+        f.source_quote,
+        f.mastery_level,
+        f.created_at,
+        f.updated_at
+      FROM updated f
+      LEFT JOIN courses c ON c.id = f.course_id
+    `);
+
+    const row = extractRows(updateResult)[0];
+    if (!row) {
+      throw new NotFoundException("Nie znaleziono fiszki.");
+    }
+
+    return mapFlashcardRow(row);
+  }
+
+  async deleteUserFlashcard(userId: string, flashcardId: string): Promise<{ deleted: true }> {
+    const validUserId = assertValidUuid(userId, "userId");
+    const validFlashcardId = assertValidUuid(flashcardId, "flashcardId");
+
+    await this.ensureTables();
+
+    await this.dbAdmin.execute(sql`
+      DELETE FROM student_course_flashcards
+      WHERE id = ${validFlashcardId}::uuid
+        AND user_id = ${validUserId}::uuid
+    `);
+
+    return { deleted: true };
   }
 
   private async queryAdminQuestions(

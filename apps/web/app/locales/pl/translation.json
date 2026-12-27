@@ -1339,8 +1339,22 @@
     "trasaShort": "Trasa",
     "partnerGiftsShort": "Gifty",
     "discord": "Discord",
+    "notes": "Notatki i fiszki",
     "discordJoinAriaLabel": "Dołącz bezpośrednio na Discorda Liderów Jutra",
     "discordJoinTitle": "Dołącz na Discorda"
+  },
+  "notesHub": {
+    "courseFiltersAriaLabel": "Filtruj notatki i fiszki według kursu",
+    "tabsAriaLabel": "Sekcje centrum nauki",
+    "searchAriaLabel": "Szukaj w fiszkach i notatkach",
+    "clearSearchAriaLabel": "Wyczyść wyszukiwanie",
+    "flipCardAriaLabel": "Kliknij, aby obrócić fiszkę",
+    "editFlashcardAriaLabel": "Edytuj fiszkę",
+    "deleteFlashcardAriaLabel": "Usuń fiszkę",
+    "studyProgressAriaLabel": "Postęp powtórki fiszek",
+    "closeStudyModeAriaLabel": "Zamknij tryb powtórki",
+    "closeFormAriaLabel": "Zamknij formularz fiszki",
+    "studyFilterAriaLabel": "Zakres fiszek do powtórki"
   },
   "discordCommunity": {
     "heroImageAlt": "Ilustracja społeczności młodych twórców Liderzy Jutra na Discordzie",
@@ -6313,6 +6327,7 @@
     "parentalConsent": "Generator Zgody Rodzica <16 i Strefa Zaufania",
     "trasa": "Trasa Liderów Jutra 2027",
     "discord": "Społeczność Discord — Liderzy Jutra",
+    "notesHub": "Moje notatki i fiszki — Liderzy Jutra",
     "trasaSurvey": "Badanie: Młodzi – Głos, Odwaga, Przyszłość",
     "platformStats": "Statystyki na żywo",
     "partnerGifts": "Gifty i Kody Partnerów",
