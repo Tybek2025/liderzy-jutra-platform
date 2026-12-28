@@ -879,7 +879,7 @@ export async function enrichOlderCoursesWithMicroActivities(
       description: { [SUPPORTED_LANGUAGES.PL]: `<p>${entry.description}</p>` },
       displayOrder: maxOrder + 1,
       isExternal: false,
-      durationEstimates: { [SUPPORTED_LANGUAGES.PL]: entry.estimatedMinutes },
+      durationEstimates: { [SUPPORTED_LANGUAGES.PL]: { totalSeconds: entry.estimatedMinutes * 60 } },
       microActivityConfig: entry.config,
       tenantId,
     });
