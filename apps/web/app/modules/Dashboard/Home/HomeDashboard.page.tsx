@@ -5,22 +5,16 @@ import {
   Award,
   BookMarked,
   BookOpen,
-  CheckCircle2,
   Download,
   Gift,
   GraduationCap,
   Heart,
-  Highlighter,
   Layers,
   LayoutGrid,
   Loader2,
-  Lock,
-  MessagesSquare,
-  NotebookPen,
-  Rocket,
+  MessageSquare,
   RotateCw,
   Settings2,
-  Sparkles,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -43,16 +37,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent } from "~/components/ui/card";
-import { cn } from "~/lib/utils";
 import Loader from "~/modules/common/Loader/Loader";
 import {
   PLATFORM_PERSONA_OPTIONS,
   clearPendingPersona,
   fetchMyPlatformRoles,
-  getPersonaLabel,
   readPendingPersona,
   updateMyPersona,
 } from "~/modules/PlatformRoles/platformRoles.api";
@@ -94,49 +84,26 @@ interface DemoFlashcard {
 
 const DEMO_FLASHCARDS: readonly DemoFlashcard[] = [
   {
-    tag: "Founder Starter - Przykład",
+    tag: "Founder Starter",
     question: "Co to jest PMF (Product-Market Fit)?",
     answer:
-      "Moment, w którym Twój produkt rozwiązuje realny problem, a użytkownicy sami wracają i polecają go znajomym.",
-    tip: "Tak powstają fiszki z każdego zaznaczonego zdania w lekcji.",
+      "Moment, w którym produkt rozwiązuje realny problem, a użytkownicy sami wracają i polecają go innym.",
+    tip: "Kliknij, aby zobaczyć przód",
   },
   {
-    tag: "Digital Wellness - Przykład",
+    tag: "Digital Wellness",
     question: "Dlaczego szybkie przewijanie utrudnia skupienie?",
     answer:
-      "Krótkie bodźce uruchamiają pętlę szybkiej dopaminy, przez co mózg trudniej przełącza się na spokojną pracę głęboką.",
-    tip: "Kliknij, aby odwrócić kartę ponownie.",
+      "Krótkie bodźce uruchamiają pętlę szybkiej dopaminy, przez co trudniej wrócić do spokojnej pracy głębokiej.",
+    tip: "Kliknij, aby zobaczyć przód",
   },
 ];
 
-const PERSONA_HERO_COPY: Record<
-  PlatformPersonaSlug | "default",
-  { badge: string; headlineSuffix: string; description: string }
-> = {
-  uczen: {
-    badge: "Plan startowy - Uczeń",
-    headlineSuffix: "Twój plan w Liderach Jutra",
-    description:
-      "Uczysz się praktycznych umiejętności z AI, przedsiębiorczości i komunikacji, zamieniasz lekcje w notatki i fiszki 3D oraz wpadasz na spotkania z mentorami na Discordzie.",
-  },
-  nauczyciel: {
-    badge: "Plan startowy - Nauczyciel",
-    headlineSuffix: "Materiały i kursy do pracy z klasą",
-    description:
-      "Korzystasz z gotowych kursów, interaktywnych ćwiczeń i dobrostanu cyfrowego, które możesz wykorzystać na lekcjach wychowawczych, HIT lub zajęciach projektowych.",
-  },
-  rodzic: {
-    badge: "Plan startowy - Rodzic",
-    headlineSuffix: "Wsparcie rozwoju i bezpieczeństwa online",
-    description:
-      "Odkrywasz kursy o dobrostanie cyfrowym, AI i przedsiębiorczości, żeby spokojnie wspierać młodego człowieka w nauce, nawykach ekranowych i pierwszych projektach.",
-  },
-  default: {
-    badge: "Po co tu jesteś",
-    headlineSuffix: "Twój plan w Liderach Jutra",
-    description:
-      "Praktyczne kursy z certyfikatem A4, własne notatki i fiszki 3D z lekcji oraz cotygodniowa godzina z mentorem na Discordzie - wszystko w jednym miejscu.",
-  },
+const PERSONA_SUBTITLE_COPY: Record<PlatformPersonaSlug | "default", string> = {
+  uczen: "Kontynuuj naukę, zapisuj własne fiszki i zdobywaj certyfikaty A4.",
+  nauczyciel: "Gotowe kursy i ćwiczenia do pracy z klasą oraz certyfikaty A4.",
+  rodzic: "Kursy o dobrostanie cyfrowym, AI i wspieraniu rozwoju młodych ludzi.",
+  default: "Kontynuuj naukę, zapisuj własne fiszki i zdobywaj certyfikaty A4.",
 };
 
 const createLayout = (
@@ -280,53 +247,63 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
     setDemoCardIndex((prev) => (prev + 1) % DEMO_FLASHCARDS.length);
   };
 
-  const heroCopy = PERSONA_HERO_COPY[primaryPersona ?? "default"];
+  const subtitleCopy = PERSONA_SUBTITLE_COPY[primaryPersona ?? "default"];
   const activeDemoCard = DEMO_FLASHCARDS[demoCardIndex];
   const showRoleSelector = isRoleLoaded && !primaryPersona;
-  const greetingTitle = firstName
-    ? `Cześć, ${firstName}! ${heroCopy.headlineSuffix}`
-    : heroCopy.headlineSuffix;
+  const greetingTitle = firstName ? `Cześć, ${firstName}` : "Twój panel nauki";
+  const flipDemoAriaLabel = "Obróć przykładową fiszkę 3D";
+  const volunteerDescription = isVolunteer
+    ? "Masz rangę Volunteer - otwórz kreator kursów i twórz nowe lekcje."
+    : "Zgłoś się na Wolontariusza i współtwórz kursy dla rówieśników.";
 
   return (
-    <PageWrapper className="min-w-0">
-      <div className="mx-auto w-full max-w-6xl space-y-6 pb-8">
-        {/* Compact read-only active role bar (locked after login) */}
-        {isRoleLoaded && primaryPersona && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E9DDF0] bg-white px-4 py-3 shadow-sm">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex size-8 items-center justify-center rounded-lg bg-[#6C5CFF]/12 text-[#6C5CFF]">
-                {renderPersonaIcon(primaryPersona, "size-4")}
-              </span>
-              <span className="text-sm font-semibold text-[#2E1C2E]">
-                Rola:{" "}
-                <span className="font-bold text-[#6C5CFF]">{getPersonaLabel(primaryPersona)}</span>
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF6FA] px-2.5 py-0.5 text-[11px] font-semibold text-[#5D4A62]">
-                <Lock className="size-3" aria-hidden="true" />
-                Zablokowana
-              </span>
-              {isVolunteer && (
-                <Badge className="border-0 bg-amber-100 text-xs font-bold text-amber-900 hover:bg-amber-100">
-                  <CheckCircle2 className="mr-1 size-3" aria-hidden="true" />
-                  Ranga Volunteer
-                </Badge>
-              )}
-            </div>
-            <p className="text-xs text-[#5D4A62]">Zmianę roli może wykonać tylko Super Admin</p>
+    <PageWrapper
+      className="min-w-0"
+      wrapperClassName="min-h-full bg-[#F7F8FA] dark:bg-[#0E0E12]"
+    >
+      <div className="mx-auto w-full max-w-6xl space-y-6 pb-10 pt-1">
+        {/* Clean Editorial Top Header */}
+        <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="space-y-1">
+            <h1 className="font-mds-display text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#F5F5F8] sm:text-3xl">
+              {greetingTitle}
+            </h1>
+            <p className="text-sm text-[#6B7280] dark:text-[#9595A8]">{subtitleCopy}</p>
           </div>
-        )}
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              asChild
+              className="h-10 rounded-xl bg-[#6C5CFF] px-4 text-sm font-medium normal-case tracking-normal text-white shadow-sm transition hover:bg-[#5A49F5]"
+            >
+              <Link to="/courses">
+                Przeglądaj kursy
+                <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 rounded-xl border-[#E5E7EB] bg-white px-4 text-sm font-medium normal-case tracking-normal text-[#111827] shadow-none transition hover:border-[#6C5CFF]/40 hover:bg-[#F7F8FA] dark:border-[#2A2A38] dark:bg-[#16161D] dark:text-[#F5F5F8] dark:hover:border-[#6C5CFF]/50 dark:hover:bg-[#1E1E28]"
+            >
+              <Link to="/notatki">
+                <BookOpen className="mr-1.5 size-4 text-[#6B7280] dark:text-[#9595A8]" aria-hidden="true" />
+                Notatki i fiszki
+              </Link>
+            </Button>
+          </div>
+        </header>
 
         {/* 1-time initial role selector (shown only when primaryPersona is null) */}
         {showRoleSelector && (
-          <Card className="border-2 border-[#6C5CFF]/35 bg-white shadow-sm">
-            <CardContent className="space-y-4 p-5 sm:p-6">
+          <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 dark:border-[#2A2A38] dark:bg-[#16161D] sm:p-6">
+            <div className="space-y-4">
               <div className="space-y-1">
-                <h2 className="text-lg font-bold text-[#2E1C2E]">
+                <h2 className="text-base font-semibold text-[#111827] dark:text-[#F5F5F8]">
                   Wybierz swoją rolę na platformie
                 </h2>
-                <p className="text-sm text-[#5D4A62]">
-                  Dobierzemy dla Ciebie odpowiednie kursy, komunikaty i widok startowy. Wyboru
-                  dokonujesz raz - zmianę roli może później wykonać tylko Super Admin.
+                <p className="text-sm text-[#6B7280] dark:text-[#9595A8]">
+                  Dopasujemy start i polecane kursy do Ciebie.
                 </p>
               </div>
 
@@ -337,17 +314,19 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
                     type="button"
                     disabled={isSavingRole}
                     onClick={() => void handleSelectPersona(option.slug)}
-                    className="flex flex-col items-start gap-2 rounded-2xl border border-[#E9DDF0] bg-[#FAF6FA] p-4 text-left transition-all hover:border-[#6C5CFF]/60 hover:bg-white hover:shadow-sm"
+                    className="flex flex-col items-start gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 text-left transition hover:border-[#6C5CFF] hover:bg-white dark:border-[#2A2A38] dark:bg-[#1E1E28] dark:hover:border-[#6C5CFF] dark:hover:bg-[#232332]"
                   >
                     <span
-                      className="flex size-10 items-center justify-center rounded-xl text-white shadow-sm"
+                      className="flex size-9 items-center justify-center rounded-lg text-white"
                       style={{ backgroundColor: option.colorHex }}
                     >
-                      {renderPersonaIcon(option.slug, "size-5")}
+                      {renderPersonaIcon(option.slug, "size-4")}
                     </span>
                     <div>
-                      <p className="text-sm font-bold text-[#2E1C2E]">{option.name}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-[#5D4A62]">
+                      <p className="text-sm font-semibold text-[#111827] dark:text-[#F5F5F8]">
+                        {option.name}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[#6B7280] dark:text-[#9595A8]">
                         {option.description}
                       </p>
                     </div>
@@ -355,397 +334,202 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
                 ))}
               </div>
 
-              {roleError && <p className="text-xs font-semibold text-red-600">{roleError}</p>}
-            </CardContent>
-          </Card>
+              {roleError && <p className="text-xs font-medium text-red-600 dark:text-red-400">{roleError}</p>}
+            </div>
+          </section>
         )}
 
-        {/* Vibrant Hero */}
-        <header
-          className="relative overflow-hidden rounded-3xl text-white shadow-lg"
-          style={{
-            background: "linear-gradient(125deg, #2E1C2E 0%, #3A2046 50%, #3C22A9 100%)",
-          }}
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-20 size-72 rounded-full bg-[#6C5CFF]/30 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-12 size-64 rounded-full bg-[#FFA6CC]/20 blur-3xl"
-          />
-
-          <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:p-10">
-            <div className="space-y-5 lg:col-span-7">
-              <div className="space-y-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFA6CC]/55 bg-white/10 px-3 py-1 text-xs font-semibold text-[#FFD2E6]">
-                  <Sparkles className="size-3.5 text-[#FFA6CC]" aria-hidden="true" />
-                  {heroCopy.badge}
-                </span>
-                <h1 className="font-mds-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
-                  {greetingTitle}
-                </h1>
-                <p className="text-sm leading-relaxed text-white/85 sm:text-base">
-                  {heroCopy.description}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  asChild
-                  size="lg"
-                  className="h-11 rounded-xl bg-white px-5 font-semibold normal-case tracking-normal text-[#2E1C2E] shadow-md transition hover:bg-white/90"
-                >
-                  <Link to="/courses">
-                    Przejdź do kursów
-                    <ArrowRight className="ml-2 size-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="h-11 rounded-xl border-white/35 bg-white/10 px-5 font-semibold normal-case tracking-normal text-white transition hover:bg-white/20 hover:text-white"
-                >
-                  <Link to="/notatki">
-                    <BookOpen className="mr-2 size-4 text-[#FFA6CC]" aria-hidden="true" />
-                    Moje notatki i fiszki
-                  </Link>
-                </Button>
-              </div>
-
-              {/* 3-step visual summary */}
-              <div className="grid gap-3 pt-1 sm:grid-cols-3">
-                <div className="flex items-start gap-2.5 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#FFA6CC] text-xs font-extrabold text-[#2E1C2E]">
-                    1
-                  </span>
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-bold leading-snug text-white">
-                      Kursy z certyfikatem A4
-                    </p>
-                    <p className="text-[11px] leading-snug text-white/80">
-                      Krótkie lekcje, quizy i imienny certyfikat.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#6C5CFF] text-xs font-extrabold text-white">
-                    2
-                  </span>
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-bold leading-snug text-white">
-                      Fiszki 3D i notatki
-                    </p>
-                    <p className="text-[11px] leading-snug text-white/80">
-                      Zaznaczasz tekst i tworzysz własny zestaw.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-400 text-xs font-extrabold text-[#2E1C2E]">
-                    3
-                  </span>
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-bold leading-snug text-white">
-                      Discord i Gifty partnerów
-                    </p>
-                    <p className="text-[11px] leading-snug text-white/80">
-                      1h/tydz. z mentorem i benefity Trasy 2027.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-2xl">
-                <img
-                  src="/images/dashboard-home-hero.jpg"
-                  alt=""
-                  className="aspect-video w-full object-cover"
-                />
-              </div>
-            </div>
+        {/* Asymmetric Bento Top Row */}
+        <section className="grid gap-6 lg:grid-cols-12">
+          <div className="min-h-[260px] lg:col-span-8">
+            <DashboardEditModeProvider isEditing={false}>
+              <WidgetStudentContinueLearning widgetSize={DASHBOARD_WIDGET_SIZES.TWO_BY_TWO} />
+            </DashboardEditModeProvider>
           </div>
-        </header>
 
-        {/* Continue Learning right below Hero */}
-        <DashboardEditModeProvider isEditing={false}>
-          <div className="min-h-[240px]">
-            <WidgetStudentContinueLearning widgetSize={DASHBOARD_WIDGET_SIZES.TWO_BY_TWO} />
-          </div>
-        </DashboardEditModeProvider>
-
-        {/* Visual card: How to make flashcards and notes + interactive 3D demo card */}
-        <Card className="overflow-hidden border-[#E9DDF0] bg-white shadow-sm">
-          <div className="grid gap-6 p-6 lg:grid-cols-12 lg:items-center lg:p-8">
-            <div className="space-y-5 lg:col-span-7">
-              <div className="space-y-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C5CFF]/10 px-3 py-1 text-xs font-semibold text-[#3C22A9]">
-                  <Layers className="size-3.5 text-[#6C5CFF]" aria-hidden="true" />
-                  Ucz się szybciej i zapamiętuj na dłużej
+          {/* Right: Interactive Mini 3D Flashcard Study Card */}
+          <aside className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 dark:border-[#2A2A38] dark:bg-[#16161D] lg:col-span-4">
+            <div className="space-y-4">
+              <div className="flex items-start gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#6C5CFF]/10 text-[#6C5CFF] dark:bg-[#6C5CFF]/15">
+                  <Layers className="size-4" aria-hidden="true" />
                 </span>
-                <h2 className="text-xl font-bold tracking-tight text-[#2E1C2E] sm:text-2xl">
-                  Jak robić fiszki i notatki z kursu
-                </h2>
-                <p className="text-sm leading-relaxed text-[#5D4A62]">
-                  Nie musisz przepisywać wszystkiego do zeszytu. W każdej lekcji tekstowej możesz
-                  budować własną bazę wiedzy w 3 prostych krokach:
-                </p>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border border-[#E9DDF0] bg-[#FAF6FA] p-4">
-                  <div className="mb-2 flex size-9 items-center justify-center rounded-xl bg-[#6C5CFF] text-white">
-                    <Highlighter className="size-4" aria-hidden="true" />
-                  </div>
-                  <p className="text-xs font-bold text-[#2E1C2E]">1. Zaznacz fragment</p>
-                  <p className="mt-1 text-xs leading-snug text-[#5D4A62]">
-                    Zaznacz myszką albo palcem ważne zdanie w treści lekcji.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-[#E9DDF0] bg-[#FAF6FA] p-4">
-                  <div className="mb-2 flex size-9 items-center justify-center rounded-xl bg-[#2E1C2E] text-[#FFA6CC]">
-                    <NotebookPen className="size-4" aria-hidden="true" />
-                  </div>
-                  <p className="text-xs font-bold text-[#2E1C2E]">2. Zapisz jako fiszkę</p>
-                  <p className="mt-1 text-xs leading-snug text-[#5D4A62]">
-                    Kliknij przycisk notatki lub fiszki i dodaj własne pytanie albo komentarz.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-[#E9DDF0] bg-[#FAF6FA] p-4">
-                  <div className="mb-2 flex size-9 items-center justify-center rounded-xl bg-[#FFA6CC] text-[#2E1C2E]">
-                    <RotateCw className="size-4" aria-hidden="true" />
-                  </div>
-                  <p className="text-xs font-bold text-[#2E1C2E]">3. Powtarzaj w 3D</p>
-                  <p className="mt-1 text-xs leading-snug text-[#5D4A62]">
-                    Wszystkie Twoje karty czekają w zakładce Notatki i fiszki.
+                <div className="min-w-0 space-y-0.5">
+                  <h2 className="text-sm font-semibold text-[#111827] dark:text-[#F5F5F8]">
+                    Fiszki 3D z lekcji
+                  </h2>
+                  <p className="text-xs leading-relaxed text-[#6B7280] dark:text-[#9595A8]">
+                    Zaznacz tekst w dowolnej lekcji, aby zapisać fiszkę lub notatkę.
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  asChild
-                  className="rounded-xl bg-[#6C5CFF] px-5 font-semibold normal-case tracking-normal text-white hover:bg-[#5A49F5]"
-                >
-                  <Link to="/notatki">
-                    <BookOpen className="mr-2 size-4" aria-hidden="true" />
-                    Otwórz Notatki i fiszki
-                  </Link>
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleNextDemoCard}
-                  className="rounded-xl border-[#E9DDF0] normal-case tracking-normal text-[#2E1C2E] hover:border-[#6C5CFF] hover:bg-[#FAF6FA]"
-                >
-                  Zobacz inną kartę demo
-                </Button>
-              </div>
-            </div>
-
-            {/* Interactive 3D Demo Flashcard */}
-            <div className="flex flex-col items-center gap-3 lg:col-span-5">
-              <div className="w-full max-w-sm" style={{ perspective: "1000px" }}>
+              <div className="w-full" style={{ perspective: "1000px" }}>
                 <button
                   type="button"
                   onClick={() => setIsCardFlipped((prev) => !prev)}
-                  className="group relative block h-60 w-full cursor-pointer rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C5CFF]"
+                  aria-label={flipDemoAriaLabel}
+                  aria-pressed={isCardFlipped}
+                  className="group relative block h-48 w-full cursor-pointer rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C5CFF]"
                   style={{
                     transformStyle: "preserve-3d",
-                    transition: "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
+                    transition: "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)",
                     transform: isCardFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
                   }}
                 >
                   {/* Front face */}
                   <div
-                    className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#6C5CFF]/30 p-5 text-white shadow-lg"
+                    aria-hidden={isCardFlipped}
+                    className="absolute inset-0 flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#2A2A38] dark:bg-[#1E1E28]"
                     style={{
                       backfaceVisibility: "hidden",
-                      background: "linear-gradient(145deg, #2E1C2E 0%, #3A2046 55%, #3C22A9 100%)",
+                      WebkitBackfaceVisibility: "hidden",
                     }}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#FFD2E6]">
+                      <span className="text-[11px] font-medium text-[#6B7280] dark:text-[#9595A8]">
                         {activeDemoCard.tag}
                       </span>
-                      <span className="text-[11px] font-semibold text-white/75">Przód karty</span>
+                      <span className="rounded-md bg-white px-2 py-0.5 text-[10px] font-medium text-[#6B7280] ring-1 ring-[#E5E7EB] dark:bg-[#16161D] dark:text-[#9595A8] dark:ring-[#2A2A38]">
+                        Przód
+                      </span>
                     </div>
-                    <p className="text-lg font-bold leading-snug text-white">
+                    <p className="text-base font-semibold leading-snug text-[#111827] dark:text-[#F5F5F8]">
                       {activeDemoCard.question}
                     </p>
-                    <div className="flex items-center justify-between text-xs font-semibold text-[#FFA6CC]">
-                      <span>Kliknij, aby obrócić w 3D</span>
-                      <RotateCw className="size-4 transition-transform group-hover:rotate-45" aria-hidden="true" />
+                    <div className="flex items-center justify-between text-xs font-medium text-[#6C5CFF]">
+                      <span>Kliknij, aby obrócić</span>
+                      <RotateCw
+                        className="size-3.5 transition-transform group-hover:rotate-45"
+                        aria-hidden="true"
+                      />
                     </div>
                   </div>
 
                   {/* Back face */}
                   <div
-                    className="absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-[#6C5CFF] bg-[#FAF6FA] p-5 text-[#2E1C2E] shadow-lg"
+                    aria-hidden={!isCardFlipped}
+                    className="absolute inset-0 flex flex-col justify-between rounded-xl border border-[#2A2A38] bg-[#111827] p-4 text-white dark:border-[#3E3E52] dark:bg-[#232334]"
                     style={{
                       backfaceVisibility: "hidden",
+                      WebkitBackfaceVisibility: "hidden",
                       transform: "rotateY(180deg)",
                     }}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-[#6C5CFF] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                      <span className="text-[11px] font-medium text-white/70">
                         Odpowiedź
                       </span>
-                      <span className="text-[11px] font-semibold text-[#5D4A62]">Tył karty</span>
+                      <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white/80">
+                        Tył
+                      </span>
                     </div>
-                    <p className="text-sm font-medium leading-relaxed text-[#2E1C2E]">
+                    <p className="text-sm font-normal leading-relaxed text-white/95">
                       {activeDemoCard.answer}
                     </p>
-                    <div className="flex items-center justify-between text-xs font-semibold text-[#6C5CFF]">
+                    <div className="flex items-center justify-between text-xs font-medium text-[#A99BFF]">
                       <span>{activeDemoCard.tip}</span>
-                      <RotateCw className="size-4 shrink-0" aria-hidden="true" />
+                      <RotateCw className="size-3.5 shrink-0" aria-hidden="true" />
                     </div>
                   </div>
                 </button>
               </div>
-              <p className="text-center text-xs text-[#5D4A62]">
-                Wypróbuj demo: kliknij kartę powyżej, żeby zobaczyć efekt 3D.
-              </p>
             </div>
-          </div>
-        </Card>
 
-        {/* Quick Shortcuts (4-card grid) */}
-        <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#2E1C2E]">Szybkie skróty</h2>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Link
-              to="/notatki"
-              className="group flex flex-col justify-between rounded-2xl border border-[#E9DDF0] bg-white p-5 shadow-sm transition-all hover:border-[#6C5CFF] hover:shadow-md"
-            >
-              <div className="space-y-3">
-                <div className="flex size-11 items-center justify-center rounded-xl bg-[#6C5CFF]/12 text-[#6C5CFF]">
-                  <BookOpen className="size-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#6C5CFF]">
-                    Notatki i fiszki
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#5D4A62]">
-                    Twoje podkreślenia z lekcji i powtórki w trybie 3D.
-                  </p>
-                </div>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#6C5CFF]">
-                Otwórz
-                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </span>
-            </Link>
-
-            <Link
-              to="/gifty"
-              className="group flex flex-col justify-between rounded-2xl border border-[#E9DDF0] bg-white p-5 shadow-sm transition-all hover:border-[#6C5CFF] hover:shadow-md"
-            >
-              <div className="space-y-3">
-                <div className="flex size-11 items-center justify-center rounded-xl bg-[#FFA6CC]/25 text-[#2E1C2E]">
-                  <Gift className="size-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#6C5CFF]">
-                    Gifty i kody partnerów
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#5D4A62]">
-                    Sprawdź benefity od partnerów Trasy 2027 i swoje odznaki miast.
-                  </p>
-                </div>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#6C5CFF]">
-                Zobacz gifty
-                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </span>
-            </Link>
-
-            <Link
-              to="/discord"
-              className="group flex flex-col justify-between rounded-2xl border border-[#E9DDF0] bg-white p-5 shadow-sm transition-all hover:border-[#5865F2] hover:shadow-md"
-            >
-              <div className="space-y-3">
-                <div className="flex size-11 items-center justify-center rounded-xl bg-[#5865F2]/12 text-[#5865F2]">
-                  <MessagesSquare className="size-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#5865F2]">
-                    Społeczność Discord - 1h z mentorem
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#5D4A62]">
-                    Cotygodniowa godzina pytań i feedbacku z mentorem na żywo.
-                  </p>
-                </div>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#5865F2]">
-                Dołącz na Discorda
-                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </span>
-            </Link>
-
-            <Link
-              to="/stworz-kurs"
-              className={cn(
-                "group flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition-all hover:shadow-md",
-                isVolunteer
-                  ? "border-amber-300 bg-amber-50/70 hover:border-amber-500"
-                  : "border-[#E9DDF0] bg-white hover:border-[#6C5CFF]",
-              )}
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div
-                    className={cn(
-                      "flex size-11 items-center justify-center rounded-xl",
-                      isVolunteer
-                        ? "bg-amber-400 text-[#2E1C2E]"
-                        : "bg-emerald-100 text-emerald-700",
-                    )}
-                  >
-                    {isVolunteer ? (
-                      <Award className="size-5" aria-hidden="true" />
-                    ) : (
-                      <Rocket className="size-5" aria-hidden="true" />
-                    )}
-                  </div>
-                  {isVolunteer && (
-                    <Badge className="border-0 bg-amber-200 text-[10px] font-bold text-amber-950 hover:bg-amber-200">
-                      Masz rangę Volunteer!
-                    </Badge>
-                  )}
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#6C5CFF]">
-                    {isVolunteer
-                      ? "Stwórz nowy kurs jako Volunteer"
-                      : "Zostań Wolontariuszem i twórz kursy"}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#5D4A62]">
-                    {isVolunteer
-                      ? "Masz dostęp do kreatora kursów z kartami Story Deck, Fact Check i dylematami."
-                      : "Wypełnij krótkie zgłoszenie i współtwórz lekcje dla młodzieży w całej Polsce."}
-                  </p>
-                </div>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#6C5CFF]">
-                {isVolunteer ? "Otwórz kreator" : "Aplikuj teraz"}
-                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </span>
-            </Link>
-          </div>
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#E5E7EB]/80 pt-3.5 dark:border-[#2A2A38]">
+              <button
+                type="button"
+                onClick={handleNextDemoCard}
+                className="text-xs font-medium text-[#6B7280] transition hover:text-[#111827] dark:text-[#9595A8] dark:hover:text-[#F5F5F8]"
+              >
+                Następny przykład
+              </button>
+              <Link
+                to="/notatki"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#6C5CFF] transition hover:text-[#5A49F5]"
+              >
+                Otwórz notatki
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </aside>
         </section>
 
-        {/* Certificates at the bottom */}
+        {/* Clean 3-Column Utility Strip */}
+        <section className="grid gap-4 md:grid-cols-3">
+          <Link
+            to="/gifty"
+            className="group flex items-start justify-between gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#6C5CFF]/40 dark:border-[#2A2A38] dark:bg-[#16161D] dark:hover:border-[#6C5CFF]/50"
+          >
+            <div className="space-y-2.5">
+              <span className="flex size-9 items-center justify-center rounded-lg bg-[#F7F8FA] text-[#111827] ring-1 ring-[#E5E7EB] dark:bg-[#1E1E28] dark:text-[#F5F5F8] dark:ring-[#2A2A38]">
+                <Gift className="size-4" aria-hidden="true" />
+              </span>
+              <div className="space-y-0.5">
+                <h3 className="text-sm font-semibold text-[#111827] group-hover:text-[#6C5CFF] dark:text-[#F5F5F8]">
+                  Gifty partnerów
+                </h3>
+                <p className="text-xs leading-relaxed text-[#6B7280] dark:text-[#9595A8]">
+                  Benefity od partnerów Trasy 2027 i odznaki miast.
+                </p>
+              </div>
+            </div>
+            <ArrowRight
+              className="mt-1 size-4 shrink-0 text-[#9CA3AF] transition group-hover:translate-x-0.5 group-hover:text-[#6C5CFF] dark:text-[#6B7280]"
+              aria-hidden="true"
+            />
+          </Link>
+
+          <Link
+            to="/discord"
+            className="group flex items-start justify-between gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#6C5CFF]/40 dark:border-[#2A2A38] dark:bg-[#16161D] dark:hover:border-[#6C5CFF]/50"
+          >
+            <div className="space-y-2.5">
+              <span className="flex size-9 items-center justify-center rounded-lg bg-[#F7F8FA] text-[#111827] ring-1 ring-[#E5E7EB] dark:bg-[#1E1E28] dark:text-[#F5F5F8] dark:ring-[#2A2A38]">
+                <MessageSquare className="size-4" aria-hidden="true" />
+              </span>
+              <div className="space-y-0.5">
+                <h3 className="text-sm font-semibold text-[#111827] group-hover:text-[#6C5CFF] dark:text-[#F5F5F8]">
+                  Discord - 1h z mentorem
+                </h3>
+                <p className="text-xs leading-relaxed text-[#6B7280] dark:text-[#9595A8]">
+                  Cotygodniowe spotkania Q&amp;A na żywo.
+                </p>
+              </div>
+            </div>
+            <ArrowRight
+              className="mt-1 size-4 shrink-0 text-[#9CA3AF] transition group-hover:translate-x-0.5 group-hover:text-[#6C5CFF] dark:text-[#6B7280]"
+              aria-hidden="true"
+            />
+          </Link>
+
+          <Link
+            to="/stworz-kurs"
+            className="group flex items-start justify-between gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#6C5CFF]/40 dark:border-[#2A2A38] dark:bg-[#16161D] dark:hover:border-[#6C5CFF]/50"
+          >
+            <div className="space-y-2.5">
+              <span className="flex size-9 items-center justify-center rounded-lg bg-[#F7F8FA] text-[#111827] ring-1 ring-[#E5E7EB] dark:bg-[#1E1E28] dark:text-[#F5F5F8] dark:ring-[#2A2A38]">
+                <Award className="size-4" aria-hidden="true" />
+              </span>
+              <div className="space-y-0.5">
+                <h3 className="text-sm font-semibold text-[#111827] group-hover:text-[#6C5CFF] dark:text-[#F5F5F8]">
+                  Twórz własne kursy (Volunteer)
+                </h3>
+                <p className="text-xs leading-relaxed text-[#6B7280] dark:text-[#9595A8]">
+                  {volunteerDescription}
+                </p>
+              </div>
+            </div>
+            <ArrowRight
+              className="mt-1 size-4 shrink-0 text-[#9CA3AF] transition group-hover:translate-x-0.5 group-hover:text-[#6C5CFF] dark:text-[#6B7280]"
+              aria-hidden="true"
+            />
+          </Link>
+        </section>
+
+        {/* Certificates section */}
         <DashboardEditModeProvider isEditing={false}>
-          <div className="min-h-[260px]">
+          <div className="min-h-[240px]">
             <WidgetStudentCertificates widgetSize={DASHBOARD_WIDGET_SIZES.TWO_BY_TWO} />
           </div>
         </DashboardEditModeProvider>

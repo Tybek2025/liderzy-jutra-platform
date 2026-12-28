@@ -1,4 +1,4 @@
-import { ArrowLeftRight, MousePointer2, NotebookPen, RotateCw, Sparkles, X } from "lucide-react";
+import { ArrowLeftRight, Layers, MousePointer2, NotebookPen, RotateCw, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { ApiClient } from "~/api/api-client";
@@ -487,17 +487,17 @@ export function LessonTextHighlighter({
       {showHint ? (
         <div
           data-highlight-ignore="true"
-          className="border-b border-[#E8DDF6] bg-gradient-to-r from-[#FAF7FC] via-[#F7F3FF] to-[#FFF7FA] px-5 py-4 sm:px-10 3xl:px-8"
+          className="border-b border-[#E5E7EB] bg-white px-5 py-4 dark:border-[#2A2A38] dark:bg-[#16161D] sm:px-10 3xl:px-8"
         >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex size-6 items-center justify-center rounded-lg bg-[#6C5CFF]/15 text-[#3C22A9]">
-                <Sparkles className="size-3.5" aria-hidden="true" />
+              <span className="inline-flex size-6 items-center justify-center rounded-md bg-[#F7F8FA] text-[#111827] ring-1 ring-[#E5E7EB] dark:bg-[#1E1E28] dark:text-[#F5F5F8] dark:ring-[#2A2A38]">
+                <Layers className="size-3.5" aria-hidden="true" />
               </span>
-              <p className="text-xs font-extrabold text-[#2E1C2E] sm:text-sm">
-                Jak robić fiszki i notatki z kursu?
+              <p className="text-xs font-semibold text-[#111827] dark:text-[#F5F5F8] sm:text-sm">
+                Jak tworzyć fiszki i notatki z lekcji?
               </p>
-              <span className="rounded-full bg-[#3C22A9]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#3C22A9]">
+              <span className="rounded-md bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-medium text-[#6B7280] dark:bg-[#1E1E28] dark:text-[#9595A8]">
                 3 kroki
               </span>
             </div>
@@ -505,7 +505,7 @@ export function LessonTextHighlighter({
               type="button"
               onClick={handleDismissHint}
               aria-label={dismissHintLabel}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E4DDF5] bg-white px-2 py-1 text-[11px] font-semibold text-[#6B5A73] transition hover:border-[#6C5CFF]/40 hover:text-[#2E1C2E]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#6B7280] transition hover:text-[#111827] dark:border-[#2A2A38] dark:bg-[#1E1E28] dark:text-[#9595A8] dark:hover:text-[#F5F5F8]"
             >
               <X className="size-3" aria-hidden="true" />
               Ukryj
@@ -514,18 +514,20 @@ export function LessonTextHighlighter({
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {/* Step 1: Highlight text mockup */}
-            <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-[#E6DDF5] bg-white p-3.5 shadow-sm">
+            <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#2A2A38] dark:bg-[#1E1E28]">
               <div className="flex items-center gap-2">
-                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#3C22A9] text-[10px] font-extrabold text-white">
+                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#111827] text-[10px] font-semibold text-white dark:bg-[#F5F5F8] dark:text-[#0E0E12]">
                   1
                 </span>
-                <p className="text-xs font-bold text-[#2E1C2E]">Zaznacz tekst w lekcji</p>
+                <p className="text-xs font-semibold text-[#111827] dark:text-[#F5F5F8]">
+                  Zaznacz tekst w lekcji
+                </p>
               </div>
-              <div className="relative rounded-xl border border-[#EFE8F8] bg-[#FCFBFE] px-3 py-2.5 text-[11px] leading-relaxed text-[#5C4A66]">
-                <span className="relative inline rounded bg-[#6C5CFF]/25 px-1 font-semibold text-[#2E1C2E] ring-1 ring-[#6C5CFF]/40">
+              <div className="relative rounded-lg border border-[#E5E7EB] bg-white px-3 py-2.5 text-[11px] leading-relaxed text-[#6B7280] dark:border-[#2A2A38] dark:bg-[#16161D] dark:text-[#9595A8]">
+                <span className="relative inline rounded bg-[#6C5CFF]/15 px-1 font-medium text-[#111827] ring-1 ring-[#6C5CFF]/30 dark:bg-[#6C5CFF]/25 dark:text-[#F5F5F8]">
                   Zasada MVP
                   <MousePointer2
-                    className="pointer-events-none absolute -bottom-2.5 -right-2.5 size-4 fill-[#2E1C2E] text-white drop-shadow"
+                    className="pointer-events-none absolute -bottom-2.5 -right-2.5 size-4 fill-[#111827] text-white drop-shadow"
                     aria-hidden="true"
                   />
                 </span>{" "}
@@ -534,19 +536,21 @@ export function LessonTextHighlighter({
             </div>
 
             {/* Step 2: Floating toolbar mockup */}
-            <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-[#E6DDF5] bg-white p-3.5 shadow-sm">
+            <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#2A2A38] dark:bg-[#1E1E28]">
               <div className="flex items-center gap-2">
-                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#6C5CFF] text-[10px] font-extrabold text-white">
+                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#6C5CFF] text-[10px] font-semibold text-white">
                   2
                 </span>
-                <p className="text-xs font-bold text-[#2E1C2E]">Kliknij akcję w dymku</p>
+                <p className="text-xs font-semibold text-[#111827] dark:text-[#F5F5F8]">
+                  Kliknij akcję w dymku
+                </p>
               </div>
-              <div className="flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/15 bg-[#2E1C2E] p-1.5 text-white shadow-md">
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#6C5CFF] px-2.5 py-1 text-[10px] font-semibold">
-                  <Sparkles className="size-3" aria-hidden="true" />
+              <div className="flex flex-wrap items-center justify-center gap-1 rounded-full bg-[#111827] p-1.5 text-white shadow-sm dark:bg-[#0E0E12] dark:ring-1 dark:ring-[#2A2A38]">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#6C5CFF] px-2.5 py-1 text-[10px] font-medium">
+                  <Layers className="size-3" aria-hidden="true" />
                   Zapisz jako fiszkę
                 </span>
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-white/95">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-medium text-white/90">
                   <NotebookPen className="size-3" aria-hidden="true" />
                   Dodaj do notatek
                 </span>
@@ -554,12 +558,14 @@ export function LessonTextHighlighter({
             </div>
 
             {/* Step 3: Real mini clickable 3D flashcard */}
-            <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-[#E6DDF5] bg-white p-3.5 shadow-sm">
+            <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#2A2A38] dark:bg-[#1E1E28]">
               <div className="flex items-center gap-2">
-                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#D9468F] text-[10px] font-extrabold text-white">
+                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#111827] text-[10px] font-semibold text-white dark:bg-[#F5F5F8] dark:text-[#0E0E12]">
                   3
                 </span>
-                <p className="text-xs font-bold text-[#2E1C2E]">Obracaj i ćwicz w 3D</p>
+                <p className="text-xs font-semibold text-[#111827] dark:text-[#F5F5F8]">
+                  Obracaj i ćwicz w 3D
+                </p>
               </div>
               <div style={{ perspective: "900px" }}>
                 <button
@@ -570,7 +576,7 @@ export function LessonTextHighlighter({
                   className="group block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CFF]"
                 >
                   <div
-                    className="relative h-[68px] w-full rounded-xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    className="relative h-[68px] w-full rounded-lg transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                     style={{
                       transformStyle: "preserve-3d",
                       transform: miniCardFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
@@ -579,7 +585,7 @@ export function LessonTextHighlighter({
                     {/* Mini Front */}
                     <div
                       aria-hidden={miniCardFlipped}
-                      className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-xl border border-[#DFD5F2] bg-white px-3 py-2 shadow-sm"
+                      className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 dark:border-[#3E3E52] dark:bg-[#16161D]"
                       style={{
                         backfaceVisibility: "hidden",
                         WebkitBackfaceVisibility: "hidden",
@@ -587,18 +593,18 @@ export function LessonTextHighlighter({
                       }}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="rounded-full bg-[#3C22A9]/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#3C22A9]">
-                          PRZÓD
+                        <span className="rounded bg-[#F3F4F6] px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-[#6B7280] dark:bg-[#1E1E28] dark:text-[#9595A8]">
+                          Przód
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6C5CFF]">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#6C5CFF]">
                           <RotateCw
                             className="size-3 transition-transform duration-300 group-hover:rotate-45"
                             aria-hidden="true"
                           />
-                          Kliknij mnie!
+                          Obróć
                         </span>
                       </div>
-                      <p className="truncate text-xs font-extrabold text-[#2E1C2E]">
+                      <p className="truncate text-xs font-semibold text-[#111827] dark:text-[#F5F5F8]">
                         Co to jest MVP?
                       </p>
                     </div>
@@ -606,23 +612,21 @@ export function LessonTextHighlighter({
                     {/* Mini Back */}
                     <div
                       aria-hidden={!miniCardFlipped}
-                      className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-xl border border-[#3C22A9]/30 px-3 py-2 text-white shadow-md"
+                      className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-lg border border-[#2A2A38] bg-[#111827] px-3 py-2 text-white dark:border-[#3E3E52] dark:bg-[#232334]"
                       style={{
                         backfaceVisibility: "hidden",
                         WebkitBackfaceVisibility: "hidden",
                         transform: "rotateY(180deg)",
-                        background:
-                          "linear-gradient(135deg, #2E1C2E 0%, #3A2046 52%, #3C22A9 100%)",
                       }}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#FFA6CC]">
-                          TYŁ
+                        <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-white/80">
+                          Tył
                         </span>
-                        <RotateCw className="size-3 text-white/75" aria-hidden="true" />
+                        <RotateCw className="size-3 text-white/70" aria-hidden="true" />
                       </div>
-                      <p className="line-clamp-2 text-[10px] font-semibold leading-snug text-white">
-                        Twoja własna definicja zapisana na /notatki
+                      <p className="line-clamp-2 text-[10px] font-medium leading-snug text-white/95">
+                        Twoja własna definicja zapisana w notatkach
                       </p>
                     </div>
                   </div>
@@ -634,14 +638,14 @@ export function LessonTextHighlighter({
       ) : (
         <div
           data-highlight-ignore="true"
-          className="flex justify-end border-b border-[#F2ECF8] bg-[#FAF7FC]/60 px-5 py-1.5 sm:px-10 3xl:px-8"
+          className="flex justify-end border-b border-[#E5E7EB] bg-[#F7F8FA] px-5 py-1.5 dark:border-[#2A2A38] dark:bg-[#0E0E12] sm:px-10 3xl:px-8"
         >
           <button
             type="button"
             onClick={handleReopenHint}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD3F0] bg-white px-3 py-1 text-[11px] font-bold text-[#3C22A9] shadow-sm transition hover:border-[#6C5CFF] hover:bg-[#F7F4FF]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-[11px] font-medium text-[#111827] transition hover:border-[#6C5CFF]/50 dark:border-[#2A2A38] dark:bg-[#16161D] dark:text-[#F5F5F8] dark:hover:border-[#6C5CFF]/50"
           >
-            <Sparkles className="size-3 text-[#6C5CFF]" aria-hidden="true" />
+            <Layers className="size-3 text-[#6C5CFF]" aria-hidden="true" />
             Jak robić fiszki?
           </button>
         </div>
@@ -656,15 +660,15 @@ export function LessonTextHighlighter({
           role="toolbar"
           aria-label={toolbarLabel}
           style={{ top: `${popover.top}px`, left: `${popover.left}px` }}
-          className="fixed z-[60] flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-[#2E1C2E] p-1.5 text-white shadow-xl"
+          className="fixed z-[60] flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/10 bg-[#111827] p-1.5 text-white shadow-xl dark:border-[#2A2A38] dark:bg-[#1E1E28]"
         >
           <button
             type="button"
             onMouseDown={(event) => event.preventDefault()}
             onClick={handleOpenFlashcardComposer}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#6C5CFF] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5B4AE6]"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#6C5CFF] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#5A49F5]"
           >
-            <Sparkles className="size-3.5" aria-hidden="true" />
+            <Layers className="size-3.5" aria-hidden="true" />
             Zapisz jako fiszkę
           </button>
 
@@ -674,7 +678,7 @@ export function LessonTextHighlighter({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => void handleAppendToNotes()}
             className={cn(
-              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-white/95 transition hover:bg-white/15",
+              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-white/90 transition hover:bg-white/10",
               savingNote && "cursor-wait opacity-70",
             )}
           >
@@ -693,31 +697,31 @@ export function LessonTextHighlighter({
               handleCloseComposer();
             }
           }}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#1F1224]/55 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby={modalTitleId}
-            className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E6DDF5] bg-white shadow-2xl"
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl dark:border-[#2A2A38] dark:bg-[#16161D]"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-[#EFE8F8] bg-[#FAF7FC] px-5 py-4">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex size-8 items-center justify-center rounded-xl bg-[#6C5CFF]/15 text-[#3C22A9]">
-                  <Sparkles className="size-4" aria-hidden="true" />
+            <div className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] bg-[#F7F8FA] px-5 py-4 dark:border-[#2A2A38] dark:bg-[#1E1E28]">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex size-8 items-center justify-center rounded-lg bg-[#6C5CFF]/10 text-[#6C5CFF] dark:bg-[#6C5CFF]/15">
+                  <Layers className="size-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 id={modalTitleId} className="text-base font-bold text-[#2E1C2E]">
+                  <h2 id={modalTitleId} className="text-sm font-semibold text-[#111827] dark:text-[#F5F5F8]">
                     Nowa fiszka z lekcji
                   </h2>
-                  <p className="text-xs text-[#6B5A73]">{lessonTitle}</p>
+                  <p className="text-xs text-[#6B7280] dark:text-[#9595A8]">{lessonTitle}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleCloseComposer}
                 aria-label={closeModalLabel}
-                className="inline-flex size-8 items-center justify-center rounded-lg text-[#6B5A73] transition hover:bg-white hover:text-[#2E1C2E]"
+                className="inline-flex size-8 items-center justify-center rounded-lg text-[#6B7280] transition hover:bg-white hover:text-[#111827] dark:text-[#9595A8] dark:hover:bg-[#16161D] dark:hover:text-[#F5F5F8]"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -725,8 +729,10 @@ export function LessonTextHighlighter({
 
             <div className="space-y-4 p-5">
               {sourceQuote && (
-                <div className="rounded-xl border border-[#EAE2F5] bg-[#FAF7FC] px-3.5 py-2.5 text-xs text-[#5C4A66]">
-                  <span className="font-semibold text-[#3C22A9]">Zaznaczony fragment:</span>{" "}
+                <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 text-xs text-[#6B7280] dark:border-[#2A2A38] dark:bg-[#1E1E28] dark:text-[#9595A8]">
+                  <span className="font-medium text-[#111827] dark:text-[#F5F5F8]">
+                    Zaznaczony fragment:
+                  </span>{" "}
                   <span className="line-clamp-3 italic">„{sourceQuote}”</span>
                 </div>
               )}
@@ -734,7 +740,7 @@ export function LessonTextHighlighter({
               <div className="space-y-1.5">
                 <label
                   htmlFor={`${modalTitleId}-term`}
-                  className="block text-xs font-bold uppercase tracking-wide text-[#5C4A66]"
+                  className="block text-xs font-medium text-[#111827] dark:text-[#F5F5F8]"
                 >
                   Pojęcie (przód fiszki)
                 </label>
@@ -746,7 +752,7 @@ export function LessonTextHighlighter({
                   value={term}
                   onChange={(event) => setTerm(event.target.value)}
                   placeholder="Np. Growth Mindset, zasada 2 minut..."
-                  className="w-full rounded-xl border border-[#DDD3F0] bg-[#FCFBFE] px-3.5 py-2.5 text-sm text-[#2E1C2E] placeholder:text-[#8E7D96] focus:border-[#6C5CFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/20"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#6C5CFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/15 dark:border-[#2A2A38] dark:bg-[#1E1E28] dark:text-[#F5F5F8] dark:placeholder:text-[#6B7280] dark:focus:bg-[#16161D]"
                 />
               </div>
 
@@ -754,7 +760,7 @@ export function LessonTextHighlighter({
                 <button
                   type="button"
                   onClick={handleSwapSides}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD3F0] bg-[#FAF7FC] px-3 py-1 text-xs font-semibold text-[#3C22A9] transition hover:border-[#6C5CFF] hover:bg-white"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1 text-xs font-medium text-[#111827] transition hover:border-[#6C5CFF]/50 dark:border-[#2A2A38] dark:bg-[#1E1E28] dark:text-[#F5F5F8]"
                 >
                   <ArrowLeftRight className="size-3.5" aria-hidden="true" />
                   Zamień przód z tyłem
@@ -764,7 +770,7 @@ export function LessonTextHighlighter({
               <div className="space-y-1.5">
                 <label
                   htmlFor={`${modalTitleId}-definition`}
-                  className="block text-xs font-bold uppercase tracking-wide text-[#5C4A66]"
+                  className="block text-xs font-medium text-[#111827] dark:text-[#F5F5F8]"
                 >
                   Twoja definicja (tył fiszki)
                 </label>
@@ -776,7 +782,7 @@ export function LessonTextHighlighter({
                   value={definition}
                   onChange={(event) => setDefinition(event.target.value)}
                   placeholder="Zapisz własnymi słowami wyjaśnienie, przykład albo wniosek do zapamiętania..."
-                  className="w-full resize-y rounded-xl border border-[#DDD3F0] bg-[#FCFBFE] p-3.5 text-sm leading-relaxed text-[#2E1C2E] placeholder:text-[#8E7D96] focus:border-[#6C5CFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/20"
+                  className="w-full resize-y rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 text-sm leading-relaxed text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#6C5CFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/15 dark:border-[#2A2A38] dark:bg-[#1E1E28] dark:text-[#F5F5F8] dark:placeholder:text-[#6B7280] dark:focus:bg-[#16161D]"
                 />
               </div>
 
@@ -786,7 +792,7 @@ export function LessonTextHighlighter({
                   variant="outline"
                   onClick={handleCloseComposer}
                   disabled={savingFlashcard}
-                  className="rounded-xl"
+                  className="rounded-xl border-[#E5E7EB] dark:border-[#2A2A38]"
                 >
                   Anuluj
                 </Button>
@@ -794,9 +800,9 @@ export function LessonTextHighlighter({
                   type="button"
                   disabled={savingFlashcard || !term.trim() || !definition.trim()}
                   onClick={() => void handleSaveFlashcard()}
-                  className="gap-1.5 rounded-xl bg-[#3C22A9] text-white hover:bg-[#311b8d]"
+                  className="gap-1.5 rounded-xl bg-[#6C5CFF] normal-case tracking-normal text-white hover:bg-[#5A49F5]"
                 >
-                  <Sparkles className="size-4" aria-hidden="true" />
+                  <Layers className="size-4" aria-hidden="true" />
                   {savingFlashcard ? "Zapisywanie..." : "Zapisz fiszkę"}
                 </Button>
               </div>

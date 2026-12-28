@@ -991,12 +991,14 @@ export async function seedLiderzyJutraCourses() {
         .from(courses)
         .where(eq(courses.tenantId, tenant.id));
 
-      // Idempotently upgrade Founder Starter cover to the local Nano Banana illustration.
-      const founderStarterCover = "/course-covers/founders-starter.jpg";
-      const updatedFounderStarter = await db
+      // Idempotently restore Founder Starter original S3 WebP cover if replaced by the temporary local JPG.
+      const legacyFounderStarterCover = "/course-covers/founders-starter.jpg";
+      const originalFounderStarterCover =
+        "ff489e76-d992-428b-984a-911e59dde5c7/course/variants/6ab83452-3dae-4b02-bc6b-fedcdcc046b8.webp";
+      const restoredFounderStarter = await db
         .update(courses)
         .set({
-          thumbnailS3Key: founderStarterCover,
+          thumbnailS3Key: originalFounderStarterCover,
           thumbnailPositionY: 50,
         })
         .where(
@@ -1011,14 +1013,14 @@ export async function seedLiderzyJutraCourses() {
               )
               OR LOWER(COALESCE(${courses.title}->>${courses.baseLanguage}, ${courses.title}->>'pl', ${courses.title}->>'en', '')) IN ('founder starter', 'founders starter')
             )`,
-            sql`${courses.thumbnailS3Key} IS DISTINCT FROM ${founderStarterCover}`,
+            eq(courses.thumbnailS3Key, legacyFounderStarterCover),
           ),
         )
         .returning({ id: courses.id });
 
-      if (updatedFounderStarter.length > 0) {
+      if (restoredFounderStarter.length > 0) {
         console.log(
-          `Tenant ${tenant.host}: updated Founder Starter cover -> ${founderStarterCover} (${updatedFounderStarter.length} row(s)).`,
+          `Tenant ${tenant.host}: restored Founder Starter cover -> ${originalFounderStarterCover} (${restoredFounderStarter.length} row(s)).`,
         );
       }
 

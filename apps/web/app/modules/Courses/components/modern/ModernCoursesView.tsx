@@ -7,17 +7,12 @@ import {
   BookOpen,
   Check,
   Clock,
-  Compass,
   ExternalLink,
-  MessageCircle,
+  MessageSquare,
   Play,
   PlusIcon,
-  Rocket,
   Search,
-  Sparkles,
   Tag,
-  User,
-  Users,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -83,29 +78,6 @@ type PlatformRolesMeResponse = {
 
 type CourseTagsMap = Record<string, CourseRoleTag[]>;
 
-const safeRoleHex = (hex: string | undefined): string => {
-  if (!hex || !/^#[0-9a-fA-F]{3,8}$/.test(hex.trim())) {
-    return "#6C5CFF";
-  }
-  return hex.trim();
-};
-
-const getHeroRoleBadgeLabel = (me: PlatformRolesMeResponse | null): string | null => {
-  if (!me) return null;
-  if (me.isSuperAdmin) return "Super Admin";
-  if (me.isAdmin) return "Admin";
-  if (me.isContentCreator) return "Content Creator";
-  if (me.primaryPersona) {
-    const matched = me.roles?.find((role) => role.slug === me.primaryPersona);
-    if (matched?.name) return matched.name;
-    if (me.primaryPersona === "nauczyciel") return "Nauczyciel";
-    if (me.primaryPersona === "rodzic") return "Rodzic";
-    if (me.primaryPersona === "uczen") return "Uczeń";
-    return me.primaryPersona;
-  }
-  return null;
-};
-
 type PendingCategory = { id: string; title: string };
 
 type CategoryFilterOption = {
@@ -118,59 +90,22 @@ type NextLessonInfo = {
   slug: string;
 };
 
-type StarterGoal = {
-  id: string;
-  title: string;
-  subtitle: string;
-  icon: typeof Rocket;
-  keywords: string[];
-  accentClass: string;
+const safeRoleHex = (hex: string | undefined): string => {
+  if (!hex || !/^#[0-9a-fA-F]{3,8}$/.test(hex.trim())) {
+    return "#6C5CFF";
+  }
+  return hex.trim();
 };
 
-const STARTER_GOALS: StarterGoal[] = [
-  {
-    id: "startup",
-    title: "Własny projekt lub startup",
-    subtitle: "Od pomysłu do MVP i modelu biznesowego",
-    icon: Rocket,
-    keywords: ["innowacyjn", "biznes", "startup", "founder", "model"],
-    accentClass: "from-[#3C22A9] to-[#6C5CFF]",
-  },
-  {
-    id: "speaking",
-    title: "Pewność siebie i pitch",
-    subtitle: "Przekonujące wystąpienia i storytelling",
-    icon: Sparkles,
-    keywords: ["wystąpien", "pitch", "komunikacj", "ted", "scen"],
-    accentClass: "from-[#9D2E6F] to-[#E86FA3]",
-  },
-  {
-    id: "focus",
-    title: "Lepsze decyzje i balans",
-    subtitle: "Spokój, fokus i świadome wybory online",
-    icon: Compass,
-    keywords: ["wellness", "zatrzymaj", "krytyczn", "balans", "fokus"],
-    accentClass: "from-[#2E1C2E] to-[#5B3B6B]",
-  },
-];
-
-const formatPolishCoursesSubtitle = (count: number): string => {
-  if (count <= 0) {
-    return "Krótkie, praktyczne kursy dla młodych liderek i liderów - zacznij w 1 kliknięcie.";
-  }
-
-  if (count === 1) {
-    return "Rozpocznij krótki kurs praktyczny i zdobądź certyfikat ukończenia.";
-  }
-
+const formatPolishAvailableCount = (count: number): string => {
+  if (count <= 0) return "Brak dostępnych kursów";
+  if (count === 1) return "1 dostępny kurs";
   const mod10 = count % 10;
   const mod100 = count % 100;
-  const noun =
-    mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
-      ? `${count} krótkie kursy praktyczne`
-      : `${count} krótkich kursów praktycznych`;
-
-  return `Wybierz jeden z ${noun} i zdobądź certyfikat ukończenia.`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} dostępne kursy`;
+  }
+  return `${count} dostępnych kursów`;
 };
 
 const getCourseHref = (course: CatalogCourse, nextLesson?: NextLessonInfo): string => {
@@ -218,7 +153,7 @@ const CatalogCourseCard = ({
         <Button
           asChild
           variant="outline"
-          className="h-10 w-full rounded-xl border-emerald-200 bg-emerald-50/70 font-semibold text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800"
+          className="h-9 w-full rounded-xl border-emerald-200 bg-emerald-50/70 text-sm font-medium normal-case tracking-normal text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300 dark:hover:bg-emerald-950/50"
         >
           <Link to={detailHref}>
             <Check className="mr-1.5 size-4" aria-hidden="true" />
@@ -232,11 +167,11 @@ const CatalogCourseCard = ({
       return (
         <Button
           asChild
-          className="h-10 w-full rounded-xl bg-[#3C22A9] font-semibold text-white hover:bg-[#311b8d]"
+          className="h-9 w-full rounded-xl bg-[#6C5CFF] text-sm font-medium normal-case tracking-normal text-white hover:bg-[#5A49F5]"
         >
           <Link to={actionHref}>
-            <Play className="mr-1.5 size-4 fill-current" aria-hidden="true" />
-            Kontynuuj naukę
+            <Play className="mr-1.5 size-3.5 fill-current" aria-hidden="true" />
+            Kontynuuj
           </Link>
         </Button>
       );
@@ -245,11 +180,12 @@ const CatalogCourseCard = ({
     return (
       <Button
         asChild
-        className="h-10 w-full rounded-xl bg-[#3C22A9] font-semibold text-white hover:bg-[#311b8d]"
+        variant="outline"
+        className="h-9 w-full rounded-xl border-[#E5E7EB] bg-white text-sm font-medium normal-case tracking-normal text-[#111827] hover:border-[#6C5CFF] hover:bg-[#6C5CFF] hover:text-white dark:border-[#2A2A38] dark:bg-[#1E1E28] dark:text-[#F5F5F8] dark:hover:border-[#6C5CFF] dark:hover:bg-[#6C5CFF] dark:hover:text-white"
       >
         <Link to={detailHref}>
           {canManageCourses ? "Otwórz kurs" : "Rozpocznij kurs"}
-          <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
+          <ArrowRight className="ml-1.5 size-3.5" aria-hidden="true" />
         </Link>
       </Button>
     );
@@ -258,57 +194,55 @@ const CatalogCourseCard = ({
   return (
     <article
       data-testid={COURSES_PAGE_HANDLES.courseCard(course.title)}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3C22A9]/35 hover:shadow-lg"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E5E7EB]/80 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D1D5DB] hover:shadow-sm dark:border-[#2A2A38] dark:bg-[#16161D] dark:hover:border-[#3E3E52]"
     >
-      <Link
-        to={detailHref}
-        className="relative block aspect-video w-full overflow-hidden bg-[#2E1C2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C22A9] focus-visible:ring-offset-2"
-      >
-        <img
-          src={course.thumbnailUrl || DefaultPhotoCourse}
-          alt={course.title}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-          onError={(event) => {
-            (event.currentTarget as HTMLImageElement).src = DefaultPhotoCourse;
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        />
+      <div className="p-2.5 pb-0">
+        <Link
+          to={detailHref}
+          className="relative block aspect-video w-full overflow-hidden rounded-xl bg-[#F3F4F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C5CFF] focus-visible:ring-offset-2 dark:bg-[#1E1E28]"
+        >
+          <img
+            src={course.thumbnailUrl || DefaultPhotoCourse}
+            alt={course.title}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            onError={(event) => {
+              (event.currentTarget as HTMLImageElement).src = DefaultPhotoCourse;
+            }}
+          />
 
-        {(isCompleted || showAdminStatusBadge) && (
-          <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
-            {isCompleted && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm">
-                <Check className="size-3.5" aria-hidden="true" />
-                Ukończono
+          {(isCompleted || showAdminStatusBadge) && (
+            <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+              {isCompleted && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                  <Check className="size-3" aria-hidden="true" />
+                  Ukończono
+                </span>
+              )}
+              {showAdminStatusBadge && (
+                <span className="inline-flex items-center rounded-full bg-neutral-900/85 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                  {statusLabel}
+                </span>
+              )}
+            </div>
+          )}
+
+          {showCertificateBadge && !isCompleted && (
+            <div className="pointer-events-none absolute right-2.5 top-2.5">
+              <span className="inline-flex items-center gap-1 rounded-full bg-neutral-900/75 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                <Award className="size-3" aria-hidden="true" />
+                Certyfikat A4
               </span>
-            )}
-            {showAdminStatusBadge && (
-              <span className="inline-flex items-center rounded-full bg-neutral-900/85 px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm">
-                {statusLabel}
-              </span>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+        </Link>
+      </div>
 
-        {showCertificateBadge && !isCompleted && (
-          <div className="pointer-events-none absolute right-3 top-3">
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/30 bg-[#2E1C2E]/85 px-2.5 py-1 text-[11px] font-semibold text-[#FFE6F1] shadow-sm backdrop-blur-sm">
-              <Award className="size-3 text-[#FFA6CC]" aria-hidden="true" />
-              Certyfikat A4
-            </span>
-          </div>
-        )}
-      </Link>
-
-      <div className="flex flex-1 flex-col p-5">
-        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-1 flex-col p-4 pt-3.5">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           {course.category ? (
-            <span className="inline-flex max-w-full truncate rounded-full bg-[#3C22A9]/10 px-2.5 py-0.5 text-xs font-semibold text-[#3C22A9]">
+            <span className="inline-flex max-w-full truncate rounded-md bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#4B5563] dark:bg-[#1E1E28] dark:text-[#C7C7D6]">
               {course.category}
             </span>
           ) : (
@@ -316,11 +250,11 @@ const CatalogCourseCard = ({
           )}
 
           {metaParts && (
-            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-neutral-500">
+            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-[#6B7280] dark:text-[#9595A8]">
               {durationLabel ? (
-                <Clock className="size-3.5" aria-hidden="true" />
+                <Clock className="size-3" aria-hidden="true" />
               ) : (
-                <BookOpen className="size-3.5" aria-hidden="true" />
+                <BookOpen className="size-3" aria-hidden="true" />
               )}
               {metaParts}
             </span>
@@ -328,51 +262,49 @@ const CatalogCourseCard = ({
         </div>
 
         {roleTags && roleTags.length > 0 && (
-          <div className="mb-2.5 flex flex-wrap gap-1.5">
+          <div className="mb-2 flex flex-wrap gap-1.5">
             {roleTags.map((tag) => {
               const color = safeRoleHex(tag.colorHex);
-              const prefix = roleTags.length === 1 ? "Tylko dla: " : "Dla roli: ";
               return (
                 <span
                   key={tag.slug}
-                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold"
+                  className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium"
                   style={{
-                    borderColor: `${color}55`,
-                    backgroundColor: `${color}16`,
+                    borderColor: `${color}40`,
+                    backgroundColor: `${color}12`,
                     color,
                   }}
                 >
                   <Tag className="size-3 shrink-0" aria-hidden="true" />
-                  <span>
-                    {prefix}
-                    {tag.name}
-                  </span>
+                  <span>{tag.name}</span>
                 </span>
               );
             })}
           </div>
         )}
 
-        <h3 className="line-clamp-2 text-[1.0625rem] font-semibold leading-snug text-neutral-950">
+        <h3 className="line-clamp-2 text-[0.975rem] font-semibold leading-snug text-[#111827] dark:text-[#F5F5F8]">
           <Link
             to={detailHref}
-            className="transition-colors hover:text-[#3C22A9] focus-visible:outline-none focus-visible:underline"
+            className="transition-colors hover:text-[#6C5CFF] focus-visible:outline-none focus-visible:underline"
           >
             {course.title}
           </Link>
         </h3>
 
         {plainDescription && (
-          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-600">
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#6B7280] dark:text-[#9595A8]">
             {plainDescription}
           </p>
         )}
 
         {isInProgress && (
           <div className="mt-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-medium">
-              <span className="text-neutral-500">Postęp</span>
-              <span className="font-semibold text-[#3C22A9]">{roundedProgress}%</span>
+            <div className="flex items-center justify-between text-[11px] font-medium tabular-nums">
+              <span className="text-[#6B7280] dark:text-[#9595A8]">Postęp</span>
+              <span className="font-semibold text-[#111827] dark:text-[#F5F5F8]">
+                {roundedProgress}%
+              </span>
             </div>
             <div
               role="progressbar"
@@ -380,10 +312,10 @@ const CatalogCourseCard = ({
               aria-valuenow={roundedProgress}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="h-1.5 overflow-hidden rounded-full bg-neutral-100"
+              className="h-1.5 overflow-hidden rounded-full bg-[#F3F4F6] dark:bg-[#2A2A38]"
             >
               <div
-                className="h-full rounded-full bg-[#3C22A9] transition-all duration-300"
+                className="h-full rounded-full bg-[#6C5CFF] transition-all duration-300"
                 style={{ width: `${roundedProgress}%` }}
               />
             </div>
@@ -401,14 +333,16 @@ const CoursesGridSkeleton = () => (
     {Array.from({ length: 6 }).map((_, index) => (
       <div
         key={index}
-        className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm"
+        className="overflow-hidden rounded-2xl border border-[#E5E7EB]/80 bg-white dark:border-[#2A2A38] dark:bg-[#16161D]"
       >
-        <Skeleton className="aspect-video w-full rounded-none" />
-        <div className="space-y-3 p-5">
-          <Skeleton className="h-5 w-28 rounded-full" />
+        <div className="p-2.5 pb-0">
+          <Skeleton className="aspect-video w-full rounded-xl" />
+        </div>
+        <div className="space-y-3 p-4">
+          <Skeleton className="h-4 w-24 rounded-md" />
           <Skeleton className="h-5 w-5/6" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-3.5 w-full" />
+          <Skeleton className="h-9 w-full rounded-xl" />
         </div>
       </div>
     ))}
@@ -591,16 +525,12 @@ const ModernCoursesView = () => {
     });
   }, [allCourses, courseTags, isStaffViewer, roleMe]);
 
-  const heroRoleLabel = useMemo(() => getHeroRoleBadgeLabel(roleMe), [roleMe]);
-
   const completedCoursesCount = useMemo(
     () =>
       visibleCourses.filter((course) => course.isCompleted || (course.progressPercentage ?? 0) >= 100)
         .length,
     [visibleCourses],
   );
-
-  const primaryContinueCourse = inProgressCourses[0];
 
   const categoryFilters = useMemo<CategoryFilterOption[]>(() => {
     const counts = new Map<string, number>();
@@ -631,13 +561,6 @@ const ModernCoursesView = () => {
       .sort((a, b) => a.title.localeCompare(b.title, "pl"));
   }, [canManageCourses, categoriesData, pendingCategories, visibleCourses]);
 
-  const certificatesAvailableCount = useMemo(
-    () =>
-      visibleCourses.filter((course) => course.hasCertificate !== false && course.status !== "draft")
-        .length,
-    [visibleCourses],
-  );
-
   const normalizedSearch = searchQuery.trim().toLowerCase();
 
   const filteredCourses = useMemo(() => {
@@ -664,25 +587,6 @@ const ModernCoursesView = () => {
     });
   }, [normalizedSearch, selectedCategory, visibleCourses]);
 
-  const handleGoalClick = useCallback(
-    (goal: StarterGoal) => {
-      const matchedCourse = visibleCourses.find((course) => {
-        const text = `${course.title} ${course.category ?? ""}`.toLowerCase();
-        return goal.keywords.some((keyword) => text.includes(keyword));
-      });
-
-      if (matchedCourse) {
-        setSelectedCategory(ALL_CATEGORIES_FILTER);
-        setSearchQuery(matchedCourse.title.split(":")[0].trim());
-        return;
-      }
-
-      setSelectedCategory(ALL_CATEGORIES_FILTER);
-      setSearchQuery(goal.keywords[0] ?? "");
-    },
-    [visibleCourses],
-  );
-
   const isLoading =
     isAvailableCoursesLoading ||
     (Boolean(currentUser) &&
@@ -700,7 +604,7 @@ const ModernCoursesView = () => {
 
     if (visibleCourses.length === 0) {
       return (
-        <div className="flex min-h-[260px] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-neutral-300 bg-white/60 p-8 text-center text-neutral-700">
+        <div className="flex min-h-[260px] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-[#D1D5DB] bg-white p-8 text-center text-[#6B7280] dark:border-[#2A2A38] dark:bg-[#16161D] dark:text-[#9595A8]">
           <p>{t("studentCoursesView.other.cannotFindCourses")}</p>
           {canCreateCourse && (
             <Button asChild>
@@ -716,7 +620,7 @@ const ModernCoursesView = () => {
 
     if (filteredCourses.length === 0) {
       return (
-        <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-neutral-300 bg-white/60 p-8 text-center text-neutral-600">
+        <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#D1D5DB] bg-white p-8 text-center text-[#6B7280] dark:border-[#2A2A38] dark:bg-[#16161D] dark:text-[#9595A8]">
           <p>
             {searchQuery
               ? `Brak kursów pasujących do frazy „${searchQuery}”.`
@@ -730,6 +634,7 @@ const ModernCoursesView = () => {
               setSelectedCategory(ALL_CATEGORIES_FILTER);
               setSearchQuery("");
             }}
+            className="rounded-xl border-[#E5E7EB] dark:border-[#2A2A38]"
           >
             Pokaż wszystkie kursy
           </Button>
@@ -764,10 +669,10 @@ const ModernCoursesView = () => {
     <PageWrapper
       isBarebones
       className="mb-8 min-h-screen w-full p-0"
-      wrapperClassName="min-h-full"
+      wrapperClassName="min-h-full bg-[#F7F8FA] dark:bg-[#0E0E12]"
     >
       <div
-        className="mx-auto w-full max-w-7xl space-y-5 px-4 py-4 md:px-8 md:py-6"
+        className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 md:px-8 md:py-8"
         data-testid={COURSES_PAGE_HANDLES.MODERN_VIEW}
       >
         {canManageCourses && (
@@ -785,197 +690,150 @@ const ModernCoursesView = () => {
           </div>
         )}
 
-        <section
-          className="relative overflow-hidden rounded-3xl text-white shadow-md"
-          style={{
-            background: "linear-gradient(125deg, #241326 0%, #3A2046 48%, #3C22A9 100%)",
-          }}
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-20 size-72 rounded-full bg-[#6C5CFF]/30 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/3 size-60 rounded-full bg-[#FFA6CC]/20 blur-3xl"
-          />
-
-          <div className="relative space-y-5 px-6 py-6 sm:px-8 sm:py-7">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div className="max-w-2xl space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-[#FFE6F1] backdrop-blur-sm">
-                    <Award className="size-3.5 text-[#FFA6CC]" aria-hidden="true" />
-                    {certificatesAvailableCount} kursów z certyfikatem A4
-                  </span>
-                  {heroRoleLabel && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFA6CC]/45 bg-[#FFA6CC]/20 px-3 py-1 text-xs font-semibold text-[#FFEAF3] backdrop-blur-sm">
-                      <User className="size-3.5 text-[#FFA6CC]" aria-hidden="true" />
-                      Widok dla: {heroRoleLabel}
-                    </span>
-                  )}
-                  {currentUser && inProgressCourses.length > 0 && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A89BFF]/40 bg-[#6C5CFF]/25 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-                      <Play className="size-3 fill-current" aria-hidden="true" />
-                      {inProgressCourses.length} w trakcie
-                    </span>
-                  )}
-                  {currentUser && completedCoursesCount > 0 && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/40 bg-emerald-500/25 px-3 py-1 text-xs font-semibold text-emerald-100 backdrop-blur-sm">
-                      <Check className="size-3.5" aria-hidden="true" />
-                      {completedCoursesCount} ukończone
-                    </span>
-                  )}
-                </div>
-
-                <h1 className="font-mds-display text-2xl font-bold tracking-tight text-white sm:text-[2rem]">
-                  Twoje kursy Liderów Jutra
-                </h1>
-                <p className="text-sm text-white/85 sm:text-[0.97rem]">
-                  {formatPolishCoursesSubtitle(visibleCourses.length)}
-                </p>
-              </div>
-
-              {primaryContinueCourse && (
-                <div className="shrink-0">
-                  <Button
-                    asChild
-                    size="lg"
-                    className="h-11 rounded-xl bg-white px-5 font-semibold text-[#2E1C2E] shadow-md transition hover:bg-white/90"
-                  >
-                    <Link to={primaryContinueCourse.href}>
-                      <Play className="mr-2 size-4 fill-current" aria-hidden="true" />
-                      Kontynuuj naukę
-                    </Link>
-                  </Button>
-                </div>
-              )}
+        {/* Editorial Catalog Header */}
+        <header className="space-y-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-1">
+              <h1 className="font-mds-display text-3xl font-semibold tracking-tight text-[#111827] dark:text-[#F5F5F8]">
+                Kursy
+              </h1>
+              <p className="text-sm text-[#6B7280] dark:text-[#9595A8]">
+                {formatPolishAvailableCount(visibleCourses.length)}
+              </p>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="relative max-w-md flex-1">
-                <Search
-                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-white/60"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Szukaj kursu lub tematu..."
-                  aria-label={searchAriaLabel}
-                  className="h-11 w-full rounded-xl border border-white/20 bg-white/10 pl-10 pr-9 text-sm text-white placeholder:text-white/65 backdrop-blur-sm transition focus:border-white/50 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white/25"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label={clearSearchAriaLabel}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-white/70 transition hover:bg-white/15 hover:text-white"
-                  >
-                    <X className="size-4" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
+            <div className="relative w-full md:w-72">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#9CA3AF] dark:text-[#6B7280]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Szukaj kursu..."
+                aria-label={searchAriaLabel}
+                className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white pl-10 pr-9 text-sm text-[#111827] placeholder:text-[#9CA3AF] transition focus:border-[#6C5CFF] focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/15 dark:border-[#2A2A38] dark:bg-[#16161D] dark:text-[#F5F5F8] dark:placeholder:text-[#6B7280]"
+              />
               {searchQuery && (
-                <span className="text-xs font-medium text-white/80">
-                  Znaleziono: {filteredCourses.length}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label={clearSearchAriaLabel}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#9CA3AF] transition hover:bg-[#F3F4F6] hover:text-[#111827] dark:hover:bg-[#1E1E28] dark:hover:text-[#F5F5F8]"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
               )}
             </div>
           </div>
-        </section>
 
-        {!isLoading && inProgressCourses.length === 0 && visibleCourses.length > 0 && !searchQuery && (
-          <section aria-labelledby="starter-goals-heading" className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2
-                id="starter-goals-heading"
-                className="text-sm font-semibold uppercase tracking-wide text-neutral-500"
+          {(categoryFilters.length > 0 || (currentUser && completedCoursesCount > 0)) && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div
+                role="tablist"
+                aria-label={categoryFilterAriaLabel}
+                className="flex flex-wrap items-center gap-2"
               >
-                Od czego zacząć?
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {STARTER_GOALS.map((goal) => {
-                const GoalIcon = goal.icon;
-                return (
-                  <button
-                    key={goal.id}
-                    type="button"
-                    onClick={() => handleGoalClick(goal)}
-                    className="group flex items-center gap-3.5 rounded-2xl border border-neutral-200/80 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[#3C22A9]/40 hover:shadow-md"
-                  >
-                    <span
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedCategory === ALL_CATEGORIES_FILTER}
+                  onClick={() => setSelectedCategory(ALL_CATEGORIES_FILTER)}
+                  className={cn(
+                    "rounded-full border px-3.5 py-1.5 text-xs font-medium transition",
+                    selectedCategory === ALL_CATEGORIES_FILTER
+                      ? "border-[#111827] bg-[#111827] text-white dark:border-[#F5F5F8] dark:bg-[#F5F5F8] dark:text-[#0E0E12]"
+                      : "border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#D1D5DB] hover:text-[#111827] dark:border-[#2A2A38] dark:bg-[#16161D] dark:text-[#9595A8] dark:hover:border-[#3E3E52] dark:hover:text-[#F5F5F8]",
+                  )}
+                >
+                  Wszystkie
+                  <span className="ml-1.5 tabular-nums opacity-70">{visibleCourses.length}</span>
+                </button>
+
+                {categoryFilters.map((category) => {
+                  const isActive = selectedCategory === category.title;
+                  return (
+                    <button
+                      key={category.title}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setSelectedCategory(category.title)}
                       className={cn(
-                        "inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm",
-                        goal.accentClass,
+                        "rounded-full border px-3.5 py-1.5 text-xs font-medium transition",
+                        isActive
+                          ? "border-[#111827] bg-[#111827] text-white dark:border-[#F5F5F8] dark:bg-[#F5F5F8] dark:text-[#0E0E12]"
+                          : "border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#D1D5DB] hover:text-[#111827] dark:border-[#2A2A38] dark:bg-[#16161D] dark:text-[#9595A8] dark:hover:border-[#3E3E52] dark:hover:text-[#F5F5F8]",
                       )}
                     >
-                      <GoalIcon className="size-5" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#3C22A9]">
-                        {goal.title}
-                      </p>
-                      <p className="mt-0.5 line-clamp-1 text-xs text-neutral-500">
-                        {goal.subtitle}
-                      </p>
-                    </div>
-                    <ArrowRight
-                      className="size-4 shrink-0 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:text-[#3C22A9]"
-                      aria-hidden="true"
-                    />
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
+                      {category.title}
+                      <span className="ml-1.5 tabular-nums opacity-70">{category.count}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
+              {currentUser && completedCoursesCount > 0 && (
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="gap-1.5 text-xs font-medium normal-case tracking-normal text-[#6C5CFF] hover:bg-[#6C5CFF]/10 hover:text-[#6C5CFF]"
+                >
+                  <Link to={`/profile/${currentUser.id}#${CERTIFICATES_SECTION_ID}`}>
+                    <Award className="size-3.5" aria-hidden="true" />
+                    Certyfikaty ({completedCoursesCount})
+                    <ArrowRight className="size-3" aria-hidden="true" />
+                  </Link>
+                </Button>
+              )}
+            </div>
+          )}
+        </header>
+
+        {/* Compact Continue Learning strip */}
         {!isLoading && inProgressCourses.length > 0 && (
           <section aria-labelledby="continue-learning-heading" className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h2
-                id="continue-learning-heading"
-                className="text-sm font-semibold uppercase tracking-wide text-neutral-500"
-              >
-                Kontynuuj naukę
-              </h2>
-            </div>
+            <h2
+              id="continue-learning-heading"
+              className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#9595A8]"
+            >
+              Kontynuuj naukę
+            </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {inProgressCourses.slice(0, 3).map((item) => (
                 <Link
                   key={item.courseId}
                   to={item.href}
-                  className="group flex items-center gap-3 rounded-xl border border-neutral-200/80 bg-white p-2.5 shadow-sm transition hover:border-[#3C22A9]/40 hover:bg-[#3C22A9]/[0.02]"
+                  className="group flex items-center gap-3 rounded-xl border border-[#E5E7EB]/80 bg-white p-2.5 transition hover:border-[#6C5CFF]/40 dark:border-[#2A2A38] dark:bg-[#16161D] dark:hover:border-[#6C5CFF]/50"
                 >
                   <img
                     src={item.thumbnailUrl || DefaultPhotoCourse}
                     alt=""
-                    className="h-12 w-20 shrink-0 rounded-lg bg-[#2E1C2E] object-cover"
+                    className="h-12 w-20 shrink-0 rounded-lg bg-[#F3F4F6] object-cover dark:bg-[#1E1E28]"
                     onError={(event) => {
                       (event.currentTarget as HTMLImageElement).src = DefaultPhotoCourse;
                     }}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-neutral-900 group-hover:text-[#3C22A9]">
+                    <p className="truncate text-sm font-medium text-[#111827] group-hover:text-[#6C5CFF] dark:text-[#F5F5F8]">
                       {item.title}
                     </p>
                     <div className="mt-1.5 flex items-center gap-2">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-100">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F3F4F6] dark:bg-[#2A2A38]">
                         <div
-                          className="h-full rounded-full bg-[#3C22A9]"
+                          className="h-full rounded-full bg-[#6C5CFF]"
                           style={{ width: `${item.progressPercentage}%` }}
                         />
                       </div>
-                      <span className="shrink-0 text-xs font-semibold text-[#3C22A9]">
+                      <span className="shrink-0 text-[11px] font-semibold tabular-nums text-[#6B7280] dark:text-[#9595A8]">
                         {item.progressPercentage}%
                       </span>
                     </div>
                   </div>
                   <Play
-                    className="mr-1 size-4 shrink-0 text-[#3C22A9] transition-transform group-hover:translate-x-0.5"
+                    className="mr-1 size-3.5 shrink-0 text-[#9CA3AF] transition group-hover:translate-x-0.5 group-hover:text-[#6C5CFF]"
                     aria-hidden="true"
                   />
                 </Link>
@@ -984,133 +842,51 @@ const ModernCoursesView = () => {
           </section>
         )}
 
-        {(categoryFilters.length > 0 || (currentUser && completedCoursesCount > 0)) && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="tablist"
-              aria-label={categoryFilterAriaLabel}
-              className="flex flex-wrap items-center gap-2"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedCategory === ALL_CATEGORIES_FILTER}
-                onClick={() => setSelectedCategory(ALL_CATEGORIES_FILTER)}
-                className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-sm font-medium transition",
-                  selectedCategory === ALL_CATEGORIES_FILTER
-                    ? "border-[#3C22A9] bg-[#3C22A9] text-white shadow-sm"
-                    : "border-neutral-200 bg-white text-neutral-700 hover:border-[#3C22A9]/40 hover:text-[#3C22A9]",
-                )}
-              >
-                Wszystkie ({visibleCourses.length})
-              </button>
-
-              {categoryFilters.map((category) => {
-                const isActive = selectedCategory === category.title;
-                return (
-                  <button
-                    key={category.title}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setSelectedCategory(category.title)}
-                    className={cn(
-                      "rounded-full border px-3.5 py-1.5 text-sm font-medium transition",
-                      isActive
-                        ? "border-[#3C22A9] bg-[#3C22A9] text-white shadow-sm"
-                        : "border-neutral-200 bg-white text-neutral-700 hover:border-[#3C22A9]/40 hover:text-[#3C22A9]",
-                    )}
-                  >
-                    {category.title} ({category.count})
-                  </button>
-                );
-              })}
-            </div>
-
-            {currentUser && completedCoursesCount > 0 && (
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="gap-1.5 text-[#3C22A9] hover:bg-[#3C22A9]/10 hover:text-[#3C22A9]"
-              >
-                <Link to={`/profile/${currentUser.id}#${CERTIFICATES_SECTION_ID}`}>
-                  <Award className="size-4" aria-hidden="true" />
-                  Certyfikaty ({completedCoursesCount})
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Link>
-              </Button>
-            )}
-          </div>
-        )}
-
         {renderCoursesContent()}
 
+        {/* Slim matte Discord mentor Q&A footer card */}
         <section
           aria-labelledby="courses-discord-banner-heading"
-          className="overflow-hidden rounded-3xl border border-[#3E274A] text-white shadow-lg"
-          style={{
-            background: "linear-gradient(125deg, #1E1122 0%, #2E1C2E 52%, #3C22A9 100%)",
-          }}
+          className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E5E7EB] bg-white px-5 py-4 dark:border-[#2A2A38] dark:bg-[#16161D] sm:flex-row sm:items-center"
         >
-          <div className="grid grid-cols-1 items-center gap-5 p-5 sm:p-6 md:grid-cols-[220px_1fr]">
-            <div className="overflow-hidden rounded-2xl border border-white/15 bg-black/20">
-              <img
-                src="/community/discord-hero.jpg"
-                alt=""
-                loading="lazy"
-                className="aspect-video w-full object-cover md:aspect-[4/3]"
-              />
-            </div>
-
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#FFA6CC] px-2.5 py-0.5 text-[#2E1C2E]">
-                  <MessageCircle className="size-3.5" aria-hidden="true" />
-                  Społeczność Liderów Jutra
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-white">
-                  <Users className="size-3.5 text-[#FFA6CC]" aria-hidden="true" />
-                  Ekipa do projektów
-                </span>
-              </div>
-
+          <div className="flex items-start gap-3.5 sm:items-center">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#F7F8FA] text-[#111827] ring-1 ring-[#E5E7EB] dark:bg-[#1E1E28] dark:text-[#F5F5F8] dark:ring-[#2A2A38]">
+              <MessageSquare className="size-4" aria-hidden="true" />
+            </span>
+            <div className="space-y-0.5">
               <h2
                 id="courses-discord-banner-heading"
-                className="text-xl font-bold tracking-tight text-white sm:text-2xl"
+                className="text-sm font-semibold text-[#111827] dark:text-[#F5F5F8]"
               >
-                Nie ucz się sam(-a) - wbij na naszego Discorda
+                Cotygodniowe Q&amp;A z mentorem na Discordzie
               </h2>
-
-              <p className="max-w-2xl text-sm leading-relaxed text-[#E9DEF4]">
-                Co tydzień prowadzimy <strong>1-godzinne spotkania na żywo z mentorem</strong>,
-                gdzie omawiamy Wasze pytania z kursów. To też najlepsze miejsce, żeby znaleźć ekipę
-                do własnego projektu lub startupu.
+              <p className="text-xs text-[#6B7280] dark:text-[#9595A8]">
+                1 godzina na żywo co tydzień - pytania z kursów i feedback do projektów.
               </p>
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <Button
-                  asChild
-                  className="h-10 rounded-xl bg-white px-5 font-semibold text-[#2E1C2E] hover:bg-white/90"
-                >
-                  <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
-                    Dołącz na Discorda
-                    <ExternalLink className="ml-1.5 size-4" aria-hidden="true" />
-                  </a>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-10 rounded-xl border-white/30 bg-white/10 px-5 font-semibold text-white hover:bg-white/20 hover:text-white"
-                >
-                  <Link to="/discord">
-                    Zobacz społeczność
-                    <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
             </div>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-9 rounded-xl border-[#E5E7EB] bg-white text-xs font-medium normal-case tracking-normal text-[#111827] hover:bg-[#F7F8FA] dark:border-[#2A2A38] dark:bg-[#1E1E28] dark:text-[#F5F5F8] dark:hover:bg-[#232332]"
+            >
+              <Link to="/discord">
+                Szczegóły
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="sm"
+              className="h-9 rounded-xl bg-[#6C5CFF] text-xs font-medium normal-case tracking-normal text-white hover:bg-[#5A49F5]"
+            >
+              <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
+                Dołącz na Discorda
+                <ExternalLink className="ml-1.5 size-3.5" aria-hidden="true" />
+              </a>
+            </Button>
           </div>
         </section>
 

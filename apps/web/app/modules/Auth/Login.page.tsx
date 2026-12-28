@@ -15,6 +15,7 @@ import { useLoginMethods } from "~/api/queries/useLoginMethods";
 import useLoginPageFiles from "~/api/queries/useLoginPageFiles";
 import { FormCheckbox } from "~/components/Form/FormCheckbox";
 import { PlatformLogo } from "~/components/PlatformLogo";
+import ThemeToggle from "~/components/ThemeToggle/ThemeToggle";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -173,6 +174,9 @@ export default function LoginPage() {
 
   return (
     <>
+      <div className="fixed right-4 top-4 z-50">
+        <ThemeToggle />
+      </div>
       {loginBackgroundImageS3Key && (
         <div
           className="fixed inset-0 -z-10"
@@ -240,11 +244,11 @@ export default function LoginPage() {
                 label={t("loginView.other.rememberMe")}
               />
 
-              <div className="space-y-2 rounded-xl border border-[#E9DDF0] bg-[#FAF6FA] p-3">
+              <div className="space-y-2 rounded-xl border border-mds-border bg-mds-bg-field p-3">
                 <div className="space-y-0.5">
-                  <p className="text-xs font-bold text-[#2E1C2E]">Kim jesteś?</p>
-                  <p className="text-[11px] leading-snug text-[#5D4A62]">
-                    Rolę wybierasz raz przy logowaniu - późniejszą zmianę może wykonać tylko Super Admin.
+                  <p className="text-xs font-bold text-mds-text">Kim jesteś?</p>
+                  <p className="text-[11px] leading-snug text-mds-text-muted">
+                    Dopasujemy start i polecane kursy do Ciebie.
                   </p>
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -259,8 +263,8 @@ export default function LoginPage() {
                         className={cn(
                           "flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-xs font-semibold transition-all",
                           isSelected
-                            ? "border-[#6C5CFF] bg-[#6C5CFF] text-white shadow-sm"
-                            : "border-[#E9DDF0] bg-white text-[#2E1C2E] hover:border-[#6C5CFF]/60",
+                            ? "border-[#7C6BFF] bg-[#6C5CFF] text-white shadow-sm"
+                            : "border-mds-border bg-mds-bg-surface text-mds-text hover:border-[#7C6BFF]/60 hover:bg-mds-bg-subtle",
                         )}
                       >
                         {renderPersonaIcon(option.slug)}

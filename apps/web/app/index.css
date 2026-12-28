@@ -50,7 +50,7 @@ html {
        Each app step points at the nearest --mtg-bg-* primitive. Steps 500–700 are mostly used for
        secondary text, so they point at Bg 800 (5.5:1 on white) to meet WCAG 1.4.3. */
     --color-black: var(--mds-color-text);
-    --color-white: var(--mds-color-bg-surface);
+    --color-white: #ffffff;
 
     --neutral-50: var(--mtg-bg-100);
     --neutral-100: var(--mtg-bg-200);
@@ -233,28 +233,51 @@ html {
 
   .dark {
     color-scheme: dark;
-    --background: #1b1120;
-    --foreground: #faf6fa;
-    --card: #26182c;
-    --card-foreground: #faf6fa;
-    --popover: #26182c;
-    --popover-foreground: #faf6fa;
-    --primary: #ffa6cc;
-    --primary-foreground: #1b1120;
-    --secondary: #32203a;
-    --secondary-foreground: #ffa6cc;
-    --muted: #32203a;
-    --muted-foreground: #cbbad4;
-    --accent: #3d2846;
-    --accent-foreground: #ffa6cc;
-    --destructive: var(--error-700);
+    --mtg-bg-100: #0e0e12;
+    --mtg-bg-200: #16161d;
+    --mtg-bg-300: #1e1e28;
+    --mtg-bg-400: #2a2a38;
+    --mtg-bg-500: #3e3e52;
+    --mtg-bg-600: #66667a;
+    --mtg-bg-700: #808096;
+    --mtg-bg-800: #9595a8;
+    --mtg-bg-900: #d0d0dc;
+    --mtg-bg-1000: #f5f5f8;
+
+    --neutral-50: #16161d;
+    --neutral-100: #1e1e28;
+    --neutral-200: #2a2a38;
+    --neutral-300: #343446;
+    --neutral-400: #5c5c72;
+    --neutral-500: #88889e;
+    --neutral-600: #9595a8;
+    --neutral-700: #b8b8c8;
+    --neutral-800: #d0d0dc;
+    --neutral-900: #ececf2;
+    --neutral-950: #f5f5f8;
+
+    --background: #0e0e12;
+    --foreground: #f5f5f8;
+    --card: #16161d;
+    --card-foreground: #f5f5f8;
+    --popover: #16161d;
+    --popover-foreground: #f5f5f8;
+    --primary: #7c6bff;
+    --primary-foreground: #ffffff;
+    --secondary: rgba(124, 107, 255, 0.16);
+    --secondary-foreground: #b8adff;
+    --muted: #1e1e28;
+    --muted-foreground: #9595a8;
+    --accent: rgba(124, 107, 255, 0.16);
+    --accent-foreground: #d6ceff;
+    --destructive: var(--error-600);
     --destructive-foreground: #ffffff;
-    --border: #3d2846;
-    --input: #3d2846;
-    --ring: #ffa6cc;
-    --mds-color-focus-ring: #9f92ff;
-    --mds-color-focus-outline: #ffa6cc;
-    --chart-1: #6c5cff;
+    --border: #2a2a38;
+    --input: #2a2a38;
+    --ring: #7c6bff;
+    --mds-color-focus-ring: #7c6bff;
+    --mds-color-focus-outline: #9b8cff;
+    --chart-1: #7c6bff;
     --chart-2: #ffa6cc;
     --chart-3: var(--success-400);
     --chart-4: var(--secondary-400);
@@ -756,43 +779,65 @@ html[data-a11y-reduce-motion="true"]::view-transition-new(*) {
 
 /* Dark theme overrides for custom Liderzy Jutra light utility classes and TopBar backdrop. */
 .dark .lj-topbar {
-  background-color: rgba(27, 17, 32, 0.88) !important;
-  border-color: #3d2846 !important;
+  background-color: rgba(14, 14, 18, 0.88) !important;
+  border-color: #2a2a38 !important;
 }
 
+.dark .bg-primary-50,
 .dark .bg-\[\#FAF6FA\],
 .dark .bg-\[\#FAF6FA\]\/80,
 .dark .bg-\[\#FAF6FA\]\/90 {
-  background-color: #1b1120 !important;
+  background-color: #0e0e12 !important;
+}
+
+.dark .bg-primary-100,
+.dark .bg-\[\#FAF6FA\]\/60,
+.dark .bg-\[\#FAF6FA\]\/65,
+.dark .bg-\[\#FAF6FA\]\/70,
+.dark .bg-\[\#FAF7FC\],
+.dark .even\:bg-\[\#FAF6FA\]\/60:nth-child(even) {
+  background-color: #1e1e28 !important;
+}
+
+.dark .bg-primary-200 {
+  background-color: #2b2a42 !important;
+}
+
+.dark .hover\:bg-\[\#FAF6FA\]:hover {
+  background-color: #1e1e28 !important;
 }
 
 .dark .bg-white {
-  background-color: #26182c !important;
+  background-color: #16161d !important;
 }
 
 .dark .bg-white\/90,
 .dark .bg-white\/95,
 .dark .bg-white\/80 {
-  background-color: rgba(38, 24, 44, 0.9) !important;
+  background-color: rgba(22, 22, 29, 0.9) !important;
 }
 
 .dark .hover\:bg-white:hover {
-  background-color: #32203a !important;
+  background-color: #1e1e28 !important;
 }
 
 .dark .bg-neutral-50 {
-  background-color: #201426 !important;
+  background-color: #16161d !important;
 }
 
 .dark .bg-neutral-100 {
-  background-color: #32203a !important;
+  background-color: #1e1e28 !important;
+}
+
+.dark .bg-neutral-200 {
+  background-color: #2a2a38 !important;
 }
 
 .dark .bg-\[\#F8F5FF\],
 .dark .bg-\[\#FAF7FF\],
 .dark .bg-\[\#F3F0FF\],
 .dark .bg-\[\#F5F2FF\] {
-  background-color: #2f1f38 !important;
+  background-color: #1e1e28 !important;
 }
 
 .dark .border-\[\#E9DDF0\],
@@ -800,13 +845,17 @@ html[data-a11y-reduce-motion="true"]::view-transition-new(*) {
 .dark .border-\[\#DFD1E4\],
 .dark .border-\[\#F0E7F4\],
 .dark .border-neutral-200 {
-  border-color: #3d2846 !important;
+  border-color: #2a2a38 !important;
+}
+
+.dark .border-neutral-300 {
+  border-color: #343446 !important;
 }
 
 .dark .text-\[\#2E1C2E\],
 .dark .text-neutral-950,
 .dark .text-neutral-900 {
-  color: #faf6fa !important;
+  color: #f5f5f8 !important;
 }
 
 .dark .text-\[\#5D4A62\],
@@ -814,18 +863,26 @@ html[data-a11y-reduce-motion="true"]::view-transition-new(*) {
 .dark .text-\[\#4A374C\],
 .dark .text-neutral-700,
 .dark .text-neutral-600 {
-  color: #cbbad4 !important;
+  color: #c7c7d6 !important;
+}
+
+.dark .text-neutral-500 {
+  color: #9595a8 !important;
+}
+
+.dark .text-\[\#3C22A9\] {
+  color: #a99bff !important;
 }
 
 .dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.bg-transparent),
 .dark textarea:not(.bg-transparent),
 .dark select:not(.bg-transparent) {
-  background-color: #201426;
-  color: #faf6fa;
-  border-color: #674b74;
+  background-color: #1e1e28;
+  color: #f5f5f8;
+  border-color: #3e3e52;
 }
 
 .dark input::placeholder,
 .dark textarea::placeholder {
-  color: #a994b3;
+  color: #9595a8;
 }

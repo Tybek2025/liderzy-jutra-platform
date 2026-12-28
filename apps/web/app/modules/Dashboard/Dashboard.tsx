@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
 import { PlatformLogo } from "~/components/PlatformLogo";
+import ThemeToggle from "~/components/ThemeToggle/ThemeToggle";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
@@ -28,7 +29,7 @@ const NavLinkItem = ({ to, label }: { to: string; label: string }) => (
     to={to}
     className={({ isActive }) =>
       cn(
-        "relative text-gray-700 transition-colors hover:text-primary before:absolute before:-bottom-1 before:left-0 before:h-0.5 before:bg-primary before:transition-all before:duration-300 before:w-0 hover:before:w-full",
+        "relative text-mds-text-secondary transition-colors hover:text-primary before:absolute before:-bottom-1 before:left-0 before:h-0.5 before:bg-primary before:transition-all before:duration-300 before:w-0 hover:before:w-full",
         { "text-primary before:w-full": isActive },
       )
     }
@@ -46,13 +47,14 @@ const PublicHeader = ({
   t: TFunction;
   showSignUp: boolean;
 }) => (
-  <header className="sticky top-0 z-10 w-full">
+  <header className="sticky top-0 z-10 w-full border-b border-mds-border/60 bg-mds-bg-surface/80 backdrop-blur-md">
     <div className="flex w-full items-center justify-between px-4 py-3">
       <Link to="/courses" aria-label={t("navigationSideBar.ariaLabels.goToAvailableCourses")}>
         <PlatformLogo variant="signet" className="size-10 md:hidden" alt="" />
         <PlatformLogo variant="full" className="hidden h-10 w-auto md:block" alt="" />
       </Link>
       <div className="flex items-center gap-3">
+        <ThemeToggle />
         <MobileNavigationDropdown
           links={publicNavigationLinks}
           menuLabel={t("navigationSideBar.menu")}
