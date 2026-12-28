@@ -82,12 +82,6 @@ export const getNavigationConfig = (
       testId: NAVIGATION_HANDLES.COURSES_LINK,
     },
     {
-      label: t("navigationSideBar.socialFeed"),
-      path: "spolecznosc",
-      iconName: "Users",
-      testId: "navigation-social-feed",
-    },
-    {
       label: t("navigationSideBar.notes"),
       path: "notatki",
       iconName: "BookOpen",
@@ -135,12 +129,6 @@ export const getNavigationConfig = (
         anyOf: [PERMISSIONS.COURSE_READ, PERMISSIONS.MANAGED_GROUP_RESULTS_READ],
       },
       testId: NAVIGATION_HANDLES.COURSES_LINK,
-    },
-    {
-      label: t("navigationSideBar.socialFeed"),
-      path: "spolecznosc",
-      iconName: "Users",
-      testId: "navigation-social-feed",
     },
     {
       label: t("navigationSideBar.notes"),

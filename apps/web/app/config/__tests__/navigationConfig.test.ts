@@ -149,7 +149,7 @@ describe("mapNavigationItems", () => {
 describe("getNavigationConfig", () => {
   const t = ((key: string) => key) as TFunction;
 
-  it("returns one flat 7-item navigation list for students without fake modules", () => {
+  it("returns one flat 6-item navigation list for students without fake modules", () => {
     const groups = mapNavigationItems(
       getNavigationConfig(
         t,
@@ -175,7 +175,6 @@ describe("getNavigationConfig", () => {
     expect(primary.items.map((item) => item.path)).toEqual([
       "dashboard",
       "courses",
-      "spolecznosc",
       "notatki",
       "profile/student-1",
       "gifty",
@@ -201,7 +200,6 @@ describe("getNavigationConfig", () => {
     expect(visibleForStudent.map((item) => item.path)).toEqual([
       "dashboard",
       "courses",
-      "spolecznosc",
       "notatki",
       "profile/student-1",
       "gifty",

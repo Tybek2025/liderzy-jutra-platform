@@ -1474,7 +1474,7 @@ export default function StudentCourseCreatorPage() {
   return (
     <PageWrapper
       breadcrumbs={[
-        { title: "Społeczność", href: "/spolecznosc" },
+        { title: "Start", href: "/dashboard" },
         { title: "Stwórz własny kurs", href: "/stworz-kurs" },
       ]}
       wrapperClassName="min-h-full bg-[#FAF6FA]"
@@ -1506,8 +1506,8 @@ export default function StudentCourseCreatorPage() {
             size="sm"
             className="gap-1.5 rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20"
           >
-            <Link to="/spolecznosc">
-              <span>Wróć do społeczności</span>
+            <Link to="/dashboard">
+              <span>Wróć do Startu</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </Button>

@@ -12,7 +12,6 @@ import {
   QrCode,
   ShieldCheck,
   Sparkles,
-  Users,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -82,7 +81,7 @@ export default function PartnerGiftsPage() {
           const unlockedLabel =
             resolveCityDisplayName(checkinRes.badge.city) ?? checkinRes.badge.city;
           setNotice(
-            `Odblokowano unikalną odznakę konferencyjną: Trasa Liderów Jutra 2027 — ${unlockedLabel}!`,
+            `Odblokowano unikalną odznakę konferencyjną: Trasa Liderów Jutra 2027 - ${unlockedLabel}!`,
           );
         }
       }
@@ -99,7 +98,7 @@ export default function PartnerGiftsPage() {
           latestBadges = res.allBadges;
           const unlockedLabel = resolveCityDisplayName(res.badge.city) ?? res.badge.city;
           setNotice(
-            `Odblokowano unikalną odznakę konferencyjną: Trasa Liderów Jutra 2027 — ${unlockedLabel}!`,
+            `Odblokowano unikalną odznakę konferencyjną: Trasa Liderów Jutra 2027 - ${unlockedLabel}!`,
           );
         }
       }
@@ -147,7 +146,7 @@ export default function PartnerGiftsPage() {
 
   const getEmptyBadgeDescription = (): string => {
     if (hasPendingClaim) {
-      return "Zaloguj się lub załóż darmowe konto — odznaka od razu zapisze się na Twoim profilu.";
+      return "Zaloguj się lub załóż darmowe konto - odznaka od razu zapisze się na Twoim profilu.";
     }
     return "Zeskanuj kod QR na konferencji w swoim mieście i wypełnij anonimową ankietę, aby odblokować unikalną odznakę miasta.";
   };
@@ -219,12 +218,12 @@ export default function PartnerGiftsPage() {
             </div>
 
             <h1 className="text-2xl font-bold tracking-tight text-[#FFFFFF] sm:text-4xl">
-              Gifty od Partnerów — <span className="text-[#FFA6CC]">wkrótce startujemy</span>
+              Gifty od Partnerów - <span className="text-[#FFA6CC]">wkrótce startujemy</span>
             </h1>
 
             <p className="max-w-2xl text-sm leading-relaxed text-[#EBDFF0] sm:text-base">
               Nasi partnerzy szykują dla Was dedykowane niespodzianki i benefity. Strefa jest
-              obecnie w trakcie przygotowania (In Progress) — poniżej zobaczysz firmy, które do nas
+              obecnie w trakcie przygotowania (In Progress) - poniżej zobaczysz firmy, które do nas
               dołączyły, a konkretne gifty i kody odsłonimy już niedługo.
             </p>
 
@@ -364,7 +363,7 @@ export default function PartnerGiftsPage() {
         </span>
       </div>
 
-      {/* Partner Teaser Grid (Logos & Names only — offers and codes hidden) */}
+      {/* Partner Teaser Grid (Logos & Names only - offers and codes hidden) */}
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {filteredGifts.map((gift) => (
           <Card
@@ -439,7 +438,7 @@ export default function PartnerGiftsPage() {
             W międzyczasie możesz działać dalej!
           </p>
           <p className="mt-0.5 text-xs text-[#5D4A62]">
-            Zdobywaj certyfikaty A4 w kursach i wpadaj na Discorda — tam ogłosimy start giftów.
+            Zdobywaj certyfikaty A4 w kursach i wpadaj na Discorda - tam ogłosimy start giftów.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -461,7 +460,7 @@ export default function PartnerGiftsPage() {
           >
             <Link to="/discord">
               <MessageCircle className="size-3.5 text-[#5865F2]" />
-              Dołącz na Discorda — tam ogłosimy start giftów
+              Dołącz na Discorda - tam ogłosimy start giftów
             </Link>
           </Button>
         </div>
@@ -470,19 +469,19 @@ export default function PartnerGiftsPage() {
       {/* Bottom cross-links */}
       <div className="grid gap-3 sm:grid-cols-2">
         <Link
-          to="/spolecznosc"
+          to="/courses"
           className="group flex items-center justify-between rounded-xl border border-[#E9DDF0] bg-white p-4 transition-all hover:border-[#6C5CFF] hover:shadow-sm"
         >
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#6C5CFF]/10 text-[#6C5CFF]">
-              <Users className="size-5" aria-hidden="true" />
+              <BookOpen className="size-5" aria-hidden="true" />
             </div>
             <div>
               <p className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#6C5CFF]">
-                Społeczność Liderów Jutra
+                Przeglądaj kursy z certyfikatem A4
               </p>
               <p className="text-xs text-[#5D4A62]">
-                Poznaj uczestników, szukaj zespołu i dziel się projektami
+                Krótkie lekcje, quizy i imienny certyfikat po ukończeniu
               </p>
             </div>
           </div>
@@ -500,7 +499,7 @@ export default function PartnerGiftsPage() {
               </div>
               <div>
                 <p className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#6C5CFF]">
-                  Twoje wydarzenie — Agenda, Partnerzy lokalni i Discord
+                  Twoje wydarzenie - Agenda, Partnerzy lokalni i Discord
                 </p>
                 <p className="text-xs text-[#5D4A62]">
                   Otwórz hub miasta{" "}

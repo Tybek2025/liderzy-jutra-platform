@@ -244,7 +244,7 @@ export default function LoginPage() {
                 <div className="space-y-0.5">
                   <p className="text-xs font-bold text-[#2E1C2E]">Kim jesteś?</p>
                   <p className="text-[11px] leading-snug text-[#5D4A62]">
-                    Dobierzemy dla Ciebie odpowiednie kursy i widok startowy
+                    Rolę wybierasz raz przy logowaniu - późniejszą zmianę może wykonać tylko Super Admin.
                   </p>
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">

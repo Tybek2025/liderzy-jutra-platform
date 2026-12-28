@@ -73,6 +73,8 @@ const updateUserProfileSchema = (t: TFunction) =>
     userAvatar: z.instanceof(File).nullable().optional(),
   });
 
+const SHOW_SOCIAL_PROFILE = false;
+
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.profile");
 
 export default function ProfilePage() {
@@ -336,7 +338,9 @@ function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
             }}
           />
         )}
-        <SocialProfileSection userId={id} isProfileOwner={isProfileOwner} />
+        {SHOW_SOCIAL_PROFILE && (
+          <SocialProfileSection userId={id} isProfileOwner={isProfileOwner} />
+        )}
         {canViewExtendedProfile && (
           <section className="flex w-full max-w-[720px] flex-col gap-y-6 rounded-b-lg rounded-t-2xl bg-white p-6 drop-shadow">
             <div className="flex flex-col gap-y-2">

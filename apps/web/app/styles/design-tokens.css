@@ -242,6 +242,57 @@
   --mds-grid-gutter: var(--mds-space-8);
   --mds-grid-margin: var(--mds-space-24);
 }
+
+/* ---------- DARK THEME (deep plum) ---------- */
+.dark {
+  /* Text */
+  --mds-color-text: #faf6fa;
+  --mds-color-text-secondary: #e7d9ec;
+  --mds-color-text-body: #d4c3db;
+  --mds-color-text-muted: #a994b3;
+  --mds-color-text-subtle: #9a83a6;
+  --mds-color-text-placeholder: #9a83a6;
+  --mds-color-text-inverse: #ffffff;
+  --mds-color-text-inverse-hover: #ffa6cc;
+  --mds-color-text-accent: #9f92ff;
+  --mds-color-text-strong-accent: #c5bcff;
+  --mds-color-text-error: #ff7a92;
+
+  /* Backgrounds */
+  --mds-color-bg-page: #1b1120;
+  --mds-color-bg-surface: #26182c;
+  --mds-color-bg-field: #201426;
+  --mds-color-bg-subtle: #32203a;
+  --mds-color-bg-brand: #6c5cff;
+  --mds-color-bg-inverse: rgb(27 17 32 / 0.72);
+  --mds-color-bg-inverse-hover: rgb(255 166 204 / 0.16);
+  --mds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4c3db' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Borders */
+  --mds-color-border: #3d2846;
+  --mds-color-border-strong: #674b74;
+  --mds-color-border-quiet: #563c63;
+  --mds-color-border-error: #ff7a92;
+
+  /* Action */
+  --mds-color-action: #7c6dff;
+  --mds-color-action-hover: #9082ff;
+  --mds-color-action-pressed: #5c4ae8;
+  --mds-color-action-soft: #3a2648;
+  --mds-color-on-action: #ffffff;
+
+  /* Tags, focus */
+  --mds-color-tag-bg: #3e2038;
+  --mds-color-tag-text: #ffd2e6;
+  --mds-color-tag-white-text: #e6e3ff;
+  --mds-color-focus-ring: #9f92ff;
+  --mds-color-focus-outline: #ffa6cc;
+  --mds-shadow-focus-ring: 0 0 0 2px #26182c, 0 0 0 4px #9f92ff;
+
+  /* Functional */
+  --mds-color-accent: #ffa6cc;
+  --mds-color-error: #ff7a92;
+}
 /* Tablet (≥ 768 px) */
 @media (min-width: 768px) {
   :root {

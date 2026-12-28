@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@remix-run/react";
-import { BookOpen, Compass, Gift, Sparkles, Users, X } from "lucide-react";
+import { BookOpen, Compass, Gift, Layers, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -20,7 +20,7 @@ import type { ComponentType } from "react";
 export const WELCOME_SEEN_STORAGE_KEY = "lj_welcome_seen_v1";
 export const WELCOME_GOAL_STORAGE_KEY = "lj_welcome_goal_v1";
 
-export type WelcomeGoalId = "guide" | "courses" | "gifts" | "community";
+export type WelcomeGoalId = "guide" | "courses" | "gifts" | "notes";
 
 interface WelcomeGoalOption {
   id: WelcomeGoalId;
@@ -57,12 +57,12 @@ const GOAL_OPTIONS: WelcomeGoalOption[] = [
     icon: Gift,
   },
   {
-    id: "community",
-    label: "4. Społeczność i projekty",
-    subtitle: "Poznaj innych, znajdź Co-Foundera i wpadaj na Discorda",
-    href: "/spolecznosc",
+    id: "notes",
+    label: "4. Notatki i fiszki 3D",
+    subtitle: "Zaznaczaj ważne zdania w lekcjach i powtarzaj w 3D",
+    href: "/notatki",
     accentClass: "from-[#3A2046] to-[#A82560]",
-    icon: Users,
+    icon: Layers,
   },
 ];
 

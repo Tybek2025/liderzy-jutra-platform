@@ -1,4 +1,4 @@
-import { Link } from "@remix-run/react";
+import { Link, Navigate } from "@remix-run/react";
 import { AlertCircle, CheckCircle2, Plus, RefreshCw, Rocket, ShieldAlert, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -25,6 +25,8 @@ import {
 import type { CofounderProject, ProjectApplication, ProjectFilters } from "./projects.api";
 import type { MetaFunction } from "@remix-run/react";
 
+const FEATURE_ENABLED = false;
+
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.coFounderMatch");
 
 type TabId = "match" | "catalog" | "team";
@@ -40,7 +42,7 @@ const SELECT_CLASS =
 
 const DEFAULT_FILTERS: ProjectFilters = { role: "all", type: "all", mode: "all", city: "all" };
 
-export default function CoFounderMatchPage() {
+function CoFounderMatchPageContent() {
   const { data: currentUser } = useCurrentUser();
   const currentUserId = currentUser?.id;
 
@@ -111,7 +113,7 @@ export default function CoFounderMatchPage() {
     if (autoHidden) {
       setProjects((prev) => prev.filter((project) => project.id !== projectId));
     }
-    setNotice("Dziękujemy za zgłoszenie — moderacja sprawdzi projekt.");
+    setNotice("Dziękujemy za zgłoszenie - moderacja sprawdzi projekt.");
   };
 
   const handleCreated = (project: CofounderProject) => {
@@ -332,7 +334,7 @@ export default function CoFounderMatchPage() {
               <span>Giełda mikro-projektów edukacyjnych</span>
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-              Co-Founder Match — Znajdź ekipę do projektu
+              Co-Founder Match - Znajdź ekipę do projektu
             </h1>
             <p className="max-w-2xl text-xs leading-relaxed text-[#F0E6F7] sm:text-sm">
               Łącz się w bezpłatne, edukacyjne zespoły projektowe (Zwolnieni z Teorii, startupy,
@@ -413,4 +415,12 @@ export default function CoFounderMatchPage() {
       />
     </PageWrapper>
   );
+}
+
+export default function CoFounderMatchPage() {
+  if (!FEATURE_ENABLED) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <CoFounderMatchPageContent />;
 }

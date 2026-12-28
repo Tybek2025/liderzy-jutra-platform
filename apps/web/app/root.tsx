@@ -28,12 +28,16 @@ export const links: LinksFunction = () => {
   ];
 };
 
+const THEME_PRE_PAINT_SCRIPT = `(function(){try{var stored=JSON.parse(localStorage.getItem("theme-storage")||"null");if(stored&&stored.state&&stored.state.theme==="dark"){document.documentElement.classList.add("dark");}else{document.documentElement.classList.remove("dark");}}catch(error){}})();`;
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    // suppressHydrationWarning: the pre-paint script adds accessibility attributes before React hydrates.
+    // suppressHydrationWarning: pre-paint scripts set theme class and accessibility attributes before React hydrates.
     <html lang="pl" className="scroll-smooth" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
+        {/* Applies saved dark/light theme before first paint, so reloads have zero white flash. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_PRE_PAINT_SCRIPT }} />
         {/* Applies saved accessibility settings before first paint, so a reload does not flash defaults. */}
         <script dangerouslySetInnerHTML={{ __html: ACCESSIBILITY_SETTINGS_PRE_PAINT_SCRIPT }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

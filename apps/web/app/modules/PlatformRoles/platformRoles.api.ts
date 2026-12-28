@@ -54,6 +54,7 @@ export interface MyPlatformRolesResponse {
   isVolunteer: boolean;
   systemRoleSlugs: string[];
   primaryPersona: PlatformPersonaSlug | null;
+  canChangePersona?: boolean;
   directRoleSlugs: string[];
   groupRoleSlugs: string[];
   effectiveRoleSlugs: string[];

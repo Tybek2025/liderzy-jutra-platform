@@ -61,6 +61,7 @@ export interface PlatformRolesMeResponse {
   isVolunteer: boolean;
   systemRoleSlugs: string[];
   primaryPersona: string | null;
+  canChangePersona: boolean;
   directRoleSlugs: string[];
   groupRoleSlugs: string[];
   effectiveRoleSlugs: string[];
@@ -485,6 +486,7 @@ export class PlatformRolesService implements OnModuleInit {
       isVolunteer,
       systemRoleSlugs,
       primaryPersona,
+      canChangePersona: !primaryPersona || isSuperAdmin,
       directRoleSlugs,
       groupRoleSlugs,
       effectiveRoleSlugs,
@@ -555,6 +557,29 @@ export class PlatformRolesService implements OnModuleInit {
     `);
     if (extractRows(selectableRes).length === 0) {
       throw new BadRequestException("Dozwolone role początkowe to: uczen, nauczyciel lub rodzic.");
+    }
+
+    const existingPersonaRes = await this.dbAdmin.execute(sql`
+      SELECT upr.role_slug
+      FROM user_platform_roles upr
+      INNER JOIN platform_custom_roles pcr ON pcr.slug = upr.role_slug
+      WHERE upr.user_id = ${currentUser.userId}::uuid
+        AND pcr.is_selectable_at_auth = true
+      ORDER BY upr.created_at ASC
+      LIMIT 1
+    `);
+    const existingPersona = toNullableStr(extractRows(existingPersonaRes)[0]?.role_slug);
+
+    if (existingPersona) {
+      if (existingPersona === persona) {
+        return { primaryPersona: existingPersona };
+      }
+      const email = await this.getUserEmail(currentUser.userId);
+      if (email !== SUPER_ADMIN_EMAIL) {
+        throw new ForbiddenException(
+          "Rola została już wybrana przy logowaniu. Zmianę roli może wykonać wyłącznie Super Admin.",
+        );
+      }
     }
 
     await this.dbAdmin.execute(sql`

@@ -1,4 +1,4 @@
-import { Link } from "@remix-run/react";
+import { Link, Navigate } from "@remix-run/react";
 import { PERMISSIONS } from "@repo/shared";
 import {
   AlertCircle,
@@ -54,6 +54,8 @@ import type {
 import type { MetaFunction } from "@remix-run/react";
 import type { ChangeEvent, FormEvent } from "react";
 
+const FEATURE_ENABLED = false;
+
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.socialFeed");
 
 const FEED_FILTER_CHIPS: readonly { id: SocialFeedFilterCategory; label: string }[] = [
@@ -61,7 +63,7 @@ const FEED_FILTER_CHIPS: readonly { id: SocialFeedFilterCategory; label: string 
   ...SOCIAL_CATEGORIES.map((item) => ({ id: item.id, label: item.shortLabel })),
 ];
 
-export default function SocialFeedPage() {
+function SocialFeedPageContent() {
   const { data: currentUser } = useCurrentUser();
   const { hasAccess: isAdmin } = usePermissions({
     required: PERMISSIONS.USER_MANAGE,
@@ -159,7 +161,7 @@ export default function SocialFeedPage() {
     }
 
     if (file.size > MAX_POST_IMAGE_BYTES) {
-      setPublishError("Zdjęcie jest za duże — maksymalny rozmiar to 4 MB.");
+      setPublishError("Zdjęcie jest za duże - maksymalny rozmiar to 4 MB.");
       event.target.value = "";
       return;
     }
@@ -667,7 +669,7 @@ export default function SocialFeedPage() {
             {canCreateCourse ? (
               <div className="mt-3 space-y-3">
                 <p className="text-xs leading-relaxed text-[#4A374C]">
-                  Ukończyłeś/aś już kurs — możesz zaproponować własny mikro-kurs dla całej
+                  Ukończyłeś/aś już kurs - możesz zaproponować własny mikro-kurs dla całej
                   społeczności Liderów Jutra!
                 </p>
                 <Button
@@ -766,4 +768,12 @@ export default function SocialFeedPage() {
       </div>
     </PageWrapper>
   );
+}
+
+export default function SocialFeedPage() {
+  if (!FEATURE_ENABLED) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <SocialFeedPageContent />;
 }

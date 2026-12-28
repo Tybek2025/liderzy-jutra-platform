@@ -7,20 +7,20 @@ import {
   BookOpen,
   CheckCircle2,
   Download,
+  Gift,
   GraduationCap,
   Heart,
   Highlighter,
   Layers,
   LayoutGrid,
   Loader2,
+  Lock,
   MessagesSquare,
   NotebookPen,
-  RefreshCw,
   Rocket,
   RotateCw,
   Settings2,
   Sparkles,
-  Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -117,7 +117,7 @@ const PERSONA_HERO_COPY: Record<
     badge: "Plan startowy - Uczeń",
     headlineSuffix: "Twój plan w Liderach Jutra",
     description:
-      "Uczysz się praktycznych umiejętności z AI, przedsiębiorczości i komunikacji, zamieniasz lekcje w notatki i fiszki 3D oraz poznajesz ludzi do wspólnych projektów.",
+      "Uczysz się praktycznych umiejętności z AI, przedsiębiorczości i komunikacji, zamieniasz lekcje w notatki i fiszki 3D oraz wpadasz na spotkania z mentorami na Discordzie.",
   },
   nauczyciel: {
     badge: "Plan startowy - Nauczyciel",
@@ -135,7 +135,7 @@ const PERSONA_HERO_COPY: Record<
     badge: "Po co tu jesteś",
     headlineSuffix: "Twój plan w Liderach Jutra",
     description:
-      "Praktyczne kursy z certyfikatem A4, własne notatki i fiszki 3D z lekcji oraz żywa społeczność z mentorami na Discordzie - wszystko w jednym miejscu.",
+      "Praktyczne kursy z certyfikatem A4, własne notatki i fiszki 3D z lekcji oraz cotygodniowa godzina z mentorem na Discordzie - wszystko w jednym miejscu.",
   },
 };
 
@@ -206,7 +206,6 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
   const [primaryPersona, setPrimaryPersona] = useState<PlatformPersonaSlug | null>(null);
   const [isVolunteer, setIsVolunteer] = useState(false);
   const [isRoleLoaded, setIsRoleLoaded] = useState(false);
-  const [isChangingRole, setIsChangingRole] = useState(false);
   const [isSavingRole, setIsSavingRole] = useState(false);
   const [roleError, setRoleError] = useState<string | null>(null);
   const [isCardFlipped, setIsCardFlipped] = useState(false);
@@ -217,19 +216,30 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
 
     const syncRoles = async () => {
       try {
+        const myRoles = await fetchMyPlatformRoles();
+        if (!active) return;
+
+        let resolvedPersona = myRoles.primaryPersona;
         const pendingPersona = readPendingPersona();
-        if (pendingPersona) {
+
+        if (resolvedPersona) {
+          clearPendingPersona();
+        } else if (pendingPersona) {
           try {
-            await updateMyPersona(pendingPersona);
+            const updated = await updateMyPersona(pendingPersona);
+            resolvedPersona = updated.primaryPersona;
             clearPendingPersona();
-          } catch {
-            // Keep pending persona for retry if API is temporarily unavailable.
+          } catch (error) {
+            const message = error instanceof Error ? error.message : "";
+            if (message.includes("403")) {
+              // Persona is already locked on the backend; clear local pending value silently.
+              clearPendingPersona();
+            }
           }
         }
 
-        const myRoles = await fetchMyPlatformRoles();
         if (!active) return;
-        setPrimaryPersona(myRoles.primaryPersona);
+        setPrimaryPersona(resolvedPersona);
         setIsVolunteer(Boolean(myRoles.isVolunteer || myRoles.isAdmin || myRoles.isSuperAdmin));
       } catch {
         if (!active) return;
@@ -258,7 +268,6 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
       const updated = await updateMyPersona(slug);
       clearPendingPersona();
       setPrimaryPersona(updated.primaryPersona);
-      setIsChangingRole(false);
     } catch {
       setRoleError("Nie udało się zapisać roli. Spróbuj ponownie za chwilę.");
     } finally {
@@ -273,7 +282,7 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
 
   const heroCopy = PERSONA_HERO_COPY[primaryPersona ?? "default"];
   const activeDemoCard = DEMO_FLASHCARDS[demoCardIndex];
-  const showRoleSelector = isRoleLoaded && (!primaryPersona || isChangingRole);
+  const showRoleSelector = isRoleLoaded && !primaryPersona;
   const greetingTitle = firstName
     ? `Cześć, ${firstName}! ${heroCopy.headlineSuffix}`
     : heroCopy.headlineSuffix;
@@ -281,16 +290,20 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
   return (
     <PageWrapper className="min-w-0">
       <div className="mx-auto w-full max-w-6xl space-y-6 pb-8">
-        {/* Compact active role bar */}
-        {isRoleLoaded && primaryPersona && !isChangingRole && (
+        {/* Compact read-only active role bar (locked after login) */}
+        {isRoleLoaded && primaryPersona && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E9DDF0] bg-white px-4 py-3 shadow-sm">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex size-8 items-center justify-center rounded-lg bg-[#6C5CFF]/12 text-[#6C5CFF]">
                 {renderPersonaIcon(primaryPersona, "size-4")}
               </span>
               <span className="text-sm font-semibold text-[#2E1C2E]">
-                Twoja rola:{" "}
+                Rola:{" "}
                 <span className="font-bold text-[#6C5CFF]">{getPersonaLabel(primaryPersona)}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF6FA] px-2.5 py-0.5 text-[11px] font-semibold text-[#5D4A62]">
+                <Lock className="size-3" aria-hidden="true" />
+                Zablokowana
               </span>
               {isVolunteer && (
                 <Badge className="border-0 bg-amber-100 text-xs font-bold text-amber-900 hover:bg-amber-100">
@@ -299,77 +312,47 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
                 </Badge>
               )}
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsChangingRole(true)}
-              className="h-8 gap-1.5 normal-case tracking-normal text-[#5D4A62] hover:bg-[#FAF6FA] hover:text-[#2E1C2E]"
-            >
-              <RefreshCw className="size-3.5" aria-hidden="true" />
-              Zmień rolę
-            </Button>
+            <p className="text-xs text-[#5D4A62]">Zmianę roli może wykonać tylko Super Admin</p>
           </div>
         )}
 
-        {/* 1-click role selector if no persona is set or user clicked "Zmień rolę" */}
+        {/* 1-time initial role selector (shown only when primaryPersona is null) */}
         {showRoleSelector && (
           <Card className="border-2 border-[#6C5CFF]/35 bg-white shadow-sm">
             <CardContent className="space-y-4 p-5 sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <h2 className="text-lg font-bold text-[#2E1C2E]">
-                    Wybierz swoją rolę na platformie
-                  </h2>
-                  <p className="text-sm text-[#5D4A62]">
-                    Dobierzemy dla Ciebie odpowiednie kursy, komunikaty i widok startowy. Możesz to
-                    zmienić w dowolnym momencie.
-                  </p>
-                </div>
-                {primaryPersona && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIsChangingRole(false)}
-                    className="normal-case tracking-normal text-[#5D4A62]"
-                  >
-                    Anuluj
-                  </Button>
-                )}
+              <div className="space-y-1">
+                <h2 className="text-lg font-bold text-[#2E1C2E]">
+                  Wybierz swoją rolę na platformie
+                </h2>
+                <p className="text-sm text-[#5D4A62]">
+                  Dobierzemy dla Ciebie odpowiednie kursy, komunikaty i widok startowy. Wyboru
+                  dokonujesz raz - zmianę roli może później wykonać tylko Super Admin.
+                </p>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
-                {PLATFORM_PERSONA_OPTIONS.map((option) => {
-                  const isActive = primaryPersona === option.slug;
-                  return (
-                    <button
-                      key={option.slug}
-                      type="button"
-                      disabled={isSavingRole}
-                      onClick={() => void handleSelectPersona(option.slug)}
-                      className={cn(
-                        "flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-all",
-                        isActive
-                          ? "border-[#6C5CFF] bg-[#F4F2FF] shadow-sm"
-                          : "border-[#E9DDF0] bg-[#FAF6FA] hover:border-[#6C5CFF]/60 hover:bg-white hover:shadow-sm",
-                      )}
+                {PLATFORM_PERSONA_OPTIONS.map((option) => (
+                  <button
+                    key={option.slug}
+                    type="button"
+                    disabled={isSavingRole}
+                    onClick={() => void handleSelectPersona(option.slug)}
+                    className="flex flex-col items-start gap-2 rounded-2xl border border-[#E9DDF0] bg-[#FAF6FA] p-4 text-left transition-all hover:border-[#6C5CFF]/60 hover:bg-white hover:shadow-sm"
+                  >
+                    <span
+                      className="flex size-10 items-center justify-center rounded-xl text-white shadow-sm"
+                      style={{ backgroundColor: option.colorHex }}
                     >
-                      <span
-                        className="flex size-10 items-center justify-center rounded-xl text-white shadow-sm"
-                        style={{ backgroundColor: option.colorHex }}
-                      >
-                        {renderPersonaIcon(option.slug, "size-5")}
-                      </span>
-                      <div>
-                        <p className="text-sm font-bold text-[#2E1C2E]">{option.name}</p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[#5D4A62]">
-                          {option.description}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
+                      {renderPersonaIcon(option.slug, "size-5")}
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-[#2E1C2E]">{option.name}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[#5D4A62]">
+                        {option.description}
+                      </p>
+                    </div>
+                  </button>
+                ))}
               </div>
 
               {roleError && <p className="text-xs font-semibold text-red-600">{roleError}</p>}
@@ -393,9 +376,9 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
             className="pointer-events-none absolute -bottom-24 left-12 size-64 rounded-full bg-[#FFA6CC]/20 blur-3xl"
           />
 
-          <div className="relative space-y-6 p-6 sm:p-8 lg:p-10">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-              <div className="max-w-2xl space-y-3">
+          <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:p-10">
+            <div className="space-y-5 lg:col-span-7">
+              <div className="space-y-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFA6CC]/55 bg-white/10 px-3 py-1 text-xs font-semibold text-[#FFD2E6]">
                   <Sparkles className="size-3.5 text-[#FFA6CC]" aria-hidden="true" />
                   {heroCopy.badge}
@@ -408,7 +391,7 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-3 lg:shrink-0 lg:flex-col">
+              <div className="flex flex-wrap gap-3">
                 <Button
                   asChild
                   size="lg"
@@ -425,54 +408,66 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
                   variant="outline"
                   className="h-11 rounded-xl border-white/35 bg-white/10 px-5 font-semibold normal-case tracking-normal text-white transition hover:bg-white/20 hover:text-white"
                 >
-                  <Link to="/spolecznosc">
-                    <Users className="mr-2 size-4 text-[#FFA6CC]" aria-hidden="true" />
-                    Otwórz Społeczność
+                  <Link to="/notatki">
+                    <BookOpen className="mr-2 size-4 text-[#FFA6CC]" aria-hidden="true" />
+                    Moje notatki i fiszki
                   </Link>
                 </Button>
               </div>
+
+              {/* 3-step visual summary */}
+              <div className="grid gap-3 pt-1 sm:grid-cols-3">
+                <div className="flex items-start gap-2.5 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#FFA6CC] text-xs font-extrabold text-[#2E1C2E]">
+                    1
+                  </span>
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold leading-snug text-white">
+                      Kursy z certyfikatem A4
+                    </p>
+                    <p className="text-[11px] leading-snug text-white/80">
+                      Krótkie lekcje, quizy i imienny certyfikat.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#6C5CFF] text-xs font-extrabold text-white">
+                    2
+                  </span>
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold leading-snug text-white">
+                      Fiszki 3D i notatki
+                    </p>
+                    <p className="text-[11px] leading-snug text-white/80">
+                      Zaznaczasz tekst i tworzysz własny zestaw.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-400 text-xs font-extrabold text-[#2E1C2E]">
+                    3
+                  </span>
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold leading-snug text-white">
+                      Discord i Gifty partnerów
+                    </p>
+                    <p className="text-[11px] leading-snug text-white/80">
+                      1h/tydz. z mentorem i benefity Trasy 2027.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* 3-step visual summary */}
-            <div className="grid gap-3 pt-1 md:grid-cols-3">
-              <div className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#FFA6CC] text-sm font-extrabold text-[#2E1C2E]">
-                  1
-                </span>
-                <div className="space-y-0.5">
-                  <p className="text-sm font-bold text-white">
-                    Praktyczne kursy z certyfikatem A4
-                  </p>
-                  <p className="text-xs leading-snug text-white/80">
-                    Krótkie lekcje, quizy i ćwiczenia interaktywne kończone imiennym certyfikatem.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#6C5CFF] text-sm font-extrabold text-white">
-                  2
-                </span>
-                <div className="space-y-0.5">
-                  <p className="text-sm font-bold text-white">Fiszki 3D i notatki z lekcji</p>
-                  <p className="text-xs leading-snug text-white/80">
-                    Zaznaczasz tekst w kursie i jednym kliknięciem tworzysz własny zestaw do nauki.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400 text-sm font-extrabold text-[#2E1C2E]">
-                  3
-                </span>
-                <div className="space-y-0.5">
-                  <p className="text-sm font-bold text-white">
-                    Społeczność, Co-Founder Match i 1h/tydz. z mentorem
-                  </p>
-                  <p className="text-xs leading-snug text-white/80">
-                    Poznajesz zespół do projektów i wpadasz na cotygodniowe spotkania na Discordzie.
-                  </p>
-                </div>
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-2xl">
+                <img
+                  src="/dashboard/home-hero.jpg"
+                  alt=""
+                  className="aspect-video w-full object-cover"
+                />
               </div>
             </div>
           </div>
@@ -651,24 +646,24 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
             </Link>
 
             <Link
-              to="/projekty"
+              to="/gifty"
               className="group flex flex-col justify-between rounded-2xl border border-[#E9DDF0] bg-white p-5 shadow-sm transition-all hover:border-[#6C5CFF] hover:shadow-md"
             >
               <div className="space-y-3">
                 <div className="flex size-11 items-center justify-center rounded-xl bg-[#FFA6CC]/25 text-[#2E1C2E]">
-                  <Users className="size-5" aria-hidden="true" />
+                  <Gift className="size-5" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#6C5CFF]">
-                    Co-Founder Match
+                    Gifty i kody partnerów
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-[#5D4A62]">
-                    Znajdź zespół do startupu, projektu szkolnego albo akcji społecznej.
+                    Sprawdź benefity od partnerów Trasy 2027 i swoje odznaki miast.
                   </p>
                 </div>
               </div>
               <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#6C5CFF]">
-                Przeglądaj projekty
+                Zobacz gifty
                 <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>

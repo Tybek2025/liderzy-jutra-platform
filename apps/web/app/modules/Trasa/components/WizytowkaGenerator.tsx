@@ -47,6 +47,8 @@ const PHASE_OPTIONS: readonly PhaseOption[] = [
   { id: "po-f", label: "Byłam na", headline: "Byłam na" },
 ];
 
+const ENABLE_SOCIAL_FEED_PUBLISH = false;
+
 const CANVAS_SIZE = 1080;
 const PHOTO_CENTER_X = 782;
 const PHOTO_CENTER_Y = 482;
@@ -491,7 +493,7 @@ function drawWizytowkaCanvas(
 }
 
 function buildDefaultCaption(cityName: string): string {
-  return `Widzimy się na Trasie Liderów Jutra 2027 — ${cityName}! 🚀 Kto jeszcze będzie z tego miasta?`;
+  return `Widzimy się na Trasie Liderów Jutra 2027 - ${cityName}! 🚀 Kto jeszcze będzie z tego miasta?`;
 }
 
 function extractApiErrorMessage(payload: unknown): string {
@@ -747,7 +749,7 @@ export function WizytowkaGenerator({
           Wygeneruj swoją Wizytówkę Trasy Liderów Jutra
         </CardTitle>
         <CardDescription className="text-sm text-[#5D4A62]">
-          Dodaj zdjęcie, ustaw swój podpis i pochwal się udziałem — pobierz gotowy kwadrat PNG na
+          Dodaj zdjęcie, ustaw swój podpis i pochwal się udziałem - pobierz gotowy kwadrat PNG na
           Instagrama lub LinkedIna albo jednym kliknięciem wrzuć na nasz Feed społeczności!
         </CardDescription>
       </CardHeader>
@@ -988,7 +990,7 @@ export function WizytowkaGenerator({
               Pobierz wizytówkę PNG
             </Button>
 
-            {isAuthenticated && (
+            {ENABLE_SOCIAL_FEED_PUBLISH && isAuthenticated && (
               <Button
                 type="button"
                 onClick={() => {
@@ -1005,7 +1007,7 @@ export function WizytowkaGenerator({
           </div>
 
           {/* Inline Feed Composer (Authenticated) */}
-          {isAuthenticated && showComposer && (
+          {ENABLE_SOCIAL_FEED_PUBLISH && isAuthenticated && showComposer && (
             <div className="space-y-3 rounded-2xl border-2 border-[#6C5CFF]/40 bg-[#F3F1FF]/60 p-4">
               <div className="flex items-center justify-between">
                 <label
@@ -1069,7 +1071,7 @@ export function WizytowkaGenerator({
           )}
 
           {/* Published Confirmation */}
-          {publishedSuccess && (
+          {ENABLE_SOCIAL_FEED_PUBLISH && publishedSuccess && (
             <div
               role="status"
               aria-live="polite"
@@ -1090,7 +1092,7 @@ export function WizytowkaGenerator({
           )}
 
           {/* Guest prompt */}
-          {!isAuthenticated && (
+          {ENABLE_SOCIAL_FEED_PUBLISH && !isAuthenticated && (
             <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-[#6C5CFF]/50 bg-[#FAF6FA] p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs leading-relaxed text-[#5D4A62]">
                 <strong className="text-[#2E1C2E]">Chcesz opublikować ją jednym kliknięciem?</strong>{" "}
