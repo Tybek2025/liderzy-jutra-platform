@@ -428,7 +428,7 @@ export default function TrasaPage() {
 
   const getBenefitHref = (benefitTo?: string, external?: boolean): string | undefined => {
     if (!benefitTo || external || !activeCity) return benefitTo;
-    if (benefitTo === "/gifty" || benefitTo === "/badanie") {
+    if (benefitTo === "/gifty") {
       return `${benefitTo}?miasto=${encodeURIComponent(activeCity.slug)}`;
     }
     return benefitTo;

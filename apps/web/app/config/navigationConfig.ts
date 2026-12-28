@@ -64,6 +64,15 @@ export const getNavigationConfig = (
 
   const studentItems: NavigationItem[] = [
     {
+      label: t("navigationSideBar.dashboard"),
+      path: "dashboard",
+      iconName: "Dashboard",
+      accessRequirement: {
+        anyOf: [PERMISSIONS.DASHBOARD_READ],
+      },
+      testId: NAVIGATION_HANDLES.DASHBOARD_LINK,
+    },
+    {
       label: t("navigationSideBar.courses"),
       path: "courses",
       iconName: "Course",

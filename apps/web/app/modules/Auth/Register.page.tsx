@@ -2,7 +2,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, Navigate, useLocation } from "@remix-run/react";
 import { format, startOfDay, subYears } from "date-fns";
 import { enUS, pl } from "date-fns/locale";
-import { useEffect, useMemo } from "react";
+import { BookMarked, GraduationCap, Heart } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -26,6 +27,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover
 import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { LegalFooterLinks, LegalRegistrationConsents } from "~/modules/Legal";
+import {
+  PLATFORM_PERSONA_OPTIONS,
+  readPendingPersona,
+  savePendingPersona,
+} from "~/modules/PlatformRoles/platformRoles.api";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { REGISTER_PAGE_HANDLES } from "../../../e2e/data/auth/handles";
@@ -36,6 +42,7 @@ import { parseBirthday } from "./utils/birthday";
 
 import type { MetaFunction } from "@remix-run/react";
 import type { RegisterBody } from "~/api/generated-api";
+import type { PlatformPersonaSlug } from "~/modules/PlatformRoles/platformRoles.api";
 
 type RegisterFormValues = RegisterBody & {
   birthday: string;
@@ -51,6 +58,24 @@ export default function RegisterPage() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const selectedLanguage = useLanguageStore((state) => state.language);
+  const [selectedPersona, setSelectedPersona] = useState<PlatformPersonaSlug | null>(() =>
+    readPendingPersona(),
+  );
+
+  const handleSelectPersona = (persona: PlatformPersonaSlug) => {
+    setSelectedPersona(persona);
+    savePendingPersona(persona);
+  };
+
+  const renderPersonaIcon = (slug: PlatformPersonaSlug) => {
+    if (slug === "nauczyciel") {
+      return <BookMarked className="size-4 shrink-0" aria-hidden="true" />;
+    }
+    if (slug === "rodzic") {
+      return <Heart className="size-4 shrink-0" aria-hidden="true" />;
+    }
+    return <GraduationCap className="size-4 shrink-0" aria-hidden="true" />;
+  };
   const { data: loginMethods } = useLoginMethodsSuspense();
   const { data: globalSettings } = useGlobalSettings();
   const { data: registrationForm } = useRegistrationForm(selectedLanguage);
@@ -135,6 +160,9 @@ export default function RegisterPage() {
   );
 
   const onSubmit = async (data: RegisterFormValues) => {
+    if (selectedPersona) {
+      savePendingPersona(selectedPersona);
+    }
     /**
      * Strip client-only age/legal verification fields before sending RegisterBody to the API.
      */
@@ -386,6 +414,37 @@ export default function RegisterPage() {
                     ageConfirmedError={errors.ageConfirmed16Plus?.message}
                     termsAcceptedError={errors.acceptedTermsAndPrivacy?.message}
                   />
+
+                  <div className="space-y-2 rounded-xl border border-[#E9DDF0] bg-[#FAF6FA] p-3">
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-[#2E1C2E]">Kim jesteś?</p>
+                      <p className="text-[11px] leading-snug text-[#5D4A62]">
+                        Dobierzemy dla Ciebie odpowiednie kursy i widok startowy
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {PLATFORM_PERSONA_OPTIONS.map((option) => {
+                        const isSelected = selectedPersona === option.slug;
+                        return (
+                          <button
+                            key={option.slug}
+                            type="button"
+                            onClick={() => handleSelectPersona(option.slug)}
+                            data-testid={`register-persona-${option.slug}`}
+                            className={cn(
+                              "flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-xs font-semibold transition-all",
+                              isSelected
+                                ? "border-[#6C5CFF] bg-[#6C5CFF] text-white shadow-sm"
+                                : "border-[#E9DDF0] bg-white text-[#2E1C2E] hover:border-[#6C5CFF]/60",
+                            )}
+                          >
+                            {renderPersonaIcon(option.slug)}
+                            <span>{option.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
                   <Button
                     type="submit"

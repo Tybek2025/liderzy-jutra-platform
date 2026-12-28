@@ -14,6 +14,7 @@ import {
   LESSON_TYPES,
   PERMISSIONS,
   SUPPORTED_LANGUAGES,
+  validateMicroActivityConfig,
 } from "@repo/shared";
 import { sql } from "drizzle-orm";
 import slugify from "slugify";
@@ -27,6 +28,7 @@ import {
   VIDEO_COMPLETION_TRACKING_ENABLED,
 } from "src/courses/constants";
 import { FileService } from "src/file/file.service";
+import { SUPER_ADMIN_EMAIL } from "src/platform-roles/platform-roles.service";
 import { DB_ADMIN } from "src/storage/db/db.providers";
 
 import { validateAndSanitizePostImage } from "./image-safety.util";
@@ -128,6 +130,8 @@ export interface SocialCommentItem {
 export interface CommunityCourseLessonInput {
   title: string;
   content: string;
+  lessonType?: "content" | "micro_activity";
+  microActivityConfig?: Record<string, unknown>;
 }
 
 export interface CommunityCourseSubmissionItem {
@@ -271,16 +275,26 @@ function parseLessons(raw: unknown): CommunityCourseLessonInput[] {
     }
   }
   if (!Array.isArray(value)) return [];
-  return value
-    .filter(
-      (item): item is Record<string, unknown> =>
-        typeof item === "object" && item !== null && !Array.isArray(item),
-    )
-    .map((item) => ({
-      title: toStr(item.title).trim(),
-      content: toStr(item.content).trim(),
-    }))
-    .filter((lesson) => lesson.title.length > 0 && lesson.content.length > 0);
+  const parsed: CommunityCourseLessonInput[] = [];
+  for (const item of value) {
+    if (typeof item !== "object" || item === null || Array.isArray(item)) continue;
+    const record = item as Record<string, unknown>;
+    const title = toStr(record.title).trim();
+    const content = toStr(record.content).trim();
+    const lessonType = record.lessonType === "micro_activity" ? "micro_activity" : "content";
+    const microActivityConfig = isPlainObject(record.microActivityConfig)
+      ? record.microActivityConfig
+      : undefined;
+
+    if (lessonType === "micro_activity") {
+      if (title.length > 0 && microActivityConfig) {
+        parsed.push({ title, content, lessonType, microActivityConfig });
+      }
+    } else if (title.length > 0 && content.length > 0) {
+      parsed.push({ title, content, lessonType: "content" });
+    }
+  }
+  return parsed;
 }
 
 function escapeHtml(text: string): string {
@@ -311,13 +325,24 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isUndefinedTableError(error: unknown): boolean {
+function isPgCode(error: unknown, targetCode: string): boolean {
   const visited = new Set<unknown>();
   let current: unknown = error;
   while (current && typeof current === "object" && !visited.has(current)) {
     visited.add(current);
     const code = (current as { code?: unknown }).code;
-    if (code === "42P01") return true;
+    if (code === targetCode) return true;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return false;
+}
+
+function isUndefinedTableError(error: unknown): boolean {
+  if (isPgCode(error, "42P01")) return true;
+  const visited = new Set<unknown>();
+  let current: unknown = error;
+  while (current && typeof current === "object" && !visited.has(current)) {
+    visited.add(current);
     const message = (current as { message?: unknown }).message;
     if (typeof message === "string" && /relation "cofounder_[a-z_]+" does not exist/i.test(message)) {
       return true;
@@ -885,10 +910,11 @@ export class SocialService implements OnModuleInit {
 
   async getMySummary(currentUser: CurrentUserType) {
     await this.ensureTables();
-    const [profile, stats, trasaBadges] = await Promise.all([
+    const [profile, stats, trasaBadges, eligibility] = await Promise.all([
       this.getProfile(currentUser.userId),
       this.getUserStats(currentUser.tenantId, currentUser.userId),
       this.getTrasaBadges(currentUser.userId),
+      this.getCourseSubmissionEligibility(currentUser),
     ]);
     const activityScore = computeActivityScore(stats);
     const badges = computeBadges(stats, activityScore);
@@ -899,7 +925,7 @@ export class SocialService implements OnModuleInit {
       badges,
       stats,
       completedCoursesCount: stats.completedCoursesCount,
-      canCreateCourse: stats.completedCoursesCount >= 1,
+      canCreateCourse: eligibility.eligible,
       trasaBadges,
     };
   }
@@ -1486,14 +1512,113 @@ export class SocialService implements OnModuleInit {
 
   async getCourseSubmissionEligibility(currentUser: CurrentUserType) {
     await this.ensureTables();
-    const completedCoursesCount = await this.getCompletedCoursesCount(
-      currentUser.tenantId,
-      currentUser.userId,
-    );
+    const { tenantId, userId } = currentUser;
+
+    const [completedCoursesCount, userRes, sysRolesRes] = await Promise.all([
+      this.getCompletedCoursesCount(tenantId, userId),
+      this.dbAdmin.execute(sql`
+        SELECT LOWER(email) AS email
+        FROM users
+        WHERE id = ${userId}::uuid
+          AND deleted_at IS NULL
+        LIMIT 1
+      `),
+      this.dbAdmin.execute(sql`
+        SELECT pr.slug
+        FROM permission_user_roles pur
+        INNER JOIN permission_roles pr ON pr.id = pur.role_id
+        WHERE pur.user_id = ${userId}::uuid
+          AND pr.tenant_id = ${tenantId}::uuid
+      `),
+    ]);
+
+    const email = toNullableStr(extractRows(userRes)[0]?.email)?.trim().toLowerCase() ?? "";
+    const isSuperAdmin = email === SUPER_ADMIN_EMAIL;
+    const sysRoleSlugs = new Set(extractRows(sysRolesRes).map((r) => toStr(r.slug)));
+    const isAdmin = sysRoleSlugs.has("admin");
+    const isContentCreator = sysRoleSlugs.has("content_creator");
+
+    let isVolunteer = false;
+    try {
+      const volunteerRes = await this.dbAdmin.execute(sql`
+        SELECT 1
+        FROM user_platform_roles
+        WHERE user_id = ${userId}::uuid
+          AND role_slug = 'volunteer'
+        UNION
+        SELECT 1
+        FROM group_users gu
+        INNER JOIN groups g ON g.id = gu.group_id
+        INNER JOIN group_platform_roles gpr ON gpr.group_id = g.id
+        WHERE gu.user_id = ${userId}::uuid
+          AND g.tenant_id = ${tenantId}::uuid
+          AND gpr.role_slug = 'volunteer'
+        LIMIT 1
+      `);
+      isVolunteer = extractRows(volunteerRes).length > 0;
+    } catch (error) {
+      if (!isPgCode(error, "42P01")) {
+        this.logger.warn(
+          `Volunteer role check failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+
+    let latestApplication: {
+      id: string;
+      status: string;
+      motivation: string;
+      courseTopicIdea: string;
+      experience: string;
+      availability: string;
+      adminNote: string | null;
+      reviewedAt: string | null;
+      createdAt: string;
+    } | null = null;
+    try {
+      const appRes = await this.dbAdmin.execute(sql`
+        SELECT id, status, motivation, course_topic_idea, experience, availability, admin_note, reviewed_at, created_at
+        FROM volunteer_applications
+        WHERE tenant_id = ${tenantId}::uuid
+          AND user_id = ${userId}::uuid
+        ORDER BY created_at DESC
+        LIMIT 1
+      `);
+      const appRow = extractRows(appRes)[0];
+      if (appRow) {
+        latestApplication = {
+          id: toStr(appRow.id),
+          status: toStr(appRow.status, "pending"),
+          motivation: toStr(appRow.motivation),
+          courseTopicIdea: toStr(appRow.course_topic_idea),
+          experience: toStr(appRow.experience),
+          availability: toStr(appRow.availability),
+          adminNote: toNullableStr(appRow.admin_note),
+          reviewedAt: appRow.reviewed_at ? toIso(appRow.reviewed_at) : null,
+          createdAt: toIso(appRow.created_at),
+        };
+      }
+    } catch (error) {
+      if (!isPgCode(error, "42P01")) {
+        this.logger.warn(
+          `Volunteer application lookup failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+
+    const hasPendingApplication = latestApplication?.status === "pending";
+    const eligible = isSuperAdmin || isAdmin || isContentCreator || isVolunteer;
+
     return {
-      eligible: completedCoursesCount >= 1,
+      eligible,
       completedCoursesCount,
       requiredCount: 1,
+      isSuperAdmin,
+      isAdmin,
+      isContentCreator,
+      isVolunteer,
+      hasPendingApplication,
+      latestApplication,
     };
   }
 
@@ -1542,7 +1667,7 @@ export class SocialService implements OnModuleInit {
     const eligibility = await this.getCourseSubmissionEligibility(currentUser);
     if (!eligibility.eligible) {
       throw new ForbiddenException(
-        "Aby zgłosić własny kurs, musisz najpierw ukończyć co najmniej 1 kurs na platformie.",
+        "Aby tworzyć własne kursy, wypełnij najpierw ankietę na Wolontariusza i poczekaj na akceptację Super Admina.",
       );
     }
 
@@ -1568,20 +1693,37 @@ export class SocialService implements OnModuleInit {
 
     const lessons = parseLessons(rawBody.lessons).slice(0, 12);
     if (lessons.length < 1) {
-      throw new BadRequestException("Kurs musi zawierać co najmniej 1 lekcję (tytuł i treść).");
+      throw new BadRequestException("Kurs musi zawierać co najmniej 1 lekcję (tytuł i treść lub konfigurację mikro-aktywności).");
     }
 
     assertSafeText(title, "Tytuł kursu");
     assertSafeText(description, "Opis kursu");
     assertSafeText(categoryName, "Kategoria kursu");
     for (const [index, lesson] of lessons.entries()) {
-      if (lesson.title.length < 3 || lesson.content.length < 20) {
+      if (lesson.title.length < 3) {
         throw new BadRequestException(
-          `Lekcja ${index + 1} musi mieć tytuł (min. 3 znaki) i treść (min. 20 znaków).`,
+          `Lekcja ${index + 1} musi mieć tytuł (min. 3 znaki).`,
         );
       }
       assertSafeText(lesson.title, `Tytuł lekcji ${index + 1}`);
-      assertSafeText(lesson.content, `Treść lekcji ${index + 1}`);
+      if (lesson.lessonType === "micro_activity") {
+        const validation = validateMicroActivityConfig(lesson.microActivityConfig);
+        if (!validation.valid) {
+          throw new BadRequestException(
+            `Mikro-aktywność w lekcji ${index + 1} jest nieprawidłowa: ${validation.errors.join(" ")}`,
+          );
+        }
+        if (lesson.content.length > 0) {
+          assertSafeText(lesson.content, `Opis lekcji ${index + 1}`);
+        }
+      } else {
+        if (lesson.content.length < 20) {
+          throw new BadRequestException(
+            `Lekcja ${index + 1} musi mieć tytuł (min. 3 znaki) i treść (min. 20 znaków).`,
+          );
+        }
+        assertSafeText(lesson.content, `Treść lekcji ${index + 1}`);
+      }
     }
 
     const lessonsJson = JSON.stringify(lessons);
@@ -1746,7 +1888,7 @@ export class SocialService implements OnModuleInit {
     if (!["restore", "hide", "delete"].includes(action)) {
       throw new BadRequestException("Dozwolone akcje to: restore, hide, delete.");
     }
-    // DSA Art. 17 — statement of reasons for moderation decisions.
+    // DSA Art. 17 - statement of reasons for moderation decisions.
     const reason = toStr(body.reason).trim().slice(0, 600) || null;
     if (reason) assertSafeText(reason, "Uzasadnienie moderacji");
 
@@ -2008,24 +2150,51 @@ export class SocialService implements OnModuleInit {
 
     for (const [index, lesson] of lessons.entries()) {
       const lessonTitleJson = JSON.stringify({ [lang]: lesson.title });
-      const lessonHtmlJson = JSON.stringify({
-        [lang]: formatLessonContentToHtml(lesson.content),
-      });
-      await this.dbAdmin.execute(sql`
-        INSERT INTO lessons (
-          chapter_id, type, title, description, display_order, is_external, duration_estimates, tenant_id
-        )
-        VALUES (
-          ${chapterId}::uuid,
-          ${LESSON_TYPES.CONTENT},
-          ${lessonTitleJson}::jsonb,
-          ${lessonHtmlJson}::jsonb,
-          ${index + 1},
-          false,
-          '{}'::jsonb,
-          ${tenantId}::uuid
-        )
-      `);
+      const isMicroActivity =
+        lesson.lessonType === "micro_activity" &&
+        validateMicroActivityConfig(lesson.microActivityConfig).valid;
+
+      if (isMicroActivity && lesson.microActivityConfig) {
+        const configJson = JSON.stringify(lesson.microActivityConfig);
+        const lessonDescJson = lesson.content
+          ? JSON.stringify({ [lang]: formatLessonContentToHtml(lesson.content) })
+          : null;
+        await this.dbAdmin.execute(sql`
+          INSERT INTO lessons (
+            chapter_id, type, title, description, display_order, is_external, duration_estimates, micro_activity_config, tenant_id
+          )
+          VALUES (
+            ${chapterId}::uuid,
+            ${LESSON_TYPES.MICRO_ACTIVITY},
+            ${lessonTitleJson}::jsonb,
+            ${lessonDescJson}::jsonb,
+            ${index + 1},
+            false,
+            '{}'::jsonb,
+            ${configJson}::jsonb,
+            ${tenantId}::uuid
+          )
+        `);
+      } else {
+        const lessonHtmlJson = JSON.stringify({
+          [lang]: formatLessonContentToHtml(lesson.content),
+        });
+        await this.dbAdmin.execute(sql`
+          INSERT INTO lessons (
+            chapter_id, type, title, description, display_order, is_external, duration_estimates, tenant_id
+          )
+          VALUES (
+            ${chapterId}::uuid,
+            ${LESSON_TYPES.CONTENT},
+            ${lessonTitleJson}::jsonb,
+            ${lessonHtmlJson}::jsonb,
+            ${index + 1},
+            false,
+            '{}'::jsonb,
+            ${tenantId}::uuid
+          )
+        `);
+      }
     }
 
     const updatedRes = await this.dbAdmin.execute(sql`

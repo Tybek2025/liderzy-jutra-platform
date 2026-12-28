@@ -23,13 +23,13 @@ const globalSettings = (
   }) as GetPublicGlobalSettingsResponse["data"];
 
 describe("getDefaultAuthenticatedRedirect", () => {
-  it("redirects students directly to courses instead of dashboard", () => {
+  it("redirects students to the persona-aware dashboard", () => {
     const user = currentUserWithPermissions(
       [PERMISSIONS.DASHBOARD_READ, PERMISSIONS.COURSE_READ],
       [SYSTEM_ROLE_SLUGS.STUDENT],
     );
 
-    expect(getDefaultAuthenticatedRedirect(user, globalSettings())).toBe("/courses");
+    expect(getDefaultAuthenticatedRedirect(user, globalSettings())).toBe("/dashboard");
   });
 
   it("keeps dashboard as the default landing page for admins", () => {

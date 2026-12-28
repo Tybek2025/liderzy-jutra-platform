@@ -149,7 +149,7 @@ describe("mapNavigationItems", () => {
 describe("getNavigationConfig", () => {
   const t = ((key: string) => key) as TFunction;
 
-  it("returns one flat 6-item navigation list for students without fake modules", () => {
+  it("returns one flat 7-item navigation list for students without fake modules", () => {
     const groups = mapNavigationItems(
       getNavigationConfig(
         t,
@@ -173,6 +173,7 @@ describe("getNavigationConfig", () => {
     const primary = groups[0];
     expect(primary.isExpandable).toBe(false);
     expect(primary.items.map((item) => item.path)).toEqual([
+      "dashboard",
       "courses",
       "spolecznosc",
       "notatki",
@@ -183,15 +184,22 @@ describe("getNavigationConfig", () => {
 
     const visibleForStudent = groups
       .filter((group) =>
-        matchesRequirement([PERMISSIONS.COURSE_READ], group.restrictedAccessRequirement),
+        matchesRequirement(
+          [PERMISSIONS.DASHBOARD_READ, PERMISSIONS.COURSE_READ],
+          group.restrictedAccessRequirement,
+        ),
       )
       .flatMap((group) =>
         group.items.filter((item) =>
-          matchesRequirement([PERMISSIONS.COURSE_READ], item.accessRequirement),
+          matchesRequirement(
+            [PERMISSIONS.DASHBOARD_READ, PERMISSIONS.COURSE_READ],
+            item.accessRequirement,
+          ),
         ),
       );
 
     expect(visibleForStudent.map((item) => item.path)).toEqual([
+      "dashboard",
       "courses",
       "spolecznosc",
       "notatki",

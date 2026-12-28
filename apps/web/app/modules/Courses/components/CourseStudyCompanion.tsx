@@ -12,7 +12,7 @@ import {
   NotebookPen,
   Pencil,
   Plus,
-  RotateCcw,
+  RotateCw,
   Send,
   Trash2,
 } from "lucide-react";
@@ -89,7 +89,7 @@ const writeLocalNotes = (courseId: string, notesMap: Record<string, CompanionNot
 
 const formatPolishDate = (iso: string): string => {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   return date.toLocaleString("pl-PL", {
     day: "2-digit",
     month: "2-digit",
@@ -664,6 +664,7 @@ export function CourseStudyCompanion({
   const editCardLabel = "Edytuj fiszkę";
   const deleteCardLabel = "Usuń fiszkę";
   const cycleMasteryLabel = "Zmień poziom opanowania fiszki";
+  const flipCardLabel = "Obróć fiszkę";
   const notesTabLabel = variant === "course" ? "Moje notatki" : "Notatnik";
   const questionsTabLabel =
     variant === "course" ? "Zapytaj twórcę kursu" : "Pytanie do twórcy";
@@ -738,8 +739,6 @@ export function CourseStudyCompanion({
           const isFlipped = Boolean(flippedIds[card.id]);
           const isEditing = editingFlashcardId === card.id;
           const masteryMeta = getMasteryMeta(card.masteryLevel);
-          const sideLabel = isFlipped ? "Tył • Definicja" : "Przód • Pojęcie";
-          const mainText = isFlipped ? card.definition : card.term;
 
           if (isEditing) {
             return (
@@ -789,69 +788,173 @@ export function CourseStudyCompanion({
           }
 
           return (
-            <div
-              key={card.id}
-              className={cn(
-                "flex flex-col justify-between overflow-hidden rounded-xl border transition",
-                isFlipped
-                  ? "border-[#CBB9F2] bg-[#F7F3FF]"
-                  : "border-[#EAE2F5] bg-[#FCFBFE] hover:border-[#CBB9F2]",
-              )}
-            >
-              <button
-                type="button"
-                onClick={() => handleToggleFlip(card.id)}
-                className="flex flex-1 flex-col items-start p-3.5 text-left"
+            <div key={card.id} style={{ perspective: "1000px" }}>
+              <div
+                className="relative min-h-[178px] w-full rounded-xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  transformStyle: "preserve-3d",
+                  transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+                }}
               >
-                <div className="flex w-full items-center justify-between gap-2 text-[11px]">
-                  <span className="font-bold uppercase tracking-wide text-[#6C5CFF]">
-                    {sideLabel}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[#7D6C85]">
-                    <RotateCcw className="size-3" aria-hidden="true" />
-                    Obróć
-                  </span>
-                </div>
-                <p className="mt-2 whitespace-pre-wrap text-sm font-medium leading-relaxed text-[#2E1C2E]">
-                  {mainText}
-                </p>
-                {isFlipped && card.sourceQuote && (
-                  <p className="mt-2 line-clamp-2 border-l-2 border-[#CBB9F2] pl-2 text-xs italic text-[#6B5A73]">
-                    „{card.sourceQuote}”
-                  </p>
-                )}
-              </button>
-
-              <div className="flex items-center justify-between gap-2 border-t border-[#EFE8F8] bg-white/75 px-3 py-2">
-                <button
-                  type="button"
-                  onClick={() => void handleCycleMastery(card)}
-                  aria-label={cycleMasteryLabel}
+                {/* FRONT */}
+                <div
+                  aria-hidden={isFlipped}
                   className={cn(
-                    "rounded-full px-2 py-0.5 text-[11px] font-semibold transition hover:opacity-85",
-                    masteryMeta.className,
+                    "group relative flex min-h-[178px] w-full flex-col justify-between overflow-hidden rounded-xl border border-[#EAE2F5] bg-white shadow-sm transition-shadow hover:border-[#CBB9F2] hover:shadow-md",
+                    isFlipped && "pointer-events-none",
                   )}
+                  style={{
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                    transform: "rotateY(0deg)",
+                  }}
                 >
-                  {masteryMeta.label}
-                </button>
+                  <div
+                    aria-hidden="true"
+                    className="h-1 w-full shrink-0 bg-gradient-to-r from-[#3C22A9] via-[#6C5CFF] to-[#FFA6CC]"
+                  />
+                  <button
+                    type="button"
+                    tabIndex={isFlipped ? -1 : 0}
+                    onClick={() => handleToggleFlip(card.id)}
+                    aria-label={flipCardLabel}
+                    aria-pressed={isFlipped}
+                    className="flex flex-1 flex-col items-start p-3.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#6C5CFF]"
+                  >
+                    <div className="flex w-full items-center justify-between gap-2 text-[11px]">
+                      <span className="rounded-full bg-[#3C22A9]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#3C22A9]">
+                        PRZÓD - POJĘCIE
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-medium text-[#6C5CFF]">
+                        <RotateCw
+                          className="size-3 transition-transform duration-300 group-hover:rotate-45"
+                          aria-hidden="true"
+                        />
+                        Obróć
+                      </span>
+                    </div>
+                    <p className="mt-2.5 whitespace-pre-wrap text-sm font-bold leading-relaxed text-[#2E1C2E]">
+                      {card.term}
+                    </p>
+                  </button>
 
-                <div className="flex items-center gap-1">
+                  <div className="flex items-center justify-between gap-2 border-t border-[#EFE8F8] bg-[#FCFBFE] px-3 py-2">
+                    <button
+                      type="button"
+                      tabIndex={isFlipped ? -1 : 0}
+                      onClick={() => void handleCycleMastery(card)}
+                      aria-label={cycleMasteryLabel}
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[11px] font-semibold transition hover:opacity-85",
+                        masteryMeta.className,
+                      )}
+                    >
+                      {masteryMeta.label}
+                    </button>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        tabIndex={isFlipped ? -1 : 0}
+                        onClick={() => handleStartEditFlashcard(card)}
+                        aria-label={editCardLabel}
+                        className="inline-flex size-7 items-center justify-center rounded-lg text-[#6B5A73] transition hover:bg-[#EFE8F8] hover:text-[#2E1C2E]"
+                      >
+                        <Pencil className="size-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        tabIndex={isFlipped ? -1 : 0}
+                        onClick={() => void handleDeleteFlashcard(card)}
+                        aria-label={deleteCardLabel}
+                        className="inline-flex size-7 items-center justify-center rounded-lg text-[#6B5A73] transition hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* BACK */}
+                <div
+                  aria-hidden={!isFlipped}
+                  className={cn(
+                    "group absolute inset-0 flex min-h-[178px] w-full flex-col justify-between overflow-hidden rounded-xl border border-[#3C22A9]/40 text-white shadow-lg",
+                    !isFlipped && "pointer-events-none",
+                  )}
+                  style={{
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                    transform: "rotateY(180deg)",
+                    background: "linear-gradient(135deg, #2E1C2E 0%, #3A2046 52%, #3C22A9 100%)",
+                  }}
+                >
+                  <div
+                    aria-hidden="true"
+                    className="h-1 w-full shrink-0 bg-gradient-to-r from-[#FFA6CC] via-[#6C5CFF] to-[#3C22A9]"
+                  />
                   <button
                     type="button"
-                    onClick={() => handleStartEditFlashcard(card)}
-                    aria-label={editCardLabel}
-                    className="inline-flex size-7 items-center justify-center rounded-lg text-[#6B5A73] transition hover:bg-[#EFE8F8] hover:text-[#2E1C2E]"
+                    tabIndex={isFlipped ? 0 : -1}
+                    onClick={() => handleToggleFlip(card.id)}
+                    aria-label={flipCardLabel}
+                    aria-pressed={isFlipped}
+                    className="flex min-h-0 flex-1 flex-col items-start overflow-y-auto p-3.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#FFA6CC]"
                   >
-                    <Pencil className="size-3.5" aria-hidden="true" />
+                    <div className="flex w-full items-center justify-between gap-2 text-[11px]">
+                      <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#FFA6CC]">
+                        TYŁ - DEFINICJA
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-medium text-white/80">
+                        <RotateCw
+                          className="size-3 transition-transform duration-300 group-hover:-rotate-45"
+                          aria-hidden="true"
+                        />
+                        Przód
+                      </span>
+                    </div>
+                    <p className="mt-2 whitespace-pre-wrap text-sm font-medium leading-relaxed text-white/95">
+                      {card.definition}
+                    </p>
+                    {card.sourceQuote && (
+                      <p className="mt-2 line-clamp-2 border-l-2 border-[#FFA6CC] pl-2 text-xs italic text-white/75">
+                        „{card.sourceQuote}”
+                      </p>
+                    )}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleDeleteFlashcard(card)}
-                    aria-label={deleteCardLabel}
-                    className="inline-flex size-7 items-center justify-center rounded-lg text-[#6B5A73] transition hover:bg-red-50 hover:text-red-600"
-                  >
-                    <Trash2 className="size-3.5" aria-hidden="true" />
-                  </button>
+
+                  <div className="flex items-center justify-between gap-2 border-t border-white/15 bg-black/15 px-3 py-2">
+                    <button
+                      type="button"
+                      tabIndex={isFlipped ? 0 : -1}
+                      onClick={() => void handleCycleMastery(card)}
+                      aria-label={cycleMasteryLabel}
+                      className="rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-white transition hover:bg-white/20"
+                    >
+                      {masteryMeta.label}
+                    </button>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        tabIndex={isFlipped ? 0 : -1}
+                        onClick={() => handleStartEditFlashcard(card)}
+                        aria-label={editCardLabel}
+                        className="inline-flex size-7 items-center justify-center rounded-lg text-white/75 transition hover:bg-white/10 hover:text-white"
+                      >
+                        <Pencil className="size-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        tabIndex={isFlipped ? 0 : -1}
+                        onClick={() => void handleDeleteFlashcard(card)}
+                        aria-label={deleteCardLabel}
+                        className="inline-flex size-7 items-center justify-center rounded-lg text-white/75 transition hover:bg-rose-500/20 hover:text-rose-200"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1079,7 +1182,7 @@ export function CourseStudyCompanion({
       <div className="space-y-5">
         <div className="rounded-xl border border-[#E4DDF5] bg-[#F7F4FF] p-4 text-sm leading-relaxed text-[#2E1C2E]">
           <p>
-            Masz pytanie do tej lekcji albo chcesz coś pogłębić? Zapisz je tutaj — zbieramy pytania
+            Masz pytanie do tej lekcji albo chcesz coś pogłębić? Zapisz je tutaj - zbieramy pytania
             od uczniów i przekazujemy twórcom kursów oraz omawiamy na cotygodniowych spotkaniach z
             mentorem na Discordzie!
           </p>

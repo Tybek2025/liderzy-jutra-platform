@@ -15,10 +15,12 @@ import {
   Rocket,
   Search,
   Sparkles,
+  Tag,
+  User,
   Users,
   X,
 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -62,6 +64,47 @@ type CatalogCourse = (
   | GetAvailableCoursesResponse["data"][number]
   | GetStudentCoursesResponse["data"][number]
 ) & { hasCertificate?: boolean };
+
+type CourseRoleTag = {
+  slug: string;
+  name: string;
+  colorHex: string;
+};
+
+type PlatformRolesMeResponse = {
+  isSuperAdmin?: boolean;
+  isAdmin?: boolean;
+  isContentCreator?: boolean;
+  isVolunteer?: boolean;
+  primaryPersona?: string | null;
+  effectiveRoleSlugs?: string[];
+  roles?: Array<{ slug: string; name: string; colorHex: string }>;
+};
+
+type CourseTagsMap = Record<string, CourseRoleTag[]>;
+
+const safeRoleHex = (hex: string | undefined): string => {
+  if (!hex || !/^#[0-9a-fA-F]{3,8}$/.test(hex.trim())) {
+    return "#6C5CFF";
+  }
+  return hex.trim();
+};
+
+const getHeroRoleBadgeLabel = (me: PlatformRolesMeResponse | null): string | null => {
+  if (!me) return null;
+  if (me.isSuperAdmin) return "Super Admin";
+  if (me.isAdmin) return "Admin";
+  if (me.isContentCreator) return "Content Creator";
+  if (me.primaryPersona) {
+    const matched = me.roles?.find((role) => role.slug === me.primaryPersona);
+    if (matched?.name) return matched.name;
+    if (me.primaryPersona === "nauczyciel") return "Nauczyciel";
+    if (me.primaryPersona === "rodzic") return "Rodzic";
+    if (me.primaryPersona === "uczen") return "Uczeń";
+    return me.primaryPersona;
+  }
+  return null;
+};
 
 type PendingCategory = { id: string; title: string };
 
@@ -113,7 +156,7 @@ const STARTER_GOALS: StarterGoal[] = [
 
 const formatPolishCoursesSubtitle = (count: number): string => {
   if (count <= 0) {
-    return "Krótkie, praktyczne kursy dla młodych liderek i liderów — zacznij w 1 kliknięcie.";
+    return "Krótkie, praktyczne kursy dla młodych liderek i liderów - zacznij w 1 kliknięcie.";
   }
 
   if (count === 1) {
@@ -143,6 +186,7 @@ type CatalogCourseCardProps = {
   nextLesson?: NextLessonInfo;
   canManageCourses: boolean;
   lessonsLabel?: string;
+  roleTags?: CourseRoleTag[];
 };
 
 const CatalogCourseCard = ({
@@ -150,6 +194,7 @@ const CatalogCourseCard = ({
   nextLesson,
   canManageCourses,
   lessonsLabel,
+  roleTags,
 }: CatalogCourseCardProps) => {
   const roundedProgress = Math.min(100, Math.max(0, Math.round(course.progressPercentage ?? 0)));
   const isCompleted = Boolean(course.isCompleted || roundedProgress >= 100);
@@ -282,6 +327,32 @@ const CatalogCourseCard = ({
           )}
         </div>
 
+        {roleTags && roleTags.length > 0 && (
+          <div className="mb-2.5 flex flex-wrap gap-1.5">
+            {roleTags.map((tag) => {
+              const color = safeRoleHex(tag.colorHex);
+              const prefix = roleTags.length === 1 ? "Tylko dla: " : "Dla roli: ";
+              return (
+                <span
+                  key={tag.slug}
+                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold"
+                  style={{
+                    borderColor: `${color}55`,
+                    backgroundColor: `${color}16`,
+                    color,
+                  }}
+                >
+                  <Tag className="size-3 shrink-0" aria-hidden="true" />
+                  <span>
+                    {prefix}
+                    {tag.name}
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+        )}
+
         <h3 className="line-clamp-2 text-[1.0625rem] font-semibold leading-snug text-neutral-950">
           <Link
             to={detailHref}
@@ -365,6 +436,57 @@ const ModernCoursesView = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>(ALL_CATEGORIES_FILTER);
   const [searchQuery, setSearchQuery] = useState("");
   const [pendingCategories, setPendingCategories] = useState<PendingCategory[]>([]);
+  const [roleMe, setRoleMe] = useState<PlatformRolesMeResponse | null>(null);
+  const [courseTags, setCourseTags] = useState<CourseTagsMap>({});
+
+  useEffect(() => {
+    let active = true;
+
+    const loadRolesAndTags = async () => {
+      try {
+        const [meRes, tagsRes] = await Promise.all([
+          fetch("/api/platform-roles/me", {
+            method: "GET",
+            credentials: "include",
+            headers: { Accept: "application/json" },
+          }),
+          fetch("/api/platform-roles/course-tags", {
+            method: "GET",
+            credentials: "include",
+            headers: { Accept: "application/json" },
+          }),
+        ]);
+
+        if (active && meRes.ok) {
+          const json = (await meRes.json()) as
+            | { data?: PlatformRolesMeResponse }
+            | PlatformRolesMeResponse;
+          const payload =
+            json && typeof json === "object" && "data" in json && json.data ? json.data : json;
+          setRoleMe(payload as PlatformRolesMeResponse);
+        }
+
+        if (active && tagsRes.ok) {
+          const json = (await tagsRes.json()) as
+            | { data?: { courseTags?: CourseTagsMap } }
+            | { courseTags?: CourseTagsMap };
+          const payload =
+            json && typeof json === "object" && "data" in json && json.data ? json.data : json;
+          const nextTags = (payload as { courseTags?: CourseTagsMap })?.courseTags;
+          if (nextTags && typeof nextTags === "object") {
+            setCourseTags(nextTags);
+          }
+        }
+      } catch {
+        // Degrade gracefully when unauthenticated or endpoint unavailable
+      }
+    };
+
+    void loadRolesAndTags();
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.id]);
 
   const { data: availableCourses, isLoading: isAvailableCoursesLoading } = useAvailableCourses({
     language,
@@ -454,9 +576,28 @@ const ModernCoursesView = () => {
       }));
   }, [allCourses, nextLessonByCourseId, studentSummary]);
 
+  const isStaffViewer = Boolean(
+    canManageCourses || roleMe?.isSuperAdmin || roleMe?.isAdmin || roleMe?.isContentCreator,
+  );
+
+  const visibleCourses = useMemo(() => {
+    if (isStaffViewer) return allCourses;
+    const effectiveSlugs = new Set(roleMe?.effectiveRoleSlugs ?? []);
+    return allCourses.filter((course) => {
+      const tags = courseTags[course.id];
+      if (!tags || tags.length === 0) return true;
+      if (effectiveSlugs.size === 0) return false;
+      return tags.some((tag) => effectiveSlugs.has(tag.slug));
+    });
+  }, [allCourses, courseTags, isStaffViewer, roleMe]);
+
+  const heroRoleLabel = useMemo(() => getHeroRoleBadgeLabel(roleMe), [roleMe]);
+
   const completedCoursesCount = useMemo(
-    () => allCourses.filter((course) => course.isCompleted || (course.progressPercentage ?? 0) >= 100).length,
-    [allCourses],
+    () =>
+      visibleCourses.filter((course) => course.isCompleted || (course.progressPercentage ?? 0) >= 100)
+        .length,
+    [visibleCourses],
   );
 
   const primaryContinueCourse = inProgressCourses[0];
@@ -478,7 +619,7 @@ const ModernCoursesView = () => {
       }
     }
 
-    for (const course of allCourses) {
+    for (const course of visibleCourses) {
       const title = course.category?.trim();
       if (!title) continue;
       counts.set(title, (counts.get(title) ?? 0) + 1);
@@ -488,19 +629,19 @@ const ModernCoursesView = () => {
       .filter(([, count]) => count > 0 || canManageCourses)
       .map(([title, count]) => ({ title, count }))
       .sort((a, b) => a.title.localeCompare(b.title, "pl"));
-  }, [allCourses, canManageCourses, categoriesData, pendingCategories]);
+  }, [canManageCourses, categoriesData, pendingCategories, visibleCourses]);
 
   const certificatesAvailableCount = useMemo(
     () =>
-      allCourses.filter((course) => course.hasCertificate !== false && course.status !== "draft")
+      visibleCourses.filter((course) => course.hasCertificate !== false && course.status !== "draft")
         .length,
-    [allCourses],
+    [visibleCourses],
   );
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
 
   const filteredCourses = useMemo(() => {
-    return allCourses.filter((course) => {
+    return visibleCourses.filter((course) => {
       if (
         selectedCategory !== ALL_CATEGORIES_FILTER &&
         course.category?.trim() !== selectedCategory
@@ -521,11 +662,11 @@ const ModernCoursesView = () => {
 
       return haystack.includes(normalizedSearch);
     });
-  }, [allCourses, normalizedSearch, selectedCategory]);
+  }, [normalizedSearch, selectedCategory, visibleCourses]);
 
   const handleGoalClick = useCallback(
     (goal: StarterGoal) => {
-      const matchedCourse = allCourses.find((course) => {
+      const matchedCourse = visibleCourses.find((course) => {
         const text = `${course.title} ${course.category ?? ""}`.toLowerCase();
         return goal.keywords.some((keyword) => text.includes(keyword));
       });
@@ -539,7 +680,7 @@ const ModernCoursesView = () => {
       setSelectedCategory(ALL_CATEGORIES_FILTER);
       setSearchQuery(goal.keywords[0] ?? "");
     },
-    [allCourses],
+    [visibleCourses],
   );
 
   const isLoading =
@@ -557,7 +698,7 @@ const ModernCoursesView = () => {
   const renderCoursesContent = () => {
     if (isLoading) return <CoursesGridSkeleton />;
 
-    if (allCourses.length === 0) {
+    if (visibleCourses.length === 0) {
       return (
         <div className="flex min-h-[260px] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-neutral-300 bg-white/60 p-8 text-center text-neutral-700">
           <p>{t("studentCoursesView.other.cannotFindCourses")}</p>
@@ -607,6 +748,7 @@ const ModernCoursesView = () => {
             course={course}
             nextLesson={nextLessonByCourseId.get(course.id)}
             canManageCourses={canManageCourses}
+            roleTags={courseTags[course.id]}
             lessonsLabel={
               course.lessonCount
                 ? t("studentCoursesView.modernView.lessonsCount", { count: course.lessonCount })
@@ -666,6 +808,12 @@ const ModernCoursesView = () => {
                     <Award className="size-3.5 text-[#FFA6CC]" aria-hidden="true" />
                     {certificatesAvailableCount} kursów z certyfikatem A4
                   </span>
+                  {heroRoleLabel && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFA6CC]/45 bg-[#FFA6CC]/20 px-3 py-1 text-xs font-semibold text-[#FFEAF3] backdrop-blur-sm">
+                      <User className="size-3.5 text-[#FFA6CC]" aria-hidden="true" />
+                      Widok dla: {heroRoleLabel}
+                    </span>
+                  )}
                   {currentUser && inProgressCourses.length > 0 && (
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A89BFF]/40 bg-[#6C5CFF]/25 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
                       <Play className="size-3 fill-current" aria-hidden="true" />
@@ -684,7 +832,7 @@ const ModernCoursesView = () => {
                   Twoje kursy Liderów Jutra
                 </h1>
                 <p className="text-sm text-white/85 sm:text-[0.97rem]">
-                  {formatPolishCoursesSubtitle(allCourses.length)}
+                  {formatPolishCoursesSubtitle(visibleCourses.length)}
                 </p>
               </div>
 
@@ -738,7 +886,7 @@ const ModernCoursesView = () => {
           </div>
         </section>
 
-        {!isLoading && inProgressCourses.length === 0 && allCourses.length > 0 && !searchQuery && (
+        {!isLoading && inProgressCourses.length === 0 && visibleCourses.length > 0 && !searchQuery && (
           <section aria-labelledby="starter-goals-heading" className="space-y-3">
             <div className="flex items-center justify-between">
               <h2
@@ -855,7 +1003,7 @@ const ModernCoursesView = () => {
                     : "border-neutral-200 bg-white text-neutral-700 hover:border-[#3C22A9]/40 hover:text-[#3C22A9]",
                 )}
               >
-                Wszystkie ({allCourses.length})
+                Wszystkie ({visibleCourses.length})
               </button>
 
               {categoryFilters.map((category) => {
@@ -932,7 +1080,7 @@ const ModernCoursesView = () => {
                 id="courses-discord-banner-heading"
                 className="text-xl font-bold tracking-tight text-white sm:text-2xl"
               >
-                Nie ucz się sam(-a) — wbij na naszego Discorda
+                Nie ucz się sam(-a) - wbij na naszego Discorda
               </h2>
 
               <p className="max-w-2xl text-sm leading-relaxed text-[#E9DEF4]">

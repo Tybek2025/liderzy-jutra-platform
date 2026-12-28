@@ -8,7 +8,6 @@ import {
   FileText,
   FolderKanban,
   Gift,
-  QrCode,
   Search,
   ShieldCheck,
   Sparkles,
@@ -118,15 +117,6 @@ const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
     keywords: "paszport portfolio certyfikat odznaki cv linkedin",
     group: "platform",
     icon: Award,
-  },
-  {
-    id: "badanie",
-    label: "Badanie & QR (Civitas)",
-    description: "Anonimowa ankieta 27 pytań, wyniki na żywo i tryb projektora",
-    href: "/badanie",
-    keywords: "badanie ankieta kwestionariusz qr civitas mocek projektor",
-    group: "platform",
-    icon: QrCode,
   },
   {
     id: "gifty",

@@ -32,13 +32,13 @@ export const getDefaultAuthenticatedRedirect = (
     return "/courses";
   }
 
-  // Regular students land directly on /courses instead of the enterprise widget dashboard.
+  // Regular students land on the persona-aware Home Dashboard (/dashboard).
   if (
     !isStaff &&
-    isAvailableRoute("/courses", excludedRoutes) &&
+    isAvailableRoute("/dashboard", excludedRoutes) &&
     hasPermission(permissions, PERMISSIONS.COURSE_READ)
   ) {
-    return "/courses";
+    return "/dashboard";
   }
 
   if (

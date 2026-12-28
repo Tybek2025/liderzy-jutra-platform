@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@remix-run/react";
-import { BookOpen, Compass, Gift, QrCode, Sparkles, X } from "lucide-react";
+import { BookOpen, Compass, Gift, Sparkles, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -20,7 +20,7 @@ import type { ComponentType } from "react";
 export const WELCOME_SEEN_STORAGE_KEY = "lj_welcome_seen_v1";
 export const WELCOME_GOAL_STORAGE_KEY = "lj_welcome_goal_v1";
 
-export type WelcomeGoalId = "guide" | "courses" | "gifts" | "survey";
+export type WelcomeGoalId = "guide" | "courses" | "gifts" | "community";
 
 interface WelcomeGoalOption {
   id: WelcomeGoalId;
@@ -57,12 +57,12 @@ const GOAL_OPTIONS: WelcomeGoalOption[] = [
     icon: Gift,
   },
   {
-    id: "survey",
-    label: "4. Ankieta z Trasy 2027",
-    subtitle: "100% anonimowe badanie + wyniki na żywo",
-    href: "/badanie",
+    id: "community",
+    label: "4. Społeczność i projekty",
+    subtitle: "Poznaj innych, znajdź Co-Foundera i wpadaj na Discorda",
+    href: "/spolecznosc",
     accentClass: "from-[#3A2046] to-[#A82560]",
-    icon: QrCode,
+    icon: Users,
   },
 ];
 

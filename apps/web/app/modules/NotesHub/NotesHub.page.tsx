@@ -1,12 +1,17 @@
 import { Link, useSearchParams } from "@remix-run/react";
 import {
+  ArrowRight,
   BookOpen,
   Check,
+  ChevronDown,
+  ChevronUp,
+  CircleHelp,
   Copy,
   Download,
   ExternalLink,
   Layers,
   MessageCircle,
+  MousePointer2,
   NotebookPen,
   Pencil,
   Play,
@@ -73,6 +78,164 @@ function formatNotesCountLabel(count: number): string {
   return `${count} notatek`;
 }
 
+type HowToMakeFlashcardsGuideProps = {
+  flipCardAriaLabel: string;
+  compact?: boolean;
+};
+
+function HowToMakeFlashcardsGuide({
+  flipCardAriaLabel,
+  compact = false,
+}: HowToMakeFlashcardsGuideProps) {
+  const [miniFlipped, setMiniFlipped] = useState(false);
+
+  return (
+    <div
+      className={cn(
+        "rounded-3xl border border-[#E6DDF5] bg-gradient-to-br from-[#FAF7FC] via-[#F7F3FF] to-[#FFF7FA] shadow-sm",
+        compact ? "p-5 sm:p-6" : "p-5 text-left sm:p-6",
+      )}
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#6C5CFF]/15 text-[#3C22A9]">
+            <Sparkles className="size-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h3 className="text-sm font-extrabold text-[#2E1C2E] sm:text-base">
+              Jak tworzyć fiszki i notatki z lekcji?
+            </h3>
+            <p className="text-xs text-[#6B5A73]">
+              3 proste kroki podczas czytania dowolnego kursu
+            </p>
+          </div>
+        </div>
+        <Link
+          to="/courses"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#3C22A9] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#311b8d]"
+        >
+          Otwórz dowolny kurs i zaznacz pierwszy fragment
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+        {/* Krok 1 */}
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E6DDF5] bg-white p-4 shadow-sm">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-[#3C22A9] text-xs font-extrabold text-white">
+              1
+            </span>
+            <p className="text-xs font-bold text-[#2E1C2E] sm:text-sm">Zaznacz tekst w kursie</p>
+          </div>
+          <div className="relative rounded-xl border border-[#EFE8F8] bg-[#FCFBFE] p-3 text-xs leading-relaxed text-[#5C4A66]">
+            <span className="relative inline rounded bg-[#6C5CFF]/25 px-1 font-semibold text-[#2E1C2E] ring-1 ring-[#6C5CFF]/40">
+              Zasada MVP
+              <MousePointer2
+                className="pointer-events-none absolute -bottom-2.5 -right-2.5 size-4 fill-[#2E1C2E] text-white drop-shadow"
+                aria-hidden="true"
+              />
+            </span>{" "}
+            pomaga szybko przetestować Twój pierwszy pomysł.
+          </div>
+        </div>
+
+        {/* Krok 2 */}
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E6DDF5] bg-white p-4 shadow-sm">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-[#6C5CFF] text-xs font-extrabold text-white">
+              2
+            </span>
+            <p className="text-xs font-bold text-[#2E1C2E] sm:text-sm">Wybierz akcję w dymku</p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#2E1C2E] p-1.5 text-white shadow-md">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#6C5CFF] px-2.5 py-1 text-[11px] font-semibold">
+              <Sparkles className="size-3" aria-hidden="true" />
+              Zapisz jako fiszkę
+            </span>
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/95">
+              <NotebookPen className="size-3" aria-hidden="true" />
+              Dodaj do notatek
+            </span>
+          </div>
+        </div>
+
+        {/* Krok 3 */}
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E6DDF5] bg-white p-4 shadow-sm">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-[#D9468F] text-xs font-extrabold text-white">
+              3
+            </span>
+            <p className="text-xs font-bold text-[#2E1C2E] sm:text-sm">Obracaj i ćwicz w 3D</p>
+          </div>
+          <div style={{ perspective: "900px" }}>
+            <button
+              type="button"
+              onClick={() => setMiniFlipped((prev) => !prev)}
+              aria-label={flipCardAriaLabel}
+              aria-pressed={miniFlipped}
+              className="group block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CFF]"
+            >
+              <div
+                className="relative h-[74px] w-full rounded-xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  transformStyle: "preserve-3d",
+                  transform: miniFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+                }}
+              >
+                <div
+                  aria-hidden={miniFlipped}
+                  className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-xl border border-[#DFD5F2] bg-white px-3 py-2 shadow-sm"
+                  style={{
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                    transform: "rotateY(0deg)",
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#3C22A9]/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#3C22A9]">
+                      PRZÓD
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6C5CFF]">
+                      <RotateCw
+                        className="size-3 transition-transform duration-300 group-hover:rotate-45"
+                        aria-hidden="true"
+                      />
+                      Kliknij mnie!
+                    </span>
+                  </div>
+                  <p className="truncate text-xs font-extrabold text-[#2E1C2E]">Co to jest MVP?</p>
+                </div>
+
+                <div
+                  aria-hidden={!miniFlipped}
+                  className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-xl border border-[#3C22A9]/30 px-3 py-2 text-white shadow-md"
+                  style={{
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                    transform: "rotateY(180deg)",
+                    background: "linear-gradient(135deg, #2E1C2E 0%, #3A2046 52%, #3C22A9 100%)",
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#FFA6CC]">
+                      TYŁ
+                    </span>
+                    <RotateCw className="size-3 text-white/75" aria-hidden="true" />
+                  </div>
+                  <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-white">
+                    Twoja własna definicja zapisana na /notatki
+                  </p>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function NotesHubPage() {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -87,6 +250,7 @@ export default function NotesHubPage() {
   const [selectedCourseKey, setSelectedCourseKey] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [isStudyMode, setIsStudyMode] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   // Flashcard create/edit form state
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -458,7 +622,7 @@ export default function NotesHubPage() {
   const handleDownloadAllNotes = () => {
     if (groupedNotes.length === 0) return;
 
-    const header = `Moje notatki z kursów — Liderzy Jutra\nWygenerowano: ${new Date().toLocaleDateString("pl-PL")}\n${"=".repeat(56)}\n`;
+    const header = `Moje notatki z kursów - Liderzy Jutra\nWygenerowano: ${new Date().toLocaleDateString("pl-PL")}\n${"=".repeat(56)}\n`;
     const body = groupedNotes
       .map((group) => {
         const sectionNotes = group.items
@@ -555,7 +719,7 @@ export default function NotesHubPage() {
             rows={3}
             value={formDefinition}
             onChange={(event) => setFormDefinition(event.target.value)}
-            placeholder="Wytłumacz to pojęcie swoimi słowami — tak najlepiej zapada w pamięć!"
+            placeholder="Wytłumacz to pojęcie swoimi słowami - tak najlepiej zapada w pamięć!"
             className="w-full resize-y rounded-xl border border-[#DDD3F0] bg-[#FCFBFE] px-3.5 py-2.5 text-sm leading-relaxed text-[#2E1C2E] placeholder:text-[#8E7D96] focus:border-[#6C5CFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6C5CFF]/20"
           />
         </div>
@@ -610,36 +774,42 @@ export default function NotesHubPage() {
         {isFormOpen && renderFlashcardForm()}
 
         {filteredFlashcards.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[#D6CBEB] bg-white p-10 text-center shadow-sm">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#F7F4FF] text-[#3C22A9]">
-              <Layers className="size-7" aria-hidden="true" />
+          <div className="space-y-5">
+            <div className="rounded-3xl border border-dashed border-[#D6CBEB] bg-white p-10 text-center shadow-sm">
+              <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#F7F4FF] text-[#3C22A9]">
+                <Layers className="size-7" aria-hidden="true" />
+              </div>
+              <h3 className="mt-4 text-xl font-extrabold text-[#2E1C2E]">
+                {flashcards.length === 0
+                  ? "Twoja talia fiszek czeka na pierwsze pojęcia"
+                  : "Brak fiszek pasujących do filtrów"}
+              </h3>
+              <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#6B5A73]">
+                Zaznacz dowolny fragment tekstu w lekcji kursu, aby zapisać go jako fiszkę, albo
+                dodaj pierwszą własną fiszkę powyżej!
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Button
+                  type="button"
+                  onClick={openCreateForm}
+                  className="gap-2 rounded-xl bg-[#3C22A9] text-white hover:bg-[#311b8d]"
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  Dodaj pierwszą fiszkę
+                </Button>
+                <Link
+                  to="/courses"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#DDD3F0] bg-white px-4 py-2 text-sm font-semibold text-[#2E1C2E] transition hover:bg-[#FAF6FA]"
+                >
+                  Przejdź do kursów
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
-            <h3 className="mt-4 text-xl font-extrabold text-[#2E1C2E]">
-              {flashcards.length === 0
-                ? "Twoja talia fiszek czeka na pierwsze pojęcia"
-                : "Brak fiszek pasujących do filtrów"}
-            </h3>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#6B5A73]">
-              Zaznacz dowolny fragment tekstu w lekcji kursu, aby zapisać go jako fiszkę, albo
-              dodaj pierwszą własną fiszkę powyżej!
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Button
-                type="button"
-                onClick={openCreateForm}
-                className="gap-2 rounded-xl bg-[#3C22A9] text-white hover:bg-[#311b8d]"
-              >
-                <Plus className="size-4" aria-hidden="true" />
-                Dodaj pierwszą fiszkę
-              </Button>
-              <Link
-                to="/courses"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#DDD3F0] bg-white px-4 py-2 text-sm font-semibold text-[#2E1C2E] transition hover:bg-[#FAF6FA]"
-              >
-                Przejdź do kursów
-                <ExternalLink className="size-4" aria-hidden="true" />
-              </Link>
-            </div>
+
+            {flashcards.length === 0 && (
+              <HowToMakeFlashcardsGuide flipCardAriaLabel={t("notesHub.flipCardAriaLabel")} />
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -648,122 +818,210 @@ export default function NotesHubPage() {
               const masteryMeta = getMasteryMeta(card.masteryLevel);
 
               return (
-                <article
-                  key={card.id}
-                  className={cn(
-                    "flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition-all duration-200",
-                    isFlipped
-                      ? "border-[#3C22A9]/40 bg-[#2E1C2E] text-white shadow-md"
-                      : "border-[#E6DDF5] bg-white text-[#2E1C2E] hover:border-[#6C5CFF]/50 hover:shadow-md",
-                  )}
-                >
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        className={cn(
-                          "rounded-full border px-2.5 py-0.5 text-[11px] font-bold",
-                          isFlipped ? "border-white/20 bg-white/10 text-[#FFA6CC]" : masteryMeta.pillClass,
-                        )}
-                      >
-                        {isFlipped ? "TYŁ · Odpowiedź" : masteryMeta.label}
-                      </span>
+                <article key={card.id} style={{ perspective: "1000px" }}>
+                  <div
+                    className="relative min-h-[228px] w-full rounded-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{
+                      transformStyle: "preserve-3d",
+                      transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+                    }}
+                  >
+                    {/* FRONT */}
+                    <div
+                      aria-hidden={isFlipped}
+                      className={cn(
+                        "group relative flex min-h-[228px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-[#E6DDF5] bg-white text-[#2E1C2E] shadow-sm transition-shadow hover:border-[#6C5CFF]/50 hover:shadow-md",
+                        isFlipped && "pointer-events-none",
+                      )}
+                      style={{
+                        backfaceVisibility: "hidden",
+                        WebkitBackfaceVisibility: "hidden",
+                        transform: "rotateY(0deg)",
+                      }}
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="h-1 w-full shrink-0 bg-gradient-to-r from-[#3C22A9] via-[#6C5CFF] to-[#FFA6CC]"
+                      />
+                      <div className="flex flex-1 flex-col p-5 pb-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span
+                            className={cn(
+                              "rounded-full border px-2.5 py-0.5 text-[11px] font-bold",
+                              masteryMeta.pillClass,
+                            )}
+                          >
+                            {masteryMeta.label}
+                          </span>
 
-                      <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              tabIndex={isFlipped ? -1 : 0}
+                              onClick={() => openEditForm(card)}
+                              aria-label={t("notesHub.editFlashcardAriaLabel")}
+                              className="rounded-lg p-1.5 text-[#6B5A73] transition hover:bg-[#FAF6FA] hover:text-[#3C22A9]"
+                            >
+                              <Pencil className="size-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              tabIndex={isFlipped ? -1 : 0}
+                              disabled={deletingCardId === card.id}
+                              onClick={() => void handleDeleteCard(card.id)}
+                              aria-label={t("notesHub.deleteFlashcardAriaLabel")}
+                              className="rounded-lg p-1.5 text-[#6B5A73] transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                            >
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+
                         <button
                           type="button"
-                          onClick={() => openEditForm(card)}
-                          aria-label={t("notesHub.editFlashcardAriaLabel")}
-                          className={cn(
-                            "rounded-lg p-1.5 transition",
-                            isFlipped
-                              ? "text-white/75 hover:bg-white/10 hover:text-white"
-                              : "text-[#6B5A73] hover:bg-[#FAF6FA] hover:text-[#3C22A9]",
-                          )}
+                          tabIndex={isFlipped ? -1 : 0}
+                          onClick={() => toggleGridCardFlip(card.id)}
+                          aria-label={t("notesHub.flipCardAriaLabel")}
+                          aria-pressed={isFlipped}
+                          className="mt-3 flex flex-1 flex-col items-start justify-center rounded-xl py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CFF]"
                         >
-                          <Pencil className="size-3.5" aria-hidden="true" />
+                          <span className="mb-1.5 rounded-full bg-[#3C22A9]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#3C22A9]">
+                            PRZÓD - POJĘCIE
+                          </span>
+                          <p className="text-base font-extrabold leading-snug text-[#2E1C2E]">
+                            {card.term}
+                          </p>
                         </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F0E9FA] bg-[#FCFBFE] px-5 py-3 text-xs">
+                        {card.courseId ? (
+                          <Link
+                            to={`/course/${card.courseId}`}
+                            tabIndex={isFlipped ? -1 : 0}
+                            className="inline-flex max-w-[180px] items-center gap-1 truncate font-semibold text-[#3C22A9] hover:underline"
+                          >
+                            <span className="truncate">{card.courseTitle || "Otwórz kurs"}</span>
+                            <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                          </Link>
+                        ) : (
+                          <span className="truncate font-medium text-[#6B5A73]">
+                            {card.courseTitle || "Własna fiszka"}
+                          </span>
+                        )}
+
                         <button
                           type="button"
-                          disabled={deletingCardId === card.id}
-                          onClick={() => void handleDeleteCard(card.id)}
-                          aria-label={t("notesHub.deleteFlashcardAriaLabel")}
-                          className={cn(
-                            "rounded-lg p-1.5 transition disabled:opacity-50",
-                            isFlipped
-                              ? "text-white/75 hover:bg-rose-500/20 hover:text-rose-200"
-                              : "text-[#6B5A73] hover:bg-rose-50 hover:text-rose-600",
-                          )}
+                          tabIndex={isFlipped ? -1 : 0}
+                          onClick={() => toggleGridCardFlip(card.id)}
+                          className="inline-flex items-center gap-1 font-semibold text-[#6C5CFF] hover:text-[#3C22A9]"
                         >
-                          <Trash2 className="size-3.5" aria-hidden="true" />
+                          <RotateCw
+                            className="size-3 transition-transform duration-300 group-hover:rotate-45"
+                            aria-hidden="true"
+                          />
+                          Obróć
                         </button>
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => toggleGridCardFlip(card.id)}
-                      aria-label={t("notesHub.flipCardAriaLabel")}
-                      aria-pressed={isFlipped}
-                      className="block min-h-[112px] w-full rounded-xl py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CFF]"
+                    {/* BACK */}
+                    <div
+                      aria-hidden={!isFlipped}
+                      className={cn(
+                        "group absolute inset-0 flex min-h-[228px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-[#3C22A9]/40 text-white shadow-xl",
+                        !isFlipped && "pointer-events-none",
+                      )}
+                      style={{
+                        backfaceVisibility: "hidden",
+                        WebkitBackfaceVisibility: "hidden",
+                        transform: "rotateY(180deg)",
+                        background:
+                          "linear-gradient(135deg, #2E1C2E 0%, #3A2046 52%, #3C22A9 100%)",
+                      }}
                     >
-                      {isFlipped ? (
-                        <div className="space-y-2.5">
+                      <div
+                        aria-hidden="true"
+                        className="h-1 w-full shrink-0 bg-gradient-to-r from-[#FFA6CC] via-[#6C5CFF] to-[#3C22A9]"
+                      />
+                      <div className="flex flex-1 flex-col overflow-hidden p-5 pb-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFA6CC]">
+                            TYŁ - DEFINICJA
+                          </span>
+
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              tabIndex={isFlipped ? 0 : -1}
+                              onClick={() => openEditForm(card)}
+                              aria-label={t("notesHub.editFlashcardAriaLabel")}
+                              className="rounded-lg p-1.5 text-white/75 transition hover:bg-white/10 hover:text-white"
+                            >
+                              <Pencil className="size-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              tabIndex={isFlipped ? 0 : -1}
+                              disabled={deletingCardId === card.id}
+                              onClick={() => void handleDeleteCard(card.id)}
+                              aria-label={t("notesHub.deleteFlashcardAriaLabel")}
+                              className="rounded-lg p-1.5 text-white/75 transition hover:bg-rose-500/20 hover:text-rose-200 disabled:opacity-50"
+                            >
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          tabIndex={isFlipped ? 0 : -1}
+                          onClick={() => toggleGridCardFlip(card.id)}
+                          aria-label={t("notesHub.flipCardAriaLabel")}
+                          aria-pressed={isFlipped}
+                          className="mt-2.5 flex min-h-0 flex-1 flex-col items-start overflow-y-auto rounded-xl py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFA6CC]"
+                        >
                           <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/95">
                             {card.definition}
                           </p>
                           {card.sourceQuote && (
-                            <p className="border-l-2 border-[#FFA6CC] pl-2.5 text-xs italic text-white/75">
+                            <p className="mt-2 border-l-2 border-[#FFA6CC] pl-2.5 text-xs italic text-white/75">
                               „{card.sourceQuote}”
                             </p>
                           )}
-                        </div>
-                      ) : (
-                        <p className="text-base font-extrabold leading-snug text-[#2E1C2E]">
-                          {card.term}
-                        </p>
-                      )}
-                    </button>
-                  </div>
+                        </button>
+                      </div>
 
-                  <div
-                    className={cn(
-                      "mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs",
-                      isFlipped ? "border-white/15" : "border-[#F0E9FA]",
-                    )}
-                  >
-                    {card.courseId ? (
-                      <Link
-                        to={`/course/${card.courseId}`}
-                        className={cn(
-                          "inline-flex max-w-[180px] items-center gap-1 truncate font-semibold hover:underline",
-                          isFlipped ? "text-[#FFA6CC]" : "text-[#3C22A9]",
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 bg-black/15 px-5 py-3 text-xs">
+                        {card.courseId ? (
+                          <Link
+                            to={`/course/${card.courseId}`}
+                            tabIndex={isFlipped ? 0 : -1}
+                            className="inline-flex max-w-[180px] items-center gap-1 truncate font-semibold text-[#FFA6CC] hover:underline"
+                          >
+                            <span className="truncate">{card.courseTitle || "Otwórz kurs"}</span>
+                            <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                          </Link>
+                        ) : (
+                          <span className="truncate font-medium text-white/70">
+                            {card.courseTitle || "Własna fiszka"}
+                          </span>
                         )}
-                      >
-                        <span className="truncate">{card.courseTitle || "Otwórz kurs"}</span>
-                        <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
-                      </Link>
-                    ) : (
-                      <span
-                        className={cn(
-                          "truncate font-medium",
-                          isFlipped ? "text-white/70" : "text-[#6B5A73]",
-                        )}
-                      >
-                        {card.courseTitle || "Własna fiszka"}
-                      </span>
-                    )}
 
-                    <button
-                      type="button"
-                      onClick={() => toggleGridCardFlip(card.id)}
-                      className={cn(
-                        "inline-flex items-center gap-1 font-semibold",
-                        isFlipped ? "text-white/85 hover:text-white" : "text-[#6C5CFF] hover:text-[#3C22A9]",
-                      )}
-                    >
-                      <RotateCw className="size-3" aria-hidden="true" />
-                      {isFlipped ? "Przód" : "Obróć"}
-                    </button>
+                        <button
+                          type="button"
+                          tabIndex={isFlipped ? 0 : -1}
+                          onClick={() => toggleGridCardFlip(card.id)}
+                          className="inline-flex items-center gap-1 font-semibold text-white/85 hover:text-white"
+                        >
+                          <RotateCw
+                            className="size-3 transition-transform duration-300 group-hover:-rotate-45"
+                            aria-hidden="true"
+                          />
+                          Przód
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </article>
               );
@@ -780,7 +1038,7 @@ export default function NotesHubPage() {
         <div>
           <h2 className="text-lg font-extrabold text-[#2E1C2E]">Twoje notatki z kursów</h2>
           <p className="text-xs text-[#6B5A73]">
-            Wszystkie zapiski pogrupowane kursami — edytuj je tutaj lub wyeksportuj do jednego pliku.
+            Wszystkie zapiski pogrupowane kursami - edytuj je tutaj lub wyeksportuj do jednego pliku.
           </p>
         </div>
 
@@ -797,26 +1055,32 @@ export default function NotesHubPage() {
       </div>
 
       {groupedNotes.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[#D6CBEB] bg-white p-10 text-center shadow-sm">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#F7F4FF] text-[#3C22A9]">
-            <NotebookPen className="size-7" aria-hidden="true" />
+        <div className="space-y-5">
+          <div className="rounded-3xl border border-dashed border-[#D6CBEB] bg-white p-10 text-center shadow-sm">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#F7F4FF] text-[#3C22A9]">
+              <NotebookPen className="size-7" aria-hidden="true" />
+            </div>
+            <h3 className="mt-4 text-xl font-extrabold text-[#2E1C2E]">
+              {notes.length === 0
+                ? "Nie masz jeszcze zapisanych notatek z kursów"
+                : "Brak notatek pasujących do filtrów"}
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-sm text-[#6B5A73]">
+              Otwórz dowolną lekcję w kursie i skorzystaj z panelu „Notatnik” pod materiałem - Twoje
+              notatki pojawią się tutaj automatycznie!
+            </p>
+            <Link
+              to="/courses"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#3C22A9] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#311b8d]"
+            >
+              Przejdź do kursów
+              <ExternalLink className="size-4" aria-hidden="true" />
+            </Link>
           </div>
-          <h3 className="mt-4 text-xl font-extrabold text-[#2E1C2E]">
-            {notes.length === 0
-              ? "Nie masz jeszcze zapisanych notatek z kursów"
-              : "Brak notatek pasujących do filtrów"}
-          </h3>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#6B5A73]">
-            Otwórz dowolną lekcję w kursie i skorzystaj z panelu „Notatnik” pod materiałem — Twoje
-            notatki pojawią się tutaj automatycznie!
-          </p>
-          <Link
-            to="/courses"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#3C22A9] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#311b8d]"
-          >
-            Przejdź do kursów
-            <ExternalLink className="size-4" aria-hidden="true" />
-          </Link>
+
+          {notes.length === 0 && (
+            <HowToMakeFlashcardsGuide flipCardAriaLabel={t("notesHub.flipCardAriaLabel")} />
+          )}
         </div>
       ) : (
         <div className="space-y-6">
@@ -963,7 +1227,7 @@ export default function NotesHubPage() {
             Masz pilne pytanie? Wpadnij na cotygodniowe 1h spotkanie z mentorem na Discordzie!
           </h3>
           <p className="max-w-2xl text-xs leading-relaxed text-white/80 sm:text-sm">
-            Bez zapisów — wchodzisz na kanał głosowy i pytasz praktyka o swój projekt, naukę albo
+            Bez zapisów - wchodzisz na kanał głosowy i pytasz praktyka o swój projekt, naukę albo
             materiał z kursu.
           </p>
         </div>
@@ -1122,7 +1386,7 @@ export default function NotesHubPage() {
 
             <p className="text-sm leading-relaxed text-white/80 sm:text-base">
               Zaznacz dowolny fragment tekstu w lekcji kursu, żeby zamienić go w fiszkę albo
-              cytat w notatkach — lub dodaj własne fiszki poniżej i powtarzaj je w trybie kart.
+              cytat w notatkach - lub dodaj własne fiszki poniżej i powtarzaj je w trybie kart.
             </p>
 
             <div className="flex flex-wrap gap-2.5 pt-1">
@@ -1165,9 +1429,31 @@ export default function NotesHubPage() {
                 Uruchom powtórkę fiszek
               </Button>
             )}
+
+            <button
+              type="button"
+              aria-expanded={isGuideOpen}
+              onClick={() => setIsGuideOpen((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
+            >
+              <CircleHelp className="size-4 text-[#FFA6CC]" aria-hidden="true" />
+              Jak tworzyć fiszki z lekcji?
+              {isGuideOpen ? (
+                <ChevronUp className="size-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="size-3.5" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
       </section>
+
+      {isGuideOpen && (
+        <HowToMakeFlashcardsGuide
+          compact
+          flipCardAriaLabel={t("notesHub.flipCardAriaLabel")}
+        />
+      )}
 
       {/* Tabs + Filter Bar */}
       <section className="space-y-4 rounded-3xl border border-[#E6DDF5] bg-white p-4 shadow-sm sm:p-5">

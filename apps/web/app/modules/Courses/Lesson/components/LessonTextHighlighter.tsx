@@ -1,4 +1,4 @@
-import { ArrowLeftRight, NotebookPen, Sparkles, X } from "lucide-react";
+import { ArrowLeftRight, MousePointer2, NotebookPen, RotateCw, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { ApiClient } from "~/api/api-client";
@@ -136,6 +136,7 @@ export function LessonTextHighlighter({
   const modalTitleId = useId();
 
   const [showHint, setShowHint] = useState(false);
+  const [miniCardFlipped, setMiniCardFlipped] = useState(false);
   const [popover, setPopover] = useState<SelectionPopoverState | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [focusTarget, setFocusTarget] = useState<"term" | "definition">("definition");
@@ -148,6 +149,7 @@ export function LessonTextHighlighter({
   const toolbarLabel = "Akcje dla zaznaczonego tekstu";
   const dismissHintLabel = "Ukryj podpowiedź";
   const closeModalLabel = "Zamknij okno tworzenia fiszki";
+  const miniCardAriaLabel = "Obróć przykładową fiszkę 3D";
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -163,6 +165,15 @@ export function LessonTextHighlighter({
     setShowHint(false);
     try {
       window.sessionStorage.setItem(HINT_DISMISSED_STORAGE_KEY, "1");
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, []);
+
+  const handleReopenHint = useCallback(() => {
+    setShowHint(true);
+    try {
+      window.sessionStorage.removeItem(HINT_DISMISSED_STORAGE_KEY);
     } catch {
       // Ignore storage restrictions
     }
@@ -473,25 +484,165 @@ export function LessonTextHighlighter({
 
   return (
     <div ref={containerRef} className="relative w-full min-w-0">
-      {showHint && (
+      {showHint ? (
         <div
           data-highlight-ignore="true"
-          className="flex items-center justify-between gap-3 border-b border-[#EFE8F8] bg-[#FAF7FC] px-6 py-2.5 text-xs text-[#5C4A66] sm:px-10 3xl:px-8"
+          className="border-b border-[#E8DDF6] bg-gradient-to-r from-[#FAF7FC] via-[#F7F3FF] to-[#FFF7FA] px-5 py-4 sm:px-10 3xl:px-8"
         >
-          <div className="flex min-w-0 items-center gap-2">
-            <Sparkles className="size-3.5 shrink-0 text-[#6C5CFF]" aria-hidden="true" />
-            <p className="leading-snug">
-              Zaznacz dowolny fragment tekstu w lekcji, aby zapisać go jako fiszkę lub wrzucić do
-              notatek.
-            </p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex size-6 items-center justify-center rounded-lg bg-[#6C5CFF]/15 text-[#3C22A9]">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+              </span>
+              <p className="text-xs font-extrabold text-[#2E1C2E] sm:text-sm">
+                Jak robić fiszki i notatki z kursu?
+              </p>
+              <span className="rounded-full bg-[#3C22A9]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#3C22A9]">
+                3 kroki
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleDismissHint}
+              aria-label={dismissHintLabel}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E4DDF5] bg-white px-2 py-1 text-[11px] font-semibold text-[#6B5A73] transition hover:border-[#6C5CFF]/40 hover:text-[#2E1C2E]"
+            >
+              <X className="size-3" aria-hidden="true" />
+              Ukryj
+            </button>
           </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {/* Step 1: Highlight text mockup */}
+            <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-[#E6DDF5] bg-white p-3.5 shadow-sm">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#3C22A9] text-[10px] font-extrabold text-white">
+                  1
+                </span>
+                <p className="text-xs font-bold text-[#2E1C2E]">Zaznacz tekst w lekcji</p>
+              </div>
+              <div className="relative rounded-xl border border-[#EFE8F8] bg-[#FCFBFE] px-3 py-2.5 text-[11px] leading-relaxed text-[#5C4A66]">
+                <span className="relative inline rounded bg-[#6C5CFF]/25 px-1 font-semibold text-[#2E1C2E] ring-1 ring-[#6C5CFF]/40">
+                  Zasada MVP
+                  <MousePointer2
+                    className="pointer-events-none absolute -bottom-2.5 -right-2.5 size-4 fill-[#2E1C2E] text-white drop-shadow"
+                    aria-hidden="true"
+                  />
+                </span>{" "}
+                pomaga szybko sprawdzić pomysł.
+              </div>
+            </div>
+
+            {/* Step 2: Floating toolbar mockup */}
+            <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-[#E6DDF5] bg-white p-3.5 shadow-sm">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#6C5CFF] text-[10px] font-extrabold text-white">
+                  2
+                </span>
+                <p className="text-xs font-bold text-[#2E1C2E]">Kliknij akcję w dymku</p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/15 bg-[#2E1C2E] p-1.5 text-white shadow-md">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#6C5CFF] px-2.5 py-1 text-[10px] font-semibold">
+                  <Sparkles className="size-3" aria-hidden="true" />
+                  Zapisz jako fiszkę
+                </span>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-white/95">
+                  <NotebookPen className="size-3" aria-hidden="true" />
+                  Dodaj do notatek
+                </span>
+              </div>
+            </div>
+
+            {/* Step 3: Real mini clickable 3D flashcard */}
+            <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-[#E6DDF5] bg-white p-3.5 shadow-sm">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#D9468F] text-[10px] font-extrabold text-white">
+                  3
+                </span>
+                <p className="text-xs font-bold text-[#2E1C2E]">Obracaj i ćwicz w 3D</p>
+              </div>
+              <div style={{ perspective: "900px" }}>
+                <button
+                  type="button"
+                  onClick={() => setMiniCardFlipped((prev) => !prev)}
+                  aria-label={miniCardAriaLabel}
+                  aria-pressed={miniCardFlipped}
+                  className="group block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CFF]"
+                >
+                  <div
+                    className="relative h-[68px] w-full rounded-xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{
+                      transformStyle: "preserve-3d",
+                      transform: miniCardFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+                    }}
+                  >
+                    {/* Mini Front */}
+                    <div
+                      aria-hidden={miniCardFlipped}
+                      className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-xl border border-[#DFD5F2] bg-white px-3 py-2 shadow-sm"
+                      style={{
+                        backfaceVisibility: "hidden",
+                        WebkitBackfaceVisibility: "hidden",
+                        transform: "rotateY(0deg)",
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-[#3C22A9]/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#3C22A9]">
+                          PRZÓD
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6C5CFF]">
+                          <RotateCw
+                            className="size-3 transition-transform duration-300 group-hover:rotate-45"
+                            aria-hidden="true"
+                          />
+                          Kliknij mnie!
+                        </span>
+                      </div>
+                      <p className="truncate text-xs font-extrabold text-[#2E1C2E]">
+                        Co to jest MVP?
+                      </p>
+                    </div>
+
+                    {/* Mini Back */}
+                    <div
+                      aria-hidden={!miniCardFlipped}
+                      className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-xl border border-[#3C22A9]/30 px-3 py-2 text-white shadow-md"
+                      style={{
+                        backfaceVisibility: "hidden",
+                        WebkitBackfaceVisibility: "hidden",
+                        transform: "rotateY(180deg)",
+                        background:
+                          "linear-gradient(135deg, #2E1C2E 0%, #3A2046 52%, #3C22A9 100%)",
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#FFA6CC]">
+                          TYŁ
+                        </span>
+                        <RotateCw className="size-3 text-white/75" aria-hidden="true" />
+                      </div>
+                      <p className="line-clamp-2 text-[10px] font-semibold leading-snug text-white">
+                        Twoja własna definicja zapisana na /notatki
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div
+          data-highlight-ignore="true"
+          className="flex justify-end border-b border-[#F2ECF8] bg-[#FAF7FC]/60 px-5 py-1.5 sm:px-10 3xl:px-8"
+        >
           <button
             type="button"
-            onClick={handleDismissHint}
-            aria-label={dismissHintLabel}
-            className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-[#7D6C85] transition hover:bg-white hover:text-[#2E1C2E]"
+            onClick={handleReopenHint}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD3F0] bg-white px-3 py-1 text-[11px] font-bold text-[#3C22A9] shadow-sm transition hover:border-[#6C5CFF] hover:bg-[#F7F4FF]"
           >
-            <X className="size-3.5" aria-hidden="true" />
+            <Sparkles className="size-3 text-[#6C5CFF]" aria-hidden="true" />
+            Jak robić fiszki?
           </button>
         </div>
       )}

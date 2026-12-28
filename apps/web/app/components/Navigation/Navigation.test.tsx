@@ -179,15 +179,16 @@ describe("student flat navigation presentation", () => {
     } as ReturnType<typeof usePhishingConfiguration>);
   });
 
-  it("shows one flat 6-item list for students", () => {
+  it("shows one flat 7-item list for students", () => {
     state.roleSlugs = [SYSTEM_ROLE_SLUGS.STUDENT];
-    state.permissions = [PERMISSIONS.COURSE_READ];
+    state.permissions = [PERMISSIONS.DASHBOARD_READ, PERMISSIONS.COURSE_READ];
 
     render(<Navigation />);
 
     const menu = screen.getByTestId("navigation-menu-navigationSideBar.courses");
     const links = within(menu).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/dashboard",
       "/courses",
       "/spolecznosc",
       "/notatki",

@@ -2,12 +2,15 @@ import { Link } from "@remix-run/react";
 import {
   Activity,
   BarChart3,
+  Crown,
   Download,
+  Lock,
   MessageSquare,
   QrCode,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -22,11 +25,20 @@ import { LiveProjectorView } from "~/modules/TrasaSurvey/components/LiveProjecto
 import { SurveyQrPanel } from "~/modules/TrasaSurvey/components/SurveyQrPanel";
 import { setPageTitle } from "~/utils/setPageTitle";
 
+import { SuperAdminRolesPanel } from "./SuperAdminRolesPanel";
+
 import type { MetaFunction } from "@remix-run/react";
 
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.adminTrasaHub");
 
-type AdminTrasaTab = "qr" | "projector" | "stats" | "questions" | "moderation";
+const SUPER_ADMIN_EMAIL = "tyberiusz.wylon@gmail.com";
+
+type AdminTrasaTab = "qr" | "projector" | "stats" | "questions" | "moderation" | "roles";
+
+type PlatformRolesMe = {
+  isSuperAdmin?: boolean;
+  isAdmin?: boolean;
+};
 
 type AdminCourseQuestion = {
   id: string;
@@ -41,7 +53,7 @@ type AdminCourseQuestion = {
 
 const formatDateTimePl = (iso: string) => {
   const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return "—";
+  if (Number.isNaN(parsed.getTime())) return "-";
   return parsed.toLocaleString("pl-PL", {
     day: "2-digit",
     month: "2-digit",
@@ -146,7 +158,7 @@ function AdminCourseQuestionsPanel() {
             Pytania od uczniów do twórców kursów
           </h2>
           <p className="text-sm text-[#6B5A73]">
-            Łącznie {questions.length} pytań — gotowe do eksportu CSV dla twórców i mentorów
+            Łącznie {questions.length} pytań - gotowe do eksportu CSV dla twórców i mentorów
             Discorda.
           </p>
         </div>
@@ -217,8 +229,58 @@ function AdminCourseQuestionsPanel() {
   );
 }
 
+function SuperAdminOnlyNotice({ featureTitle }: { featureTitle: string }) {
+  return (
+    <section className="rounded-3xl border border-amber-200 bg-amber-50 p-8 text-center shadow-sm">
+      <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-800">
+        <Lock className="size-7" aria-hidden="true" />
+      </div>
+      <h2 className="mt-4 text-lg font-extrabold text-[#2E1C2E]">{featureTitle}</h2>
+      <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-[#5E4D66]">
+        Ta sekcja nalezy wylacznie do Super Admina (<strong>{SUPER_ADMIN_EMAIL}</strong>). Jako
+        Admin Operacyjny masz pelny dostep do zakladek:{" "}
+        <strong>Statystyki Platformy Live</strong>, <strong>Pytania do kursow</strong> oraz{" "}
+        <strong>Moderacja i kursy uczniow</strong>.
+      </p>
+    </section>
+  );
+}
+
 export default function AdminTrasaHubPage() {
-  const [activeTab, setActiveTab] = useState<AdminTrasaTab>("qr");
+  const [activeTab, setActiveTab] = useState<AdminTrasaTab>("stats");
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [roleLoaded, setRoleLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadRole = async () => {
+      try {
+        const res = await fetch("/api/platform-roles/me", {
+          method: "GET",
+          credentials: "include",
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) return;
+        const json = (await res.json()) as { data?: PlatformRolesMe } | PlatformRolesMe;
+        const payload =
+          json && typeof json === "object" && "data" in json && json.data ? json.data : json;
+        const superAdmin = Boolean((payload as PlatformRolesMe)?.isSuperAdmin);
+        if (!active) return;
+        setIsSuperAdmin(superAdmin);
+        if (superAdmin) {
+          setActiveTab("roles");
+        }
+      } catch {
+        // Degrade safely to standard Admin view if endpoint is unavailable
+      } finally {
+        if (active) setRoleLoaded(true);
+      }
+    };
+    void loadRole();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <PageWrapper
@@ -237,17 +299,24 @@ export default function AdminTrasaHubPage() {
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl space-y-2">
-            <Badge className="border-0 bg-[#FFA6CC] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#2E1C2E] hover:bg-[#FFA6CC]">
-              <ShieldCheck className="mr-1.5 size-3.5" />
-              Panel Organizatora • Tylko dla Adminów
-            </Badge>
+            {isSuperAdmin ? (
+              <Badge className="border-0 bg-amber-300 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#2E1C2E] hover:bg-amber-300">
+                <Crown className="mr-1.5 size-3.5" aria-hidden="true" />
+                Centrum Super Admina (Pelne uprawnienia)
+              </Badge>
+            ) : (
+              <Badge className="border-0 bg-[#FFA6CC] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#2E1C2E] hover:bg-[#FFA6CC]">
+                <ShieldCheck className="mr-1.5 size-3.5" aria-hidden="true" />
+                Panel Admina (Operacyjny)
+              </Badge>
+            )}
             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               Centrum Dowodzenia Trasą Liderów Jutra 2027
             </h1>
             <p className="text-sm leading-relaxed text-[#EADFF5]">
-              Wszystkie narzędzia konferencyjne w jednym miejscu: kody QR na rzutnik dla 20 miast,
-              wyniki na żywo 21 pytań zamkniętych, eksport CSV/JSON dla Uniwersytetu Civitas oraz
-              statystyki zalogowanych użytkowników i odblokowanych odznak.
+              Wszystkie narzedzia organizatora w jednym miejscu: moderacja spolecznosci,
+              akceptacja kursow wolontariuszy, statystyki na zywo oraz (dla Super Admina) kody QR,
+              eksport Civitas, role, grupy i wnioski o range Volunteer.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -261,6 +330,30 @@ export default function AdminTrasaHubPage() {
             </Button>
           </div>
         </div>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl border border-amber-300/35 bg-white/10 p-4 backdrop-blur-sm">
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-amber-200">
+              <Crown className="size-4" aria-hidden="true" />
+              <span>Super Admin ({SUPER_ADMIN_EMAIL})</span>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#F4ECFC]">
+              Wszystko: kody QR na 20 miast, eksport danych Civitas, wnioski o range Volunteer,
+              tworzenie nowych rol i grup, etykiety widocznosci kursow oraz nadawanie roli Admin i
+              Content Creator.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#FFA6CC]/35 bg-white/10 p-4 backdrop-blur-sm">
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-[#FFA6CC]">
+              <ShieldCheck className="size-4" aria-hidden="true" />
+              <span>Admin (Operacyjny)</span>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#F4ECFC]">
+              Moderacja postow i projektow, akceptacja kursow przeslanych przez wolontariuszy,
+              statystyki platformy live oraz przeglad i eksport pytan do tworcow.
+            </p>
+          </div>
+        </div>
       </section>
 
       <Tabs
@@ -268,50 +361,79 @@ export default function AdminTrasaHubPage() {
         onValueChange={(value) => setActiveTab(value as AdminTrasaTab)}
         className="space-y-6"
       >
-        <TabsList className="grid h-auto w-full grid-cols-1 gap-1.5 rounded-2xl border border-[#E8DCE8] bg-white p-1.5 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
+        <TabsList className="grid h-auto w-full grid-cols-1 gap-1.5 rounded-2xl border border-[#E8DCE8] bg-white p-1.5 shadow-sm sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           <TabsTrigger
             value="qr"
-            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
+            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
           >
-            <QrCode className="size-4 shrink-0" />
-            <span>1. Kody QR na 20 miast</span>
+            <QrCode className="size-4 shrink-0" aria-hidden="true" />
+            <span>1. Kody QR (20 miast)</span>
+            {!isSuperAdmin && roleLoaded && (
+              <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                SA
+              </span>
+            )}
           </TabsTrigger>
           <TabsTrigger
             value="projector"
-            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
+            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
           >
-            <BarChart3 className="size-4 shrink-0" />
-            <span>2. Projektor Live &amp; Eksport Civitas</span>
+            <BarChart3 className="size-4 shrink-0" aria-hidden="true" />
+            <span>2. Projektor i Civitas</span>
+            {!isSuperAdmin && roleLoaded && (
+              <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                SA
+              </span>
+            )}
           </TabsTrigger>
           <TabsTrigger
             value="stats"
-            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
+            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
           >
-            <Activity className="size-4 shrink-0" />
-            <span>3. Statystyki Platformy Live</span>
+            <Activity className="size-4 shrink-0" aria-hidden="true" />
+            <span>3. Statystyki Live</span>
           </TabsTrigger>
           <TabsTrigger
             value="questions"
-            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
+            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
           >
-            <MessageSquare className="size-4 shrink-0" />
-            <span>4. Pytania do kursów</span>
+            <MessageSquare className="size-4 shrink-0" aria-hidden="true" />
+            <span>4. Pytania do kursow</span>
           </TabsTrigger>
           <TabsTrigger
             value="moderation"
-            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
+            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
           >
-            <ShieldAlert className="size-4 shrink-0" />
-            <span>5. Moderacja i kursy uczniów</span>
+            <ShieldAlert className="size-4 shrink-0" aria-hidden="true" />
+            <span>5. Moderacja i kursy</span>
+          </TabsTrigger>
+          <TabsTrigger
+            value="roles"
+            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#4A374C] data-[state=active]:bg-[#2E1C2E] data-[state=active]:text-white"
+          >
+            {isSuperAdmin ? (
+              <Crown className="size-4 shrink-0 text-amber-500" aria-hidden="true" />
+            ) : (
+              <Users className="size-4 shrink-0" aria-hidden="true" />
+            )}
+            <span>6. Role, Grupy i Wolontariusze</span>
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="qr">
-          <SurveyQrPanel initialCity="krakow" />
+          {isSuperAdmin ? (
+            <SurveyQrPanel initialCity="krakow" />
+          ) : (
+            <SuperAdminOnlyNotice featureTitle="Kody QR na 20 miast (narzedzie Super Admina)" />
+          )}
         </TabsContent>
 
         <TabsContent value="projector">
-          <LiveProjectorView initialCity="all" />
+          {isSuperAdmin ? (
+            <LiveProjectorView initialCity="all" />
+          ) : (
+            <SuperAdminOnlyNotice featureTitle="Projektor Live i eksport Civitas (narzedzie Super Admina)" />
+          )}
         </TabsContent>
 
         <TabsContent value="stats">
@@ -324,6 +446,14 @@ export default function AdminTrasaHubPage() {
 
         <TabsContent value="moderation">
           <AdminModerationTab />
+        </TabsContent>
+
+        <TabsContent value="roles">
+          {isSuperAdmin ? (
+            <SuperAdminRolesPanel />
+          ) : (
+            <SuperAdminOnlyNotice featureTitle="Zarzadzanie rolami, grupami i wnioskami Volunteer" />
+          )}
         </TabsContent>
       </Tabs>
     </PageWrapper>

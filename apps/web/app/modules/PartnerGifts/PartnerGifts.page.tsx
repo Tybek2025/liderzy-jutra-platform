@@ -4,7 +4,6 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
-  ClipboardList,
   Clock,
   ExternalLink,
   Gift,
@@ -13,6 +12,7 @@ import {
   QrCode,
   ShieldCheck,
   Sparkles,
+  Users,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -327,26 +327,13 @@ export default function PartnerGiftsPage() {
             <div className="flex flex-col gap-3 rounded-xl border border-dashed border-[#D8C7E2] bg-[#FAF6FA] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2E1C2E] text-[#FFA6CC]">
-                  <QrCode className="size-5" />
+                  <QrCode className="size-5" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-sm font-bold text-[#2E1C2E]">{getEmptyBadgeHeading()}</p>
                   <p className="mt-0.5 text-xs text-[#5D4A62]">{getEmptyBadgeDescription()}</p>
                 </div>
               </div>
-              {!hasPendingClaim && (
-                <Button
-                  asChild
-                  size="sm"
-                  variant="outline"
-                  className="shrink-0 gap-1.5 border-[#6C5CFF] bg-white normal-case tracking-normal text-[#2E1C2E] hover:bg-[#FAF6FA]"
-                >
-                  <Link to="/badanie">
-                    Przejdź do ankiety QR
-                    <ArrowRight className="size-3.5 text-[#6C5CFF]" />
-                  </Link>
-                </Button>
-              )}
             </div>
           )}
         </CardContent>
@@ -483,23 +470,23 @@ export default function PartnerGiftsPage() {
       {/* Bottom cross-links */}
       <div className="grid gap-3 sm:grid-cols-2">
         <Link
-          to="/badanie"
+          to="/spolecznosc"
           className="group flex items-center justify-between rounded-xl border border-[#E9DDF0] bg-white p-4 transition-all hover:border-[#6C5CFF] hover:shadow-sm"
         >
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#6C5CFF]/10 text-[#6C5CFF]">
-              <ClipboardList className="size-5" />
+              <Users className="size-5" aria-hidden="true" />
             </div>
             <div>
               <p className="text-sm font-bold text-[#2E1C2E] group-hover:text-[#6C5CFF]">
-                Badanie „Młodzi – Głos, Odwaga, Przyszłość”
+                Społeczność Liderów Jutra
               </p>
               <p className="text-xs text-[#5D4A62]">
-                Anonimowa ankieta i wyniki na żywo z 20 miast
+                Poznaj uczestników, szukaj zespołu i dziel się projektami
               </p>
             </div>
           </div>
-          <ArrowRight className="size-4 shrink-0 text-[#6C5CFF]" />
+          <ArrowRight className="size-4 shrink-0 text-[#6C5CFF]" aria-hidden="true" />
         </Link>
 
         {userBadges.length > 0 && (

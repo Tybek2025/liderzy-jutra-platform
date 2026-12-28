@@ -155,9 +155,7 @@ export const TRASA_EVENT_BENEFITS: readonly TrasaEventBenefit[] = [
     id: "civitas-survey",
     title: "Badanie naukowe z Uniwersytetem Civitas",
     description:
-      "W 100% anonimowy głos młodych, który współtworzy ogólnopolski raport „Młodzi – Głos, Odwaga, Przyszłość”.",
-    ctaLabel: "Wypełnij ankietę",
-    ctaTo: "/badanie",
+      "W 100% anonimowy głos młodych, dostępny przez kod QR na sali podczas konferencji w Twoim mieście. Współtworzy raport 'Młodzi - Głos, Odwaga, Przyszłość'.",
   },
 ];
 

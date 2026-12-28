@@ -11,7 +11,7 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
@@ -35,6 +35,28 @@ type SessionStats = {
   mastered: number;
 };
 
+type CardPhase = "idle" | "enter-right" | "enter-left";
+
+function getSlideClassName(phase: CardPhase): string {
+  if (phase === "enter-right") {
+    return "translate-x-8 opacity-0";
+  }
+  if (phase === "enter-left") {
+    return "-translate-x-8 opacity-0";
+  }
+  return "translate-x-0 opacity-100";
+}
+
+function getCardShadow(isFlipping: boolean, isBackFace: boolean): string {
+  if (isFlipping) {
+    return "0 28px 60px -15px rgba(60, 34, 169, 0.38)";
+  }
+  if (isBackFace) {
+    return "0 20px 40px -16px rgba(46, 28, 46, 0.45)";
+  }
+  return "0 14px 32px -16px rgba(60, 34, 169, 0.22)";
+}
+
 function shuffleIds(ids: string[]): string[] {
   const next = [...ids];
   for (let i = next.length - 1; i > 0; i -= 1) {
@@ -56,7 +78,52 @@ export function FlashcardTrainer({ flashcards, onUpdateMastery, onExit }: Flashc
   const [isFlipped, setIsFlipped] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isFlipping, setIsFlipping] = useState(false);
+  const [cardPhase, setCardPhase] = useState<CardPhase>("idle");
+  const [showMasteredPulse, setShowMasteredPulse] = useState(false);
   const [sessionStats, setSessionStats] = useState<SessionStats>(INITIAL_STATS);
+
+  const flipTimerRef = useRef<number | null>(null);
+  const masteredTimerRef = useRef<number | null>(null);
+  const rafOneRef = useRef<number | null>(null);
+  const rafTwoRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flipTimerRef.current !== null) window.clearTimeout(flipTimerRef.current);
+      if (masteredTimerRef.current !== null) window.clearTimeout(masteredTimerRef.current);
+      if (rafOneRef.current !== null) window.cancelAnimationFrame(rafOneRef.current);
+      if (rafTwoRef.current !== null) window.cancelAnimationFrame(rafTwoRef.current);
+    };
+  }, []);
+
+  const triggerCardSlide = useCallback((direction: "next" | "prev") => {
+    if (rafOneRef.current !== null) window.cancelAnimationFrame(rafOneRef.current);
+    if (rafTwoRef.current !== null) window.cancelAnimationFrame(rafTwoRef.current);
+    setCardPhase(direction === "next" ? "enter-right" : "enter-left");
+    rafOneRef.current = window.requestAnimationFrame(() => {
+      rafTwoRef.current = window.requestAnimationFrame(() => {
+        setCardPhase("idle");
+      });
+    });
+  }, []);
+
+  const handleToggleFlip = useCallback((nextValue?: boolean) => {
+    setIsFlipped((prev) => (typeof nextValue === "boolean" ? nextValue : !prev));
+    setIsFlipping(true);
+    if (flipTimerRef.current !== null) window.clearTimeout(flipTimerRef.current);
+    flipTimerRef.current = window.setTimeout(() => {
+      setIsFlipping(false);
+    }, 520);
+  }, []);
+
+  const triggerMasteredPulse = useCallback(() => {
+    setShowMasteredPulse(true);
+    if (masteredTimerRef.current !== null) window.clearTimeout(masteredTimerRef.current);
+    masteredTimerRef.current = window.setTimeout(() => {
+      setShowMasteredPulse(false);
+    }, 1150);
+  }, []);
 
   const cardsById = useMemo(() => {
     const map = new Map<string, HubFlashcard>();
@@ -87,6 +154,8 @@ export function FlashcardTrainer({ flashcards, onUpdateMastery, onExit }: Flashc
       setDeckIds(shouldShuffle ? shuffleIds(ids) : ids);
       setCurrentIndex(0);
       setIsFlipped(false);
+      setIsFlipping(false);
+      setCardPhase("idle");
       setIsCompleted(false);
       setSessionStats(INITIAL_STATS);
     },
@@ -103,6 +172,8 @@ export function FlashcardTrainer({ flashcards, onUpdateMastery, onExit }: Flashc
     setDeckIds(shuffleIds(ids));
     setCurrentIndex(0);
     setIsFlipped(false);
+    setIsFlipping(false);
+    setCardPhase("idle");
     setIsCompleted(false);
     setSessionStats(INITIAL_STATS);
   };
@@ -123,30 +194,49 @@ export function FlashcardTrainer({ flashcards, onUpdateMastery, onExit }: Flashc
           mastered: prev.mastered + (level === 2 ? 1 : 0),
         }));
 
+        if (level === 2) {
+          triggerMasteredPulse();
+        }
+
         if (currentIndex + 1 >= deckCards.length) {
           setIsCompleted(true);
           setIsFlipped(false);
+          setIsFlipping(false);
         } else {
           setCurrentIndex((prev) => prev + 1);
           setIsFlipped(false);
+          setIsFlipping(false);
+          triggerCardSlide("next");
         }
       } finally {
         setIsUpdating(false);
       }
     },
-    [activeCard, currentIndex, deckCards.length, isUpdating, onUpdateMastery],
+    [
+      activeCard,
+      currentIndex,
+      deckCards.length,
+      isUpdating,
+      onUpdateMastery,
+      triggerCardSlide,
+      triggerMasteredPulse,
+    ],
   );
 
   const handlePrev = () => {
     if (currentIndex === 0) return;
     setCurrentIndex((prev) => prev - 1);
     setIsFlipped(false);
+    setIsFlipping(false);
+    triggerCardSlide("prev");
   };
 
   const handleNext = () => {
     if (currentIndex + 1 >= deckCards.length) return;
     setCurrentIndex((prev) => prev + 1);
     setIsFlipped(false);
+    setIsFlipping(false);
+    triggerCardSlide("next");
   };
 
   useEffect(() => {
@@ -159,13 +249,13 @@ export function FlashcardTrainer({ flashcards, onUpdateMastery, onExit }: Flashc
 
       if (event.code === "Space" && target?.tagName?.toLowerCase() !== "button") {
         event.preventDefault();
-        setIsFlipped((prev) => !prev);
+        handleToggleFlip();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeCard, isCompleted]);
+  }, [activeCard, handleToggleFlip, isCompleted]);
 
   const renderEmptyDeck = () => (
     <div className="rounded-3xl border border-dashed border-[#D6CBEB] bg-white p-10 text-center shadow-sm">
@@ -281,7 +371,15 @@ export function FlashcardTrainer({ flashcards, onUpdateMastery, onExit }: Flashc
             <span>
               Karta {currentIndex + 1} / {deckCards.length}
             </span>
-            <span>{progressPercent}%</span>
+            <div className="flex items-center gap-2">
+              {showMasteredPulse && (
+                <span className="inline-flex animate-pulse items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700 shadow-sm">
+                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                  Opanowana! +1
+                </span>
+              )}
+              <span>{progressPercent}%</span>
+            </div>
           </div>
           <div
             role="progressbar"
@@ -298,113 +396,166 @@ export function FlashcardTrainer({ flashcards, onUpdateMastery, onExit }: Flashc
           </div>
         </div>
 
-        {/* Big Interactive Flip Card */}
-        <div className="mx-auto max-w-3xl" style={{ perspective: "1200px" }}>
-          <button
-            type="button"
-            onClick={() => setIsFlipped((prev) => !prev)}
-            aria-label={t("notesHub.flipCardAriaLabel")}
-            aria-pressed={isFlipped}
-            className="group block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6C5CFF]"
+        {/* Big Interactive 3D Flip Card */}
+        <div className="relative mx-auto max-w-3xl" style={{ perspective: "1200px" }}>
+          <div
+            className={cn(
+              "transform-gpu transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              getSlideClassName(cardPhase),
+            )}
           >
             <div
-              className="relative min-h-[300px] w-full rounded-3xl transition-transform duration-500 sm:min-h-[340px]"
-              style={{
-                transformStyle: "preserve-3d",
-                transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
-              }}
+              className={cn(
+                "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                isFlipping ? "scale-[1.025]" : "scale-100",
+              )}
             >
-              {/* FRONT */}
               <div
-                aria-hidden={isFlipped}
-                className="flex min-h-[300px] w-full flex-col justify-between rounded-3xl border border-[#DFD5F2] bg-white p-7 shadow-lg sm:min-h-[340px] sm:p-10"
-                style={{ backfaceVisibility: "hidden" }}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[#3C22A9]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#3C22A9]">
-                      PRZÓD · Pojęcie
-                    </span>
-                    <span
-                      className={cn(
-                        "rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-                        masteryMeta.pillClass,
-                      )}
-                    >
-                      {masteryMeta.label}
-                    </span>
-                  </div>
-                  {activeCard.courseTitle && (
-                    <span className="max-w-[220px] truncate rounded-full bg-[#FAF6FA] px-3 py-1 text-xs font-medium text-[#6B5A73]">
-                      {activeCard.courseTitle}
-                    </span>
-                  )}
-                </div>
-
-                <div className="my-6 text-center">
-                  <p className="text-2xl font-extrabold leading-snug text-[#2E1C2E] sm:text-3xl">
-                    {activeCard.term}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-center gap-2 text-xs font-semibold text-[#6C5CFF]">
-                  <RotateCw className="size-4" aria-hidden="true" />
-                  Kliknij (lub naciśnij Spację / Enter), aby zobaczyć odpowiedź
-                </div>
-              </div>
-
-              {/* BACK */}
-              <div
-                aria-hidden={!isFlipped}
-                className="absolute inset-0 flex min-h-[300px] w-full flex-col justify-between overflow-y-auto rounded-3xl border border-[#3C22A9]/30 p-7 text-white shadow-xl sm:min-h-[340px] sm:p-10"
+                key={activeCard.id}
+                className="relative min-h-[300px] w-full rounded-3xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:min-h-[340px]"
                 style={{
-                  backfaceVisibility: "hidden",
-                  transform: "rotateY(180deg)",
-                  background: "linear-gradient(135deg, #2E1C2E 0%, #3A2046 52%, #3C22A9 100%)",
+                  transformStyle: "preserve-3d",
+                  transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
                 }}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FFA6CC]">
-                    TYŁ · Twoja definicja
-                  </span>
-                  {activeCard.lessonTitle && (
-                    <span className="max-w-[240px] truncate text-xs font-medium text-white/75">
-                      {activeCard.lessonTitle}
-                    </span>
+                {/* FRONT */}
+                <div
+                  aria-hidden={isFlipped}
+                  className={cn(
+                    "group relative flex min-h-[300px] w-full flex-col overflow-hidden rounded-3xl border border-[#DFD5F2] bg-white transition-shadow duration-300 sm:min-h-[340px]",
+                    isFlipped && "pointer-events-none",
                   )}
+                  style={{
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                    transform: "rotateY(0deg)",
+                    boxShadow: getCardShadow(isFlipping, false),
+                  }}
+                >
+                  <div
+                    aria-hidden="true"
+                    className="h-1.5 w-full shrink-0 bg-gradient-to-r from-[#3C22A9] via-[#6C5CFF] to-[#FFA6CC]"
+                  />
+                  <button
+                    type="button"
+                    tabIndex={isFlipped ? -1 : 0}
+                    onClick={() => handleToggleFlip()}
+                    aria-label={t("notesHub.flipCardAriaLabel")}
+                    aria-pressed={isFlipped}
+                    className="flex flex-1 flex-col justify-between p-7 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#6C5CFF] sm:p-10"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-[#3C22A9]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#3C22A9]">
+                          PRZÓD - POJĘCIE
+                        </span>
+                        <span
+                          className={cn(
+                            "rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+                            masteryMeta.pillClass,
+                          )}
+                        >
+                          {masteryMeta.label}
+                        </span>
+                      </div>
+                      {activeCard.courseTitle && (
+                        <span className="max-w-[220px] truncate rounded-full bg-[#FAF6FA] px-3 py-1 text-xs font-medium text-[#6B5A73]">
+                          {activeCard.courseTitle}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="my-6 text-center">
+                      <p className="text-2xl font-extrabold leading-snug text-[#2E1C2E] sm:text-3xl">
+                        {activeCard.term}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-center gap-2 text-xs font-semibold text-[#6C5CFF]">
+                      <RotateCw
+                        className="size-4 transition-transform duration-300 group-hover:rotate-45"
+                        aria-hidden="true"
+                      />
+                      Kliknij lub naciśnij Spację, aby obrócić
+                    </div>
+                  </button>
                 </div>
 
-                <div className="my-5 space-y-4">
-                  <p className="whitespace-pre-wrap text-lg font-semibold leading-relaxed text-white sm:text-xl">
-                    {activeCard.definition}
-                  </p>
-
-                  {activeCard.sourceQuote && (
-                    <blockquote className="rounded-2xl border border-white/15 bg-white/10 p-3.5 text-sm italic leading-relaxed text-white/85">
-                      „{activeCard.sourceQuote}”
-                    </blockquote>
+                {/* BACK */}
+                <div
+                  aria-hidden={!isFlipped}
+                  className={cn(
+                    "group absolute inset-0 flex min-h-[300px] w-full flex-col overflow-hidden rounded-3xl border border-[#3C22A9]/30 text-white transition-shadow duration-300 sm:min-h-[340px]",
+                    !isFlipped && "pointer-events-none",
                   )}
-                </div>
+                  style={{
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                    transform: "rotateY(180deg)",
+                    background: "linear-gradient(135deg, #2E1C2E 0%, #3A2046 52%, #3C22A9 100%)",
+                    boxShadow: getCardShadow(isFlipping, true),
+                  }}
+                >
+                  <div
+                    aria-hidden="true"
+                    className="h-1.5 w-full shrink-0 bg-gradient-to-r from-[#FFA6CC] via-[#6C5CFF] to-[#3C22A9]"
+                  />
+                  <button
+                    type="button"
+                    tabIndex={isFlipped ? 0 : -1}
+                    onClick={() => handleToggleFlip()}
+                    aria-label={t("notesHub.flipCardAriaLabel")}
+                    aria-pressed={isFlipped}
+                    className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto p-7 pb-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#FFA6CC] sm:p-10 sm:pb-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FFA6CC]">
+                        TYŁ - TWOJA DEFINICJA
+                      </span>
+                      {activeCard.lessonTitle && (
+                        <span className="max-w-[240px] truncate text-xs font-medium text-white/75">
+                          {activeCard.lessonTitle}
+                        </span>
+                      )}
+                    </div>
 
-                <div className="flex items-center justify-center gap-2 text-xs font-medium text-white/75">
-                  <RotateCw className="size-3.5" aria-hidden="true" />
-                  Kliknij, aby wrócić do pojęcia
+                    <div className="my-5 space-y-4">
+                      <p className="whitespace-pre-wrap text-lg font-semibold leading-relaxed text-white sm:text-xl">
+                        {activeCard.definition}
+                      </p>
+
+                      {activeCard.sourceQuote && (
+                        <blockquote className="rounded-2xl border border-white/15 bg-white/10 p-3.5 text-sm italic leading-relaxed text-white/85">
+                          „{activeCard.sourceQuote}”
+                        </blockquote>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-center gap-2 text-xs font-medium text-white/75">
+                      <RotateCw
+                        className="size-3.5 transition-transform duration-300 group-hover:-rotate-45"
+                        aria-hidden="true"
+                      />
+                      Kliknij, aby wrócić do pojęcia
+                    </div>
+                  </button>
+
+                  {activeCard.courseId && (
+                    <div className="flex items-center justify-center border-t border-white/15 bg-black/10 px-6 py-3">
+                      <Link
+                        to={`/course/${activeCard.courseId}`}
+                        tabIndex={isFlipped ? 0 : -1}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFA6CC] underline underline-offset-2 transition hover:text-white"
+                      >
+                        Przejdź do kursu: {activeCard.courseTitle || "Otwórz kurs"}
+                        <ExternalLink className="size-3" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
-          </button>
-
-          {activeCard.courseId && isFlipped && (
-            <div className="mt-3 flex justify-center">
-              <Link
-                to={`/course/${activeCard.courseId}`}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3C22A9] underline underline-offset-2 hover:text-[#2E1C2E]"
-              >
-                Przejdź do kursu: {activeCard.courseTitle || "Otwórz kurs"}
-                <ExternalLink className="size-3" aria-hidden="true" />
-              </Link>
-            </div>
-          )}
+          </div>
         </div>
 
         {/* Mastery Buttons */}
@@ -445,7 +596,7 @@ export function FlashcardTrainer({ flashcards, onUpdateMastery, onExit }: Flashc
             <div className="flex justify-center">
               <Button
                 type="button"
-                onClick={() => setIsFlipped(true)}
+                onClick={() => handleToggleFlip(true)}
                 className="gap-2 rounded-xl bg-[#3C22A9] px-6 text-white hover:bg-[#311b8d]"
               >
                 <RotateCw className="size-4" aria-hidden="true" />

@@ -78,6 +78,7 @@ import { NewsModule } from "./news/news.module";
 import { OutboxModule } from "./outbox/outbox.module";
 import { PermissionsModule } from "./permissions/permissions.module";
 import { PhishingModule } from "./phishing/phishing.module";
+import { PlatformRolesModule } from "./platform-roles/platform-roles.module";
 import { ProjectsModule } from "./projects/projects.module";
 import { QuizModule } from "./quiz/quiz.module";
 import { QuizGradingModule } from "./quiz-grading/quiz-grading.module";
@@ -206,6 +207,7 @@ import type { RedisClient } from "src/redis";
     TodoTasksModule,
     GamificationModule,
     LiveCreatorsModule,
+    PlatformRolesModule,
     TrasaSurveyModule,
   ],
   controllers: [],
