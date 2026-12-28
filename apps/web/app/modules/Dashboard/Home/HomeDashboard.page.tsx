@@ -464,7 +464,7 @@ function StudentHomeDashboard({ firstName }: StudentHomeDashboardProps) {
             <div className="lg:col-span-5">
               <div className="overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-2xl">
                 <img
-                  src="/dashboard/home-hero.jpg"
+                  src="/images/dashboard-home-hero.jpg"
                   alt=""
                   className="aspect-video w-full object-cover"
                 />
