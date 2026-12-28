@@ -202,3 +202,83 @@ export function assertSafeText(input: string, fieldLabel: string): void {
     throw new BadRequestException(result.reason);
   }
 }
+
+export const PROJECT_COMMERCIAL_BLOCK_MESSAGE =
+  "Ogłoszenie zablokowane — Giełda Projektów służy wyłącznie do bezpłatnych projektów edukacyjnych, społecznych i prototypów (bez ofert pracy, krypto i MLM).";
+
+export const TEAM_CHAT_PII_BLOCK_MESSAGE =
+  "Ze względów bezpieczeństwa (ochrona małoletnich / RODO) nie podawaj numerów telefonu ani PESEL w czacie zespołu.";
+
+/**
+ * Commercial / scam / MLM / crypto recruitment patterns, run against diacritic-folded lowercase text
+ * (NO leetspeak mapping, so digits stay digits). Context-aware to avoid false positives such as
+ * "piramida potrzeb Maslowa", "zarobki w historii" or "praca zespołowa".
+ */
+const COMMERCIAL_SPAM_PATTERNS: RegExp[] = [
+  /(?:^|[^a-z])zarob(?:ek|ku|kow|kiem|ki|kami|kach)(?:$|[^a-z])/,
+  /(?:^|[^a-z])(?:za|u)?zarabia[a-z]*/,
+  /(?:^|[^a-z])zarob(?:ic|isz|imy|isz|ic)(?:$|[^a-z])/,
+  /pasywn[a-z]*\s+(?:doch[a-z]*|zarob[a-z]*|przychod[a-z]*)/,
+  /(?:^|[^a-z])kryptowalut[a-z]*/,
+  /(?:^|[^a-z])krypto(?:$|[^a-z])/,
+  /(?:^|[^a-z])(?:bitcoin|bitcoina|ethereum|nft|airdrop|token(?:y|ow)?\s+(?:sprzeda|kup)[a-z]*)(?:$|[^a-z])/,
+  /(?:^|[^a-z])forex(?:$|[^a-z])/,
+  /(?:^|[^a-z])mlm(?:$|[^a-z])/,
+  /(?:^|[^a-z])(?:marketing\s+sieciow[a-z]*|network\s+marketing)(?:$|[^a-z])/,
+  /(?:^|[^a-z])piramid[a-z]*\s+(?:finansow[a-z]*|inwestycyjn[a-z]*|sprzedazow[a-z]*)/,
+  /(?:^|[^a-z])(?:schemat|system)\s+piramid[a-z]*/,
+  /(?:^|[^a-z])reflink[a-z]*(?:$|[^a-z])/,
+  /(?:^|[^a-z])(?:link\s+)?(?:referral|afiliacyjn[a-z]*)(?:$|[^a-z])/,
+  /(?:^|[^a-z])zainwestuj[a-z]*/,
+  /(?:^|[^a-z])wyplat[a-z]*(?:$|[^a-z])/,
+  /(?:^|[^a-z])umow[a-z]*\s+(?:zlecenie|zlecenia|o\s+prace|o\s+dzielo)(?:$|[^a-z])/,
+  /(?:^|[^a-z])prac[a-z]*\s+zdaln[a-z]*\s+za(?:$|[^a-z])/,
+  /(?:^|[^a-z])(?:dziennie|tygodniowo|miesiecznie)\s+(?:pln|zl|zlotych)(?:$|[^a-z])/,
+  /(?:^|[^a-z0-9])\d[\d\s.,]*\s*(?:pln|zl|zlotych|eur|usd)\s*(?:\/|na\s+|za\s+)?(?:dzien|dziennie|tydzien|tygodniowo|miesiac|miesiecznie)(?:$|[^a-z])/,
+  /(?:^|[^a-z])gwarantowan[a-z]*\s+(?:zysk[a-z]*|doch[a-z]*|zarob[a-z]*)/,
+  /(?:^|[^a-z])(?:szybk[a-z]*|latw[a-z]*)\s+(?:pieniadz[a-z]*|zarob[a-z]*|zysk[a-z]*)/,
+  /(?:^|[^a-z])(?:oferta|oferujemy|oferuje)\s+(?:pracy|prace|zatrudnienie|etat|wynagrodzeni[a-z]*)/,
+  /(?:^|[^a-z])(?:wynagrodzeni[a-z]*|pensj[a-z]*|prowizj[a-z]*)\s+(?:za|od|w\s+wysokosci|do)\s+\d/,
+];
+
+export function moderateProjectText(input: string, fieldLabel: string): ModerationResult {
+  const base = moderateText(input, fieldLabel);
+  if (!base.ok) return base;
+  if (!input || typeof input !== "string") return { ok: true };
+
+  const folded = foldPolishAndLower(input);
+  if (COMMERCIAL_SPAM_PATTERNS.some((pattern) => pattern.test(folded))) {
+    return { ok: false, reason: PROJECT_COMMERCIAL_BLOCK_MESSAGE };
+  }
+  return { ok: true };
+}
+
+export function assertSafeProjectText(input: string, fieldLabel: string): void {
+  const result = moderateProjectText(input, fieldLabel);
+  if (!result.ok) {
+    throw new BadRequestException(result.reason);
+  }
+}
+
+// Polish phone number (optional +48 / 48 prefix), not embedded in a longer digit run.
+const PHONE_PATTERN = /(?<!\d)(?:\+?48[\s-]?)?\d{3}[\s-]?\d{3}[\s-]?\d{3}(?!\d)/;
+// PESEL: exactly 11 consecutive digits.
+const PESEL_PATTERN = /(?<!\d)\d{11}(?!\d)/;
+
+export function moderateTeamChatMessage(input: string): ModerationResult {
+  const base = moderateText(input, "Wiadomość");
+  if (!base.ok) return base;
+  if (!input || typeof input !== "string") return { ok: true };
+
+  if (PHONE_PATTERN.test(input) || PESEL_PATTERN.test(input)) {
+    return { ok: false, reason: TEAM_CHAT_PII_BLOCK_MESSAGE };
+  }
+  return { ok: true };
+}
+
+export function assertSafeTeamChatMessage(input: string): void {
+  const result = moderateTeamChatMessage(input);
+  if (!result.ok) {
+    throw new BadRequestException(result.reason);
+  }
+}

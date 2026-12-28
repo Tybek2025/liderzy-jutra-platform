@@ -44,6 +44,9 @@ const REASON_ICONS: Record<DiscordReasonIconKey, typeof Users> = {
 
 const CHANNEL_CATEGORIES = ["START", "PROJEKTY", "NA ŻYWO CO TYDZIEŃ", "NAUKA", "TRASA 2027"];
 
+const DISCORD_EXTERNAL_SERVICE_NOTICE =
+  "Serwer działa na zewnętrznej platformie Discord Inc. (poza EOG) — obowiązują regulamin i polityka prywatności Discorda.";
+
 export default function DiscordCommunityPage() {
   const { t } = useTranslation();
   const [selectedChannelId, setSelectedChannelId] = useState<string>(DISCORD_CHANNELS[2].id);
@@ -93,7 +96,7 @@ export default function DiscordCommunityPage() {
                 style={{ backgroundColor: "rgba(255, 166, 204, 0.14)" }}
               >
                 <Sparkles className="size-3.5" aria-hidden="true" />
-                Oficjalne community · 14–19 lat
+                Oficjalne community dla młodzieży
               </span>
               <span
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#5865F2]/60 px-3 py-1 text-xs font-semibold text-[#C7D2FE]"
@@ -138,6 +141,7 @@ export default function DiscordCommunityPage() {
                 <span>Zobacz, co jest w środku</span>
               </a>
             </div>
+            <p className="text-xs leading-relaxed text-white/65">{DISCORD_EXTERNAL_SERVICE_NOTICE}</p>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-medium text-white/75 sm:text-sm">
               {DISCORD_TRUST_BADGES.map((label) => (
@@ -548,6 +552,7 @@ export default function DiscordCommunityPage() {
               <span>Wróć do kursów</span>
             </Link>
           </div>
+          <p className="text-xs leading-relaxed text-white/70">{DISCORD_EXTERNAL_SERVICE_NOTICE}</p>
         </div>
       </section>
     </PageWrapper>

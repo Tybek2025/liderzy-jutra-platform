@@ -26,6 +26,7 @@ import { PageWrapper } from "~/components/PageWrapper";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
 import { usePermissions } from "~/hooks/usePermissions";
+import { ProjectsSwitcher } from "~/modules/Projects/components/ProjectsSwitcher";
 import { getTrasaCityBySlug } from "~/modules/Trasa/trasa.data";
 import { setPageTitle } from "~/utils/setPageTitle";
 
@@ -311,6 +312,8 @@ export default function SocialFeedPage() {
       wrapperClassName="min-h-full bg-[#FAF6FA]"
       className="mx-auto max-w-7xl space-y-5 pb-12"
     >
+      <ProjectsSwitcher active="feed" />
+
       <header
         className="overflow-hidden rounded-3xl p-5 text-white shadow-lg sm:px-7 sm:py-6"
         style={{
@@ -563,7 +566,15 @@ export default function SocialFeedPage() {
               </Button>
             </div>
 
-            <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-[#7D6C85]">
+            <p className="mt-2.5 flex items-start gap-1.5 text-[11px] leading-snug text-[#6B5A73]">
+              <ImagePlus className="mt-0.5 size-3.5 shrink-0 text-[#9E2A63]" />
+              <span>
+                Dodając zdjęcie, potwierdzasz prawo do publikacji wizerunku osób na nim widocznych
+                (nie wrzucaj zdjęć bez zgody).
+              </span>
+            </p>
+
+            <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#7D6C85]">
               <ShieldCheck className="size-3.5 shrink-0 text-[#6C5CFF]" />
               <span>
                 Filtr bezpieczeństwa chroni społeczność przed wulgaryzmami i nieodpowiednimi

@@ -43,7 +43,7 @@ const TOC_ITEMS: TocItem[] = [
   { id: "cele-podstawy", number: "2.", title: "Zakres, cele i podstawy prawne" },
   { id: "wiek-16", number: "3.", title: "Ochrona młodzieży i wymóg 16 lat" },
   { id: "okresy", number: "4.", title: "Okres przechowywania danych" },
-  { id: "odbiorcy", number: "5.", title: "Odbiorcy danych i hosting w UE" },
+  { id: "odbiorcy", number: "5.", title: "Odbiorcy danych i serwisy zewnętrzne" },
   { id: "prawa-rodo", number: "6.", title: "Twoje prawa RODO i skarga do UODO" },
   { id: "bezpieczenstwo", number: "7.", title: "Bezpieczeństwo danych" },
   { id: "cookies", number: "8.", title: "Pliki cookies i pamięć lokalna" },
@@ -69,9 +69,36 @@ const PROCESSING_ROWS: DataProcessingRow[] = [
     legalBasis: "Art. 6 ust. 1 lit. b RODO",
   },
   {
-    purpose: "Wsparcie edukacyjne za pomocą AI Mentora",
-    categories: "Treść zapytań i konwersacji wprowadzanych przez Użytkownika podczas nauki",
-    legalBasis: "Art. 6 ust. 1 lit. b oraz lit. f RODO (uzasadniony interes: działanie funkcji)",
+    purpose: "Profil społecznościowy, Feed, komentarze, zdjęcia i Wizytówka Trasy 2027",
+    categories:
+      "Bio, umiejętności, opcjonalnie miasto i szkoła, treść postów i komentarzy, dodane zdjęcia oraz wygenerowana Wizytówka Trasy 2027. Widoczne wyłącznie dla zalogowanych użytkowników platformy, bez ujawniania adresu e-mail i telefonu",
+    legalBasis: "Art. 6 ust. 1 lit. b RODO",
+  },
+  {
+    purpose: "Notatnik do kursów, fiszki i postępy nauki",
+    categories:
+      "Notatki do lekcji, fiszki, poziom opanowania materiału i postępy nauki. Prywatne — widoczne wyłącznie dla właściciela konta",
+    legalBasis: "Art. 6 ust. 1 lit. b RODO",
+  },
+  {
+    purpose: "Pytania do twórców kursów",
+    categories:
+      "Treść pytania i kontekst lekcji. Pytania są przekazywane twórcom wyłącznie w formie zanonimizowanej, bez danych identyfikujących ucznia",
+    legalBasis: "Art. 6 ust. 1 lit. b i f RODO (uzasadniony interes: jakość kursów)",
+  },
+  {
+    purpose:
+      "Co-Founder Match (ogłoszenia projektów edukacyjnych i tekstowy czat zespołu)",
+    categories:
+      "Treść ogłoszeń projektowych, zgłoszenia do zespołów, wiadomości tekstowego czatu zespołu (bez plików) oraz zgłoszenia moderacyjne",
+    legalBasis:
+      "Art. 6 ust. 1 lit. b i f RODO (uzasadniony interes: bezpieczeństwo i moderacja)",
+  },
+  {
+    purpose: "Anonimowe badanie naukowe Trasy 2027 (Uniwersytet Civitas)",
+    categories:
+      "Odpowiedzi ankietowe bez danych osobowych — w 100% odseparowane od konta użytkownika, w bazie ankiet nie przechowujemy żadnych danych identyfikujących",
+    legalBasis: "Art. 25 RODO (privacy by design — brak danych osobowych)",
   },
   {
     purpose: "Obowiązki prawne, rozliczalność RODO i rozpatrywanie reklamacji",
@@ -271,7 +298,7 @@ export default function PrivacyPolicyPage() {
               dlaczego to robimy oraz jak możesz realizować swoje prawa.
             </p>
             <p className="mt-4 text-xs text-white/70">
-              Wersja 1.0 • Obowiązuje od 2026 r. • Kontakt ws. danych osobowych:{" "}
+              Wersja 2.0 • Obowiązuje od 2026 r. • Kontakt ws. danych osobowych:{" "}
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
                 className="font-medium text-[#FFA6CC] underline underline-offset-2 hover:text-white"
@@ -460,7 +487,7 @@ export default function PrivacyPolicyPage() {
             <SectionCard
               id="odbiorcy"
               number="5"
-              heading="Odbiorcy danych i lokalizacja infrastruktury"
+              heading="Odbiorcy danych, serwisy zewnętrzne i lokalizacja infrastruktury"
               icon={<Server className="size-5" />}
             >
               <p>
@@ -490,6 +517,17 @@ export default function PrivacyPolicyPage() {
                 wyłącznie na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni
                 stopień ochrony lub standardowych klauzul umownych (SCC).
               </p>
+              <div className="rounded-xl border border-[#6C5CFF]/25 bg-[#F7F5FF] p-4 text-xs leading-6 text-[#2E1C2E]">
+                <p className="font-semibold">Discord (discord.gg) — zewnętrzny administrator</p>
+                <p className="mt-1">
+                  Dołączenie do serwera Discord Liderzy Jutra (<code>discord.gg</code>) przenosi Cię do
+                  zewnętrznego serwisu, którego administratorem danych jest{" "}
+                  <strong>Discord Inc. (USA, poza EOG)</strong>. Dane przetwarzane po stronie Discorda
+                  nie są powierzane Liderom Jutra — podlegają regulaminowi i polityce prywatności
+                  Discorda. Dobrowolne dołączenie do serwera nie jest wymagane do korzystania z
+                  Platformy.
+                </p>
+              </div>
             </SectionCard>
 
             <SectionCard

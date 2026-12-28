@@ -61,6 +61,19 @@ export interface SocialUserStats {
   completedCoursesCount: number;
   approvedCoursesCount: number;
   trasaBadgesCount: number;
+  projectsCount: number;
+}
+
+export interface SocialProfileProject {
+  id: string;
+  title: string;
+  oneLiner: string;
+  projectType: string;
+  stage: string;
+  role: string;
+  status: string;
+  completedMilestones: number;
+  totalMilestones: number;
 }
 
 export interface TrasaBadgeItem {
@@ -298,8 +311,41 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isUndefinedTableError(error: unknown): boolean {
+  const visited = new Set<unknown>();
+  let current: unknown = error;
+  while (current && typeof current === "object" && !visited.has(current)) {
+    visited.add(current);
+    const code = (current as { code?: unknown }).code;
+    if (code === "42P01") return true;
+    const message = (current as { message?: unknown }).message;
+    if (typeof message === "string" && /relation "cofounder_[a-z_]+" does not exist/i.test(message)) {
+      return true;
+    }
+    current = (current as { cause?: unknown }).cause;
+  }
+  return false;
+}
+
+function countMilestones(raw: unknown): { done: number; total: number } {
+  let value: unknown = raw;
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      return { done: 0, total: 0 };
+    }
+  }
+  if (!Array.isArray(value)) return { done: 0, total: 0 };
+  const items = value.filter(
+    (item): item is Record<string, unknown> => typeof item === "object" && item !== null,
+  );
+  return { done: items.filter((item) => item.done === true).length, total: items.length };
+}
+
 function computeActivityScore(stats: SocialUserStats): number {
   return (
+    stats.projectsCount * 15 +
     stats.postsCount * 8 +
     stats.commentsCount * 4 +
     stats.likesReceived * 3 +
@@ -353,6 +399,13 @@ function computeBadges(stats: SocialUserStats, activityScore: number): SocialBad
       id: "trasa-participant",
       label: "Trasa 2027",
       description: "Zdobyto odznakę wydarzenia Trasa Liderów Jutra 2027.",
+    });
+  }
+  if (stats.projectsCount >= 1) {
+    badges.push({
+      id: "co-founder",
+      label: "Budowniczy (Co-Founder)",
+      description: "Współtworzy projekt edukacyjny z zespołem",
     });
   }
 
@@ -524,6 +577,10 @@ export class SocialService implements OnModuleInit {
           ON community_course_submissions (tenant_id, status, created_at DESC)
         `);
 
+        await this.dbAdmin.execute(sql`
+          ALTER TABLE social_posts ADD COLUMN IF NOT EXISTS moderation_reason TEXT
+        `);
+
         this.tablesReady = true;
       } finally {
         this.ensurePromise = null;
@@ -615,9 +672,88 @@ export class SocialService implements OnModuleInit {
     return toInt(row?.total);
   }
 
+  private async getProjectsCount(tenantId: string, userId: string): Promise<number> {
+    try {
+      const result = await this.dbAdmin.execute(sql`
+        SELECT COUNT(*)::int AS total
+        FROM cofounder_projects p
+        WHERE p.tenant_id = ${tenantId}::uuid
+          AND p.status IN ('active', 'completed')
+          AND (
+            p.owner_id = ${userId}::uuid
+            OR EXISTS (
+              SELECT 1 FROM cofounder_applications a
+              WHERE a.project_id = p.id
+                AND a.applicant_id = ${userId}::uuid
+                AND a.status = 'accepted'
+            )
+          )
+      `);
+      return toInt(extractRows(result)[0]?.total);
+    } catch (error) {
+      if (isUndefinedTableError(error)) return 0;
+      this.logger.warn(
+        `Co-founder projects count failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return 0;
+    }
+  }
+
+  private async getProfileProjects(
+    tenantId: string,
+    userId: string,
+  ): Promise<SocialProfileProject[]> {
+    try {
+      const result = await this.dbAdmin.execute(sql`
+        SELECT
+          p.id, p.title, p.one_liner, p.project_type, p.stage, p.status, p.milestones_json,
+          p.owner_id, a.role_name
+        FROM cofounder_projects p
+        LEFT JOIN cofounder_applications a
+          ON a.project_id = p.id
+          AND a.applicant_id = ${userId}::uuid
+          AND a.status = 'accepted'
+        WHERE p.tenant_id = ${tenantId}::uuid
+          AND p.status IN ('active', 'completed')
+          AND (p.owner_id = ${userId}::uuid OR a.id IS NOT NULL)
+        ORDER BY p.created_at DESC
+        LIMIT 12
+      `);
+      return extractRows(result).map((row) => {
+        const milestones = countMilestones(row.milestones_json);
+        const isOwner = toStr(row.owner_id) === userId;
+        return {
+          id: toStr(row.id),
+          title: toStr(row.title),
+          oneLiner: toStr(row.one_liner),
+          projectType: toStr(row.project_type),
+          stage: toStr(row.stage),
+          role: isOwner ? "Założyciel" : toStr(row.role_name, "Członek zespołu"),
+          status: toStr(row.status),
+          completedMilestones: milestones.done,
+          totalMilestones: milestones.total,
+        };
+      });
+    } catch (error) {
+      if (isUndefinedTableError(error)) return [];
+      this.logger.warn(
+        `Co-founder profile projects failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return [];
+    }
+  }
+
   private async getUserStats(tenantId: string, userId: string): Promise<SocialUserStats> {
-    const [postsRes, commentsRes, likesGivenRes, likesReceivedRes, completedCount, approvedRes, trasaBadges] =
-      await Promise.all([
+    const [
+      postsRes,
+      commentsRes,
+      likesGivenRes,
+      likesReceivedRes,
+      completedCount,
+      approvedRes,
+      trasaBadges,
+      projectsCount,
+    ] = await Promise.all([
         this.dbAdmin.execute(sql`
           SELECT COUNT(*)::int AS total
           FROM social_posts
@@ -657,9 +793,11 @@ export class SocialService implements OnModuleInit {
             AND status = 'approved'
         `),
         this.getTrasaBadges(userId),
+        this.getProjectsCount(tenantId, userId),
       ]);
 
     return {
+      projectsCount,
       postsCount: toInt(extractRows(postsRes)[0]?.total),
       commentsCount: toInt(extractRows(commentsRes)[0]?.total),
       likesGiven: toInt(extractRows(likesGivenRes)[0]?.total),
@@ -723,6 +861,7 @@ export class SocialService implements OnModuleInit {
           completedCoursesCount: 0,
           approvedCoursesCount: 0,
           trasaBadgesCount: 0,
+          projectsCount: 0,
         };
         const activityScore = computeActivityScore(stats);
         const badges = computeBadges(stats, activityScore);
@@ -855,7 +994,8 @@ export class SocialService implements OnModuleInit {
       throw new NotFoundException("Nie znaleziono użytkownika.");
     }
 
-    const [profile, stats, trasaBadges, avatarUrl, postsResult, coursesRes] = await Promise.all([
+    const [profile, stats, trasaBadges, avatarUrl, postsResult, coursesRes, projects] =
+      await Promise.all([
       this.getProfile(targetUserId),
       this.getUserStats(currentUser.tenantId, targetUserId),
       this.getTrasaBadges(targetUserId),
@@ -870,6 +1010,7 @@ export class SocialService implements OnModuleInit {
         ORDER BY reviewed_at DESC NULLS LAST, created_at DESC
         LIMIT 12
       `),
+      this.getProfileProjects(currentUser.tenantId, targetUserId),
     ]);
 
     const activityScore = computeActivityScore(stats);
@@ -899,6 +1040,7 @@ export class SocialService implements OnModuleInit {
       trasaBadges,
       recentPosts: postsResult.posts,
       createdCourses,
+      projects,
     };
   }
 
@@ -1604,6 +1746,9 @@ export class SocialService implements OnModuleInit {
     if (!["restore", "hide", "delete"].includes(action)) {
       throw new BadRequestException("Dozwolone akcje to: restore, hide, delete.");
     }
+    // DSA Art. 17 — statement of reasons for moderation decisions.
+    const reason = toStr(body.reason).trim().slice(0, 600) || null;
+    if (reason) assertSafeText(reason, "Uzasadnienie moderacji");
 
     const postRes = await this.dbAdmin.execute(sql`
       SELECT id FROM social_posts
@@ -1623,18 +1768,18 @@ export class SocialService implements OnModuleInit {
       `);
       await this.dbAdmin.execute(sql`
         UPDATE social_posts
-        SET status = 'published', reports_count = 0, updated_at = NOW()
+        SET status = 'published', reports_count = 0, moderation_reason = NULL, updated_at = NOW()
         WHERE id = ${postId}::uuid
       `);
     } else {
       await this.dbAdmin.execute(sql`
         UPDATE social_posts
-        SET status = ${nextStatus}, updated_at = NOW()
+        SET status = ${nextStatus}, moderation_reason = ${reason}, updated_at = NOW()
         WHERE id = ${postId}::uuid
       `);
     }
 
-    return { status: nextStatus };
+    return { status: nextStatus, reason };
   }
 
   private async ensureCategoryId(tenantId: string, categoryName: string): Promise<string> {

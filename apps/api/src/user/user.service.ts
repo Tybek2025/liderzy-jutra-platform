@@ -22,6 +22,7 @@ import {
   SUPPORTED_LANGUAGES,
 } from "@repo/shared";
 import * as bcrypt from "bcryptjs";
+import { sql } from "drizzle-orm";
 import { isEqual } from "lodash";
 import { match } from "ts-pattern";
 
@@ -42,6 +43,7 @@ import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { SessionRevocationService } from "src/redis";
 import { SettingsService } from "src/settings/settings.service";
 import { StatisticsService } from "src/statistics/statistics.service";
+import { DB_ADMIN } from "src/storage/db/db.providers";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { UserAccountRepository } from "src/user/repositories/user-account.repository";
 import { UserCourseStatisticsRepository } from "src/user/repositories/user-course-statistics.repository";
@@ -84,6 +86,88 @@ import type { CreateUserBody } from "src/user/schemas/createUser.schema";
 import type { AdminOverdueCourseNotificationRecipient } from "src/user/types/admin-overdue-course-notification-recipient.type";
 import type { CreateUserSettingsResolution } from "src/user/types/create-user-settings-resolution.type";
 
+/**
+ * Art. 17 RODO: companion / social / Trasa / Co-Founder Match tables are created lazily by their
+ * own modules (raw SQL, no Drizzle schema), so cleanup is described declaratively and resolved
+ * against the live catalog. Dependents are listed before the rows they reference.
+ */
+interface ExtendedUserDataCleanupTarget {
+  table: string;
+  /** Columns that may hold the user's id; every column that exists is matched. */
+  userColumns: readonly string[];
+  /** Rows attached to content owned by the user (e.g. likes under the user's posts). */
+  parent?: {
+    table: string;
+    foreignKey: string;
+    ownerColumns: readonly string[];
+  };
+}
+
+const SOCIAL_POSTS_PARENT = {
+  table: "social_posts",
+  foreignKey: "post_id",
+  ownerColumns: ["author_id"],
+} as const;
+
+const COFOUNDER_PROJECTS_PARENT = {
+  table: "cofounder_projects",
+  foreignKey: "project_id",
+  ownerColumns: ["owner_id", "author_id", "created_by", "creator_id", "user_id"],
+} as const;
+
+const EXTENDED_USER_DATA_CLEANUP_TARGETS: readonly ExtendedUserDataCleanupTarget[] = [
+  { table: "student_course_notes", userColumns: ["user_id"] },
+  { table: "student_course_flashcards", userColumns: ["user_id"] },
+  { table: "course_creator_questions", userColumns: ["user_id"] },
+  { table: "user_trasa_badges", userColumns: ["user_id"] },
+  { table: "social_post_likes", userColumns: ["user_id"], parent: SOCIAL_POSTS_PARENT },
+  {
+    table: "social_post_comments",
+    userColumns: ["author_id", "user_id"],
+    parent: SOCIAL_POSTS_PARENT,
+  },
+  {
+    table: "social_post_reports",
+    userColumns: ["reporter_id", "user_id"],
+    parent: SOCIAL_POSTS_PARENT,
+  },
+  { table: "social_posts", userColumns: ["author_id"] },
+  { table: "social_profiles", userColumns: ["user_id"] },
+  { table: "community_course_submissions", userColumns: ["author_id"] },
+  {
+    table: "cofounder_room_messages",
+    userColumns: ["sender_id", "author_id", "user_id"],
+    parent: COFOUNDER_PROJECTS_PARENT,
+  },
+  {
+    table: "cofounder_applications",
+    userColumns: ["applicant_id", "user_id"],
+    parent: COFOUNDER_PROJECTS_PARENT,
+  },
+  {
+    table: "cofounder_project_reports",
+    userColumns: ["reporter_id", "user_id"],
+    parent: COFOUNDER_PROJECTS_PARENT,
+  },
+  {
+    table: "cofounder_projects",
+    userColumns: ["owner_id", "author_id", "created_by", "creator_id", "user_id"],
+  },
+];
+
+const POSTGRES_UNDEFINED_TABLE = "42P01";
+
+function isUndefinedTableError(error: unknown): boolean {
+  let current: unknown = error;
+
+  for (let depth = 0; depth < 4 && current && typeof current === "object"; depth += 1) {
+    if ((current as { code?: unknown }).code === POSTGRES_UNDEFINED_TABLE) return true;
+    current = (current as { cause?: unknown }).cause;
+  }
+
+  return false;
+}
+
 @Injectable()
 export class UserService {
   constructor(
@@ -106,6 +190,7 @@ export class UserService {
     @Inject(forwardRef(() => CourseService)) private readonly courseService: CourseService,
     private readonly notificationAccountActionService: NotificationAccountActionService,
     private readonly userLimitService: UserLimitService,
+    @Inject(DB_ADMIN) private readonly dbAdmin: DatabasePg,
   ) {}
 
   public async getUsers(query: UsersQuery = {}) {
@@ -745,6 +830,8 @@ export class UserService {
       userIds.map((userId) => this.buildUserActivitySnapshot(userId)),
     );
 
+    await this.cleanupExtendedUserData(userIds);
+
     return this.tenantDbRunnerService.transactionWithHandle(async (trx) => {
       const deletedUsers = [];
 
@@ -772,6 +859,69 @@ export class UserService {
 
       return deletedUsers;
     });
+  }
+
+  /**
+   * Art. 17 RODO: erases the user's rows from the lazily created companion (notes, flashcards,
+   * creator questions), social, Trasa and Co-Founder Match tables. Idempotent, and a table that
+   * was never initialised (PostgreSQL 42P01) is skipped instead of failing the deletion.
+   */
+  private async cleanupExtendedUserData(userIds: UUIDType[]): Promise<void> {
+    if (!userIds.length) return;
+
+    const userIdList = sql.join(
+      userIds.map((id) => sql`${id}::uuid`),
+      sql`, `,
+    );
+
+    for (const target of EXTENDED_USER_DATA_CLEANUP_TARGETS) {
+      try {
+        const columns = await this.findExistingColumns(target.table);
+        const ownConditions = target.userColumns
+          .filter((column) => columns.has(column))
+          .map((column) => sql`${sql.identifier(column)} IN (${userIdList})`);
+
+        const conditions = [...ownConditions];
+
+        if (target.parent && columns.has(target.parent.foreignKey)) {
+          const parentColumns = await this.findExistingColumns(target.parent.table);
+          const parentConditions = target.parent.ownerColumns
+            .filter((column) => parentColumns.has(column))
+            .map((column) => sql`${sql.identifier(column)} IN (${userIdList})`);
+
+          if (parentConditions.length) {
+            conditions.push(
+              sql`${sql.identifier(target.parent.foreignKey)} IN (SELECT id FROM ${sql.identifier(
+                target.parent.table,
+              )} WHERE ${sql.join(parentConditions, sql` OR `)})`,
+            );
+          }
+        }
+
+        if (!conditions.length) continue;
+
+        await this.dbAdmin.execute(
+          sql`DELETE FROM ${sql.identifier(target.table)} WHERE ${sql.join(conditions, sql` OR `)}`,
+        );
+      } catch (error) {
+        if (isUndefinedTableError(error)) continue;
+
+        throw error;
+      }
+    }
+  }
+
+  private async findExistingColumns(table: string): Promise<Set<string>> {
+    const result: unknown = await this.dbAdmin.execute(sql`
+      SELECT column_name
+      FROM information_schema.columns
+      WHERE table_name = ${table} AND table_schema = ANY (current_schemas(false))
+    `);
+    const rows = (Array.isArray(result) ? result : ((result as { rows?: unknown[] }).rows ?? [])) as {
+      column_name: string;
+    }[];
+
+    return new Set(rows.map((row) => row.column_name));
   }
 
   private async removeStudentFromCourseStatistics(studentId: UUIDType, trx: DatabasePg) {

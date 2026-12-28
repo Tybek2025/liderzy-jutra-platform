@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Loader2,
   RefreshCw,
+  Rocket,
   ShieldAlert,
   ShieldCheck,
   Trash2,
@@ -17,7 +18,13 @@ import {
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
+import {
+  fetchAdminReportedProjects,
+  resolveAdminProject,
+} from "~/modules/Projects/projects.api";
+import { getProjectStageLabel, getProjectTypeLabel } from "~/modules/Projects/projects.data";
 
 import {
   SocialApiError,
@@ -34,9 +41,11 @@ import type {
   AdminReportedPost,
   CourseSubmission,
 } from "../social.api";
+import type { AdminReportedProject } from "~/modules/Projects/projects.api";
 
 export function AdminModerationTab() {
   const [reportedPosts, setReportedPosts] = useState<AdminReportedPost[]>([]);
+  const [reportedProjects, setReportedProjects] = useState<AdminReportedProject[]>([]);
   const [courseSubmissions, setCourseSubmissions] = useState<CourseSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -44,15 +53,21 @@ export function AdminModerationTab() {
 
   const [expandedSubmissionIds, setExpandedSubmissionIds] = useState<Record<string, boolean>>({});
   const [feedbackMap, setFeedbackMap] = useState<Record<string, string>>({});
+  const [postReasonMap, setPostReasonMap] = useState<Record<string, string>>({});
+  const [projectReasonMap, setProjectReasonMap] = useState<Record<string, string>>({});
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
   const loadModerationQueue = useCallback(async () => {
     setLoading(true);
     setErrorMessage(null);
     try {
-      const data = await fetchAdminModeration();
+      const [data, projectsData] = await Promise.all([
+        fetchAdminModeration(),
+        fetchAdminReportedProjects().catch(() => ({ reportedProjects: [] })),
+      ]);
       setReportedPosts(data.reportedPosts ?? []);
       setCourseSubmissions(data.courseSubmissions ?? []);
+      setReportedProjects(projectsData.reportedProjects ?? []);
     } catch (error) {
       const message =
         error instanceof SocialApiError
@@ -121,8 +136,14 @@ export function AdminModerationTab() {
     setStatusMessage(null);
 
     try {
-      await resolveAdminPost(postId, action);
+      const reason = postReasonMap[postId] ?? "";
+      await resolveAdminPost(postId, action, reason);
       setReportedPosts((prev) => prev.filter((item) => item.id !== postId));
+      setPostReasonMap((prev) => {
+        const next = { ...prev };
+        delete next[postId];
+        return next;
+      });
       if (action === "restore") {
         setStatusMessage("Post został przywrócony do społeczności.");
       } else if (action === "hide") {
@@ -135,6 +156,37 @@ export function AdminModerationTab() {
         error instanceof SocialApiError
           ? error.message
           : "Nie udało się wykonać akcji moderacyjnej.";
+      setErrorMessage(message);
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleResolveProject = async (projectId: string, action: "restore" | "remove") => {
+    const key = `project-${projectId}`;
+    setBusyKey(key);
+    setErrorMessage(null);
+    setStatusMessage(null);
+
+    try {
+      const reason = projectReasonMap[projectId] ?? "";
+      await resolveAdminProject(projectId, action, reason);
+      setReportedProjects((prev) => prev.filter((item) => item.id !== projectId));
+      setProjectReasonMap((prev) => {
+        const next = { ...prev };
+        delete next[projectId];
+        return next;
+      });
+      setStatusMessage(
+        action === "restore"
+          ? "Projekt został przywrócony do Co-Founder Match."
+          : "Projekt został usunięty przez moderatora.",
+      );
+    } catch (error) {
+      const message =
+        error instanceof SocialApiError
+          ? error.message
+          : "Nie udało się wykonać akcji moderacyjnej na projekcie.";
       setErrorMessage(message);
     } finally {
       setBusyKey(null);
@@ -397,6 +449,25 @@ export function AdminModerationTab() {
                 />
               )}
 
+              <div className="space-y-1.5 pt-1">
+                <label
+                  htmlFor={`post-dsa-reason-${post.id}`}
+                  className="block text-xs font-bold text-[#2E1C2E]"
+                >
+                  Powód decyzji moderacyjnej (DSA art. 17)
+                </label>
+                <Input
+                  id={`post-dsa-reason-${post.id}`}
+                  value={postReasonMap[post.id] ?? ""}
+                  onChange={(event) =>
+                    setPostReasonMap((prev) => ({ ...prev, [post.id]: event.target.value }))
+                  }
+                  maxLength={300}
+                  placeholder="Opcjonalnie: podaj uzasadnienie decyzji dla autora"
+                  className="rounded-xl border-[#E2D6E8] bg-white text-xs"
+                />
+              </div>
+
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Button
                   type="button"
@@ -440,6 +511,132 @@ export function AdminModerationTab() {
     );
   };
 
+  const renderReportedProjectsList = () => {
+    if (loading && reportedProjects.length === 0) {
+      return (
+        <div className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-[#E2D6E8] p-10 text-sm text-[#6B5A73]">
+          <Loader2 className="size-4 animate-spin text-[#6C5CFF]" />
+          <span>Ładowanie zgłoszonych projektów...</span>
+        </div>
+      );
+    }
+
+    if (reportedProjects.length === 0) {
+      return (
+        <div className="rounded-2xl border border-dashed border-[#E2D6E8] bg-[#FAF6FA] p-10 text-center text-sm text-[#6B5A73]">
+          Czysto! Brak zgłoszonych projektów w kolejce moderacji.
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-4">
+        {reportedProjects.map((project) => {
+          const isBusy = busyKey === `project-${project.id}`;
+          const uniqueReasons = Array.from(
+            new Set((project.reports ?? []).map((entry) => entry.reason).filter(Boolean)),
+          );
+          const ownerLabel = project.owner
+            ? getFullName(project.owner.firstName, project.owner.lastName)
+            : project.ownerId;
+
+          return (
+            <article
+              key={project.id}
+              className="space-y-3 rounded-2xl border border-[#D4C7F8] bg-[#FAF8FF] p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-[#EDE9FF] px-2.5 py-0.5 text-[10px] font-bold text-[#4C35DE]">
+                    {getProjectTypeLabel(project.projectType)}
+                  </span>
+                  <span className="rounded-full bg-[#FAF6FA] px-2.5 py-0.5 text-[10px] font-semibold text-[#5E4D66]">
+                    {getProjectStageLabel(project.stage)}
+                  </span>
+                  <span className="font-bold text-[#2E1C2E]">Autor: {ownerLabel}</span>
+                  <span className="rounded-full bg-rose-100 px-2.5 py-0.5 font-bold text-rose-800">
+                    Zgłoszenia: {project.reportsCount ?? 0}
+                  </span>
+                </div>
+                <span className="text-[#7D6C85]">{formatSocialDate(project.createdAt)}</span>
+              </div>
+
+              {uniqueReasons.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {uniqueReasons.map((reason) => (
+                    <span
+                      key={`${project.id}-${reason}`}
+                      className="rounded-full border border-[#F3B4D1] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#8E1E57]"
+                    >
+                      {reason}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="space-y-1 rounded-xl border border-[#EFE6F3] bg-white p-3.5">
+                <h4 className="text-sm font-extrabold text-[#2E1C2E]">{project.title}</h4>
+                <p className="text-xs font-semibold text-[#4C35DE]">{project.oneLiner}</p>
+                <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-[#4A374C]">
+                  {project.description}
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor={`project-dsa-reason-${project.id}`}
+                  className="block text-xs font-bold text-[#2E1C2E]"
+                >
+                  Powód decyzji moderacyjnej (DSA art. 17)
+                </label>
+                <Input
+                  id={`project-dsa-reason-${project.id}`}
+                  value={projectReasonMap[project.id] ?? ""}
+                  onChange={(event) =>
+                    setProjectReasonMap((prev) => ({
+                      ...prev,
+                      [project.id]: event.target.value,
+                    }))
+                  }
+                  maxLength={300}
+                  placeholder="Opcjonalnie: podaj uzasadnienie decyzji dla autora"
+                  className="rounded-xl border-[#E2D6E8] bg-white text-xs"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={isBusy}
+                  onClick={() => void handleResolveProject(project.id, "restore")}
+                  className="gap-1.5 rounded-xl bg-emerald-600 text-xs font-bold text-white hover:bg-emerald-700"
+                >
+                  {isBusy ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="size-3.5" />
+                  )}
+                  <span>Przywróć</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={isBusy}
+                  onClick={() => void handleResolveProject(project.id, "remove")}
+                  className="gap-1.5 rounded-xl bg-rose-600 text-xs font-bold text-white hover:bg-rose-700"
+                >
+                  <Trash2 className="size-3.5" />
+                  <span>Usuń projekt</span>
+                </Button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-6">
       <section className="flex flex-col gap-3 rounded-3xl border border-[#E8DCE8] bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
@@ -452,7 +649,7 @@ export function AdminModerationTab() {
           </div>
           <p className="text-sm text-[#6B5A73]">
             {pendingSubmissionsCount} kursów oczekuje na decyzję · {reportedPosts.length}{" "}
-            zgłoszonych postów do sprawdzenia
+            zgłoszonych postów · {reportedProjects.length} zgłoszonych projektów
           </p>
         </div>
 
@@ -501,6 +698,17 @@ export function AdminModerationTab() {
         </div>
 
         {renderReportedPostsList()}
+      </section>
+
+      <section className="space-y-4 rounded-3xl border border-[#E8DCE8] bg-white p-6 shadow-sm">
+        <div className="flex items-center gap-2">
+          <Rocket className="size-5 text-[#6C5CFF]" />
+          <h3 className="text-lg font-extrabold text-[#2E1C2E]">
+            Zgłoszone projekty (Co-Founder Match)
+          </h3>
+        </div>
+
+        {renderReportedProjectsList()}
       </section>
     </div>
   );

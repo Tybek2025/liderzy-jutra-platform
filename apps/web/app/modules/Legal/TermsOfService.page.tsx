@@ -4,13 +4,13 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronRight,
-  Cpu,
   Copyright,
   FileText,
   Mail,
   MessageSquareWarning,
   ShieldCheck,
   UserCheck,
+  Users,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -36,8 +36,8 @@ const TOC_ITEMS: TocItem[] = [
   { id: "par-1", number: "§ 1", title: "Postanowienia ogólne i definicje" },
   { id: "par-2", number: "§ 2", title: "Wymóg wieku (16+) i zgoda opiekuna" },
   { id: "par-3", number: "§ 3", title: "Rejestracja, konto i bezpłatny dostęp" },
-  { id: "par-4", number: "§ 4", title: "Zasady korzystania z platformy i AI Mentora" },
-  { id: "par-5", number: "§ 5", title: "Prawa autorskie i licencje" },
+  { id: "par-4", number: "§ 4", title: "Społeczność, moderacja (DSA) i Co-Founder Match" },
+  { id: "par-5", number: "§ 5", title: "Prawa autorskie — kursy uczniów i wizerunek" },
   { id: "par-6", number: "§ 6", title: "Reklamacje (14 dni) i usunięcie konta" },
   { id: "par-7", number: "§ 7", title: "Ochrona danych i postanowienia końcowe" },
 ];
@@ -140,7 +140,7 @@ export default function TermsOfServicePage() {
             <div className="mb-4 flex flex-wrap items-center gap-2 text-xs font-semibold">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 backdrop-blur-sm">
                 <FileText className="size-3.5 text-[#FFA6CC]" />
-                Dokument prawny • Wersja 1.0
+                Dokument prawny • Wersja 2.0
               </span>
               <span className="inline-flex items-center rounded-full border border-[#FFA6CC]/40 bg-[#FFA6CC]/20 px-3 py-1 text-[#FFE8F2]">
                 Wymóg wieku: 16+ (art. 8 RODO)
@@ -148,14 +148,17 @@ export default function TermsOfServicePage() {
               <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-white/90">
                 UŚUDE &amp; Kodeks cywilny
               </span>
+              <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-white/90">
+                DSA (UE 2022/2065)
+              </span>
             </div>
             <h1 className="font-gothic text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
               Regulamin Platformy Edukacyjnej Liderzy Jutra
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-white/85 sm:text-base">
               Niniejszy regulamin określa zasady korzystania z bezpłatnej platformy edukacyjnej,
-              kursów, programów mentoringowych oraz narzędzi wspierających rozwój kompetencji
-              przyszłości w ramach inicjatywy Liderzy Jutra.
+              kursów, programów mentoringowych, moderowanej Społeczności oraz narzędzi wspierających
+              rozwój kompetencji przyszłości w ramach inicjatywy Liderzy Jutra.
             </p>
             <p className="mt-4 text-xs text-white/70">
               Data obowiązywania: 2026 r. • Kontakt prawny i reklamacyjny:{" "}
@@ -247,7 +250,8 @@ export default function TermsOfServicePage() {
                     <li>
                       <strong>Platforma</strong> – serwis internetowy LMS Liderzy Jutra
                       umożliwiający naukę online, udział w kursach, quizach, ścieżkach rozwoju,
-                      programach mentoringowych oraz korzystanie z narzędzi zespołowych i AI Mentora.
+                      programach mentoringowych oraz korzystanie z narzędzi zespołowych, Społeczności i
+                      Co-Founder Match.
                     </li>
                     <li>
                       <strong>Użytkownik</strong> – osoba fizyczna korzystająca z Platformy, w
@@ -372,31 +376,118 @@ export default function TermsOfServicePage() {
             <SectionCard
               id="par-4"
               number="§ 4"
-              heading="Zasady korzystania z platformy, kursów, quizów, AI Mentora i narzędzi zespołowych"
-              icon={<Cpu className="size-5" />}
+              heading="Społeczność, moderacja (DSA) i Projekty Edukacyjne / Co-Founder Match"
+              icon={<Users className="size-5" />}
             >
               <ol className="list-decimal space-y-2.5 pl-5">
                 <li>
                   Platforma wspiera naukę poprzez kursy wideo i tekstowe, quizy, zadania projektowe,
-                  rankingi i grywalizację, forum dyskusyjne, sesje mentoringowe oraz asystenta{" "}
-                  <strong>AI Mentora</strong>.
+                  rankingi i grywalizację, sesje mentoringowe, moderowaną Społeczność (profile,
+                  Feed, komentarze), kursy tworzone przez uczniów (<code>/stworz-kurs</code>) oraz
+                  tablicę projektów edukacyjnych <strong>Co-Founder Match</strong> (
+                  <code>/projekty</code>).
                 </li>
                 <li>
                   Użytkownik zobowiązuje się do samodzielnego rozwiązywania quizów i zadań
                   zaliczanych na poczet certyfikatów lub osiągnięć oraz do wzajemnego szacunku w
-                  komunikacji na forum, w grupach i podczas spotkań mentoringowych.
+                  komunikacji w Społeczności, w grupach i podczas spotkań mentoringowych.
                 </li>
                 <li>
-                  <strong>Zasady korzystania z AI Mentora:</strong>
+                  <strong>Art. 14 DSA — zasady moderacji i rankingu.</strong>
                   <ul className="mt-1.5 list-disc space-y-1 pl-5">
                     <li>
-                      AI Mentor służy wyłącznie celom edukacyjnym, inspiracyjnym i porządkowaniu
-                      wiedzy; jego odpowiedzi generowane są automatycznie i nie stanowią porady
-                      prawnej, medycznej, psychologicznej ani finansowej.
+                      Posty, komentarze, bio i profile, kursy tworzone przez uczniów oraz tablice
+                      projektów są chronione automatycznymi filtrami (wulgaryzmy, mowa nienawiści,
+                      treści NSFW), które wspierają moderację prowadzoną przez człowieka. O
+                      ostatecznym usunięciu lub ukryciu treści decyduje moderator.
                     </li>
                     <li>
-                      Użytkownik nie powinien wprowadzać do rozmów z AI Mentorem danych osobowych
-                      innych osób, haseł ani danych szczególnie chronionych (art. 9 RODO).
+                      Kolejność treści w widoku <strong>„Dla Ciebie”</strong> zależy wyłącznie od
+                      trzech czynników: zaangażowania (np. polubienia i komentarze), aktywności na
+                      platformie oraz świeżości treści. Nie wyświetlamy reklam i nie stosujemy
+                      profilowania reklamowego.
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <strong>Art. 16–17 DSA — zgłoszenia i odwołania.</strong>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                    <li>
+                      Punkt kontaktowy w sprawach DSA:{" "}
+                      <a
+                        href={`mailto:${CONTACT_EMAIL}`}
+                        className="font-medium text-[#6C5CFF] underline underline-offset-2"
+                      >
+                        {CONTACT_EMAIL}
+                      </a>
+                      .
+                    </li>
+                    <li>
+                      Treść, która Twoim zdaniem jest bezprawna lub szkodliwa, możesz zgłosić
+                      przyciskiem <strong>„Zgłoś”</strong> przy poście, komentarzu lub projekcie albo
+                      mailowo na adres kontaktowy.
+                    </li>
+                    <li>
+                      Gdy ukryjemy lub usuniemy treść albo ograniczymy Twoje konto, przekażemy Ci
+                      uzasadnienie decyzji (podstawa, krótki opis i informacja, czy użyto
+                      narzędzi automatycznych).
+                    </li>
+                    <li>
+                      Od decyzji moderacyjnej możesz się odwołać w ciągu{" "}
+                      <strong>14 dni</strong> od jej otrzymania, pisząc na adres kontaktowy.
+                      Odwołanie rozpatruje człowiek, a nie wyłącznie narzędzie automatyczne.
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <strong>
+                    Art. 28 DSA i Standardy Ochrony Małoletnich („Ustawa Kamilka”).
+                  </strong>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                    <li>
+                      Nie stosujemy profilowania reklamowego osób małoletnich — na Platformie nie
+                      ma reklam.
+                    </li>
+                    <li>
+                      Czat zespołu w Co-Founder Match jest wyłącznie tekstowy: nie można w nim
+                      przesyłać plików ani udostępniać numerów telefonu i adresów zamieszkania.
+                    </li>
+                    <li>
+                      Mentorzy spotykają się z młodzieżą wyłącznie na otwartych kanałach grupowych —
+                      nigdy w prywatnych kanałach 1 na 1.
+                    </li>
+                    <li>
+                      Każdy przypadek przemocy, wykorzystywania lub niepokojącego kontaktu możesz
+                      zgłosić przyciskiem <strong>„Zgłoś”</strong> lub mailowo na{" "}
+                      <a
+                        href={`mailto:${CONTACT_EMAIL}`}
+                        className="font-medium text-[#6C5CFF] underline underline-offset-2"
+                      >
+                        {CONTACT_EMAIL}
+                      </a>
+                      . Zgłoszenia dotyczące bezpieczeństwa małoletnich rozpatrujemy priorytetowo.
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <strong>Co-Founder Match (Projekty Edukacyjne).</strong>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                    <li>
+                      Tablica służy wyłącznie edukacyjnym, społecznym i prototypowym projektom
+                      młodzieży (np. Zwolnieni z Teorii, konkursy i hackathony).
+                    </li>
+                    <li>
+                      Platforma <strong>nie jest</strong> agencją pracy ani pośrednikiem, nie
+                      zakłada spółek i nie rozstrzyga sporów o prawa autorskie ani rozliczenia
+                      finansowe między uczestnikami projektów.
+                    </li>
+                    <li>
+                      Zabronione są ogłoszenia komercyjne, kryptowalutowe, MLM oraz płatna rekrutacja.
+                    </li>
+                    <li>
+                      Osoby poniżej 18. roku życia mają ograniczoną zdolność do czynności prawnych
+                      (art. 15–18 Kodeksu cywilnego) i do zawarcia umów komercyjnych lub
+                      finansowych potrzebują zgody rodzica lub opiekuna prawnego.
                     </li>
                   </ul>
                 </li>
@@ -411,7 +502,7 @@ export default function TermsOfServicePage() {
             <SectionCard
               id="par-5"
               number="§ 5"
-              heading="Prawa autorskie i licencje materiałów edukacyjnych"
+              heading="Prawa autorskie — kursy uczniów i wizerunek"
               icon={<Copyright className="size-5" />}
             >
               <ol className="list-decimal space-y-2.5 pl-5">
@@ -432,10 +523,41 @@ export default function TermsOfServicePage() {
                   Usługodawcy lub uprawnionego autora jest zabronione.
                 </li>
                 <li>
-                  Publikując własne wypowiedzi, komentarze lub projekty na Platformie (np. na forum
-                  lub w zadaniach zespołowych), Użytkownik oświadcza, że posiada do nich prawa, i
-                  udziela Usługodawcy niewyłącznej licencji na ich wyświetlanie i przechowywanie w
-                  zakresie niezbędnym do działania Platformy.
+                  Publikując własne wypowiedzi, komentarze lub projekty na Platformie (np. w
+                  Społeczności lub w zadaniach zespołowych), Użytkownik oświadcza, że posiada do
+                  nich prawa, i udziela Usługodawcy niewyłącznej licencji na ich wyświetlanie i
+                  przechowywanie w zakresie niezbędnym do działania Platformy.
+                </li>
+                <li>
+                  <strong>Kursy tworzone przez uczniów</strong> (<code>/stworz-kurs</code>).
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                    <li>
+                      Autor kursu oświadcza i gwarantuje, że kurs jest jego oryginalnym dziełem i
+                      nie narusza praw autorskich ani innych praw osób trzecich (w tym grafik,
+                      zdjęć, fragmentów tekstów i nagrań).
+                    </li>
+                    <li>
+                      Autor udziela Liderom Jutra nieodpłatnej, niewyłącznej licencji edukacyjnej na
+                      publikację kursu i jego techniczne wyświetlanie na Platformie.
+                    </li>
+                    <li>
+                      Licencja jest odwoływalna: na żądanie autora (
+                      <a
+                        href={`mailto:${CONTACT_EMAIL}`}
+                        className="font-medium text-[#6C5CFF] underline underline-offset-2"
+                      >
+                        {CONTACT_EMAIL}
+                      </a>
+                      ) kurs zostanie wycofany z Platformy.
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <strong>Wizerunek (art. 81 ustawy o prawie autorskim).</strong> Dodając zdjęcie do
+                  profilu, posta lub Wizytówki Trasy 2027, Użytkownik potwierdza, że ma prawo do
+                  jego publikacji oraz że osoby widoczne na zdjęciu wyraziły zgodę na
+                  rozpowszechnianie swojego wizerunku. Zabrania się wgrywania zdjęć innych osób bez
+                  ich zgody. Zdjęcie naruszające te zasady usuniemy po zgłoszeniu.
                 </li>
               </ol>
             </SectionCard>

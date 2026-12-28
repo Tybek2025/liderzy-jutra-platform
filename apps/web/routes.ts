@@ -98,6 +98,7 @@ export const routes: (
           route("settings", "modules/Dashboard/Settings/Settings.page.tsx");
           route("notatki", "modules/NotesHub/NotesHub.page.tsx");
           route("spolecznosc", "modules/Social/SocialFeed.page.tsx");
+          route("projekty", "modules/Projects/CoFounderMatch.page.tsx");
           route("stworz-kurs", "modules/Social/StudentCourseCreator.page.tsx");
           route("provider-information", "modules/ProviderInformation/ProviderInformation.page.tsx");
           route("articles/:articleId/edit", "modules/Articles/ArticleForm.page.tsx", {

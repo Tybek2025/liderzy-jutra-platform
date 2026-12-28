@@ -888,6 +888,11 @@ export function WizytowkaGenerator({
               )}
             </div>
 
+            <p className="text-[11px] leading-snug text-[#5D4A62]">
+              Dodając zdjęcie, potwierdzasz prawo do publikacji swojego wizerunku (nie wrzucaj zdjęć
+              innych osób bez ich zgody).
+            </p>
+
             {photoError && (
               <p className="flex items-center gap-1.5 text-xs font-semibold text-rose-700">
                 <AlertCircle className="size-3.5 shrink-0" />

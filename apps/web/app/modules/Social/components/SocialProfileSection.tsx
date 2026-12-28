@@ -11,6 +11,7 @@ import {
   MapPin,
   MessageCircle,
   Pencil,
+  Rocket,
   Sparkles,
   User,
   X,
@@ -22,12 +23,14 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
+import { getProjectStageLabel } from "~/modules/Projects/projects.data";
 import { getTrasaCityBySlug } from "~/modules/Trasa/trasa.data";
 
 import {
   SocialApiError,
   fetchSocialProfile,
   formatSocialDate,
+  getBadgeClass,
   getCategoryMeta,
   getEmptySocialProfile,
   updateSocialMeProfile,
@@ -252,9 +255,13 @@ export function SocialProfileSection({ userId, isProfileOwner }: SocialProfileSe
               {detail.badges.map((badge) => (
                 <span
                   key={badge.id}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C7F8] bg-[#F3EFFF] px-3 py-1 text-xs font-bold text-[#3C22A9]"
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${getBadgeClass(badge.id)}`}
                 >
-                  <Award className="size-3.5 text-[#6C5CFF]" />
+                  {badge.id === "co-founder" ? (
+                    <Rocket className="size-3.5 text-[#925800]" />
+                  ) : (
+                    <Award className="size-3.5 text-[#6C5CFF]" />
+                  )}
                   <span>{badge.label}</span>
                 </span>
               ))}
@@ -498,6 +505,71 @@ export function SocialProfileSection({ userId, isProfileOwner }: SocialProfileSe
                     </div>
                   </div>
                   <ArrowRight className="size-4 shrink-0 text-[#FFA6CC]" />
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {detail.projects && detail.projects.length > 0 && (
+        <section className="rounded-3xl border border-[#E8DCE8] bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Rocket className="size-5 text-[#6C5CFF]" />
+              <h3 className="text-base font-extrabold text-[#2E1C2E]">
+                Projekty (Co-Founder Match)
+              </h3>
+            </div>
+            <Link
+              to="/projekty"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#6C5CFF] hover:underline"
+            >
+              <span>Zobacz wszystkie</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {detail.projects.map((project) => {
+              const total = Math.max(0, project.totalMilestones ?? 0);
+              const done = Math.max(0, Math.min(total, project.completedMilestones ?? 0));
+              const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+              return (
+                <Link
+                  key={project.id}
+                  to="/projekty"
+                  className="group space-y-2 rounded-2xl border border-[#ECE2F0] bg-[#FCFAFD] p-4 transition hover:border-[#6C5CFF]"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="line-clamp-2 text-sm font-extrabold text-[#2E1C2E] group-hover:text-[#6C5CFF]">
+                      {project.title}
+                    </p>
+                    <span className="shrink-0 rounded-full border border-[#F8DF9D] bg-[#FFF8E7] px-2 py-0.5 text-[10px] font-bold text-[#925800]">
+                      {getProjectStageLabel(project.stage)}
+                    </span>
+                  </div>
+                  {project.oneLiner && (
+                    <p className="line-clamp-2 text-xs text-[#5E4D66]">{project.oneLiner}</p>
+                  )}
+                  <p className="text-[11px] font-semibold text-[#6B5A73]">
+                    Rola: <span className="text-[#3C22A9]">{project.role}</span>
+                  </p>
+                  {total > 0 && (
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[10px] font-bold text-[#6B5A73]">
+                        <span>Kamienie milowe</span>
+                        <span>
+                          {done}/{total} ({percent}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5DDFB]">
+                        <div
+                          className="h-full rounded-full bg-[#6C5CFF]"
+                          style={{ width: `${percent}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </Link>
               );
             })}

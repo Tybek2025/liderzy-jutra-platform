@@ -257,6 +257,18 @@ export type SocialCreatedCourse = {
   publishedAt: string;
 };
 
+export type SocialProfileProject = {
+  id: string;
+  title: string;
+  oneLiner: string;
+  projectType: string;
+  stage: string;
+  role: string;
+  status: string;
+  completedMilestones: number;
+  totalMilestones: number;
+};
+
 export type SocialProfileDetail = {
   user: {
     id: string;
@@ -271,6 +283,7 @@ export type SocialProfileDetail = {
   trasaBadges: SocialTrasaBadge[];
   recentPosts: SocialPost[];
   createdCourses: SocialCreatedCourse[];
+  projects?: SocialProfileProject[];
 };
 
 export type CourseEligibility = {
@@ -396,7 +409,7 @@ function extractErrorMessage(payload: unknown, fallback: string): string {
   return fallback;
 }
 
-async function socialRequest<T>(
+export async function socialRequest<T>(
   path: string,
   options: RequestInit,
   fallbackError: string,
@@ -449,6 +462,13 @@ export function getCategoryMeta(category: string): SocialCategoryMeta {
     return found;
   }
   return SOCIAL_CATEGORIES[0];
+}
+
+const DEFAULT_BADGE_CLASS = "border-[#D4C7F8] bg-[#F3EFFF] text-[#3C22A9]";
+const CO_FOUNDER_BADGE_CLASS = "border-[#F8DF9D] bg-[#FFF8E7] text-[#925800]";
+
+export function getBadgeClass(badgeId: string): string {
+  return badgeId === "co-founder" ? CO_FOUNDER_BADGE_CLASS : DEFAULT_BADGE_CLASS;
 }
 
 export function getSubmissionStatusMeta(status: CourseSubmissionStatus): {
@@ -707,13 +727,14 @@ export async function fetchAdminModeration(): Promise<AdminModerationData> {
 export async function resolveAdminPost(
   postId: string,
   action: AdminPostResolveAction,
+  reason?: string,
 ): Promise<{ status: string }> {
   return socialRequest<{ status: string }>(
     `/api/social/admin/posts/${encodeURIComponent(postId)}/resolve`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action }),
+      body: JSON.stringify({ action, reason: reason?.trim() || undefined }),
     },
     "Nie udało się wykonać akcji moderacyjnej na poście.",
   );

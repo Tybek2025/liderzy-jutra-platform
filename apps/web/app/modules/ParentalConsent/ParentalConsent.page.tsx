@@ -317,7 +317,7 @@ export default function ParentalConsentPage() {
                     htmlFor="scope-account"
                     className="cursor-pointer text-xs font-medium leading-5 text-[#2E1C2E]"
                   >
-                    Bezpłatne konto, kursy, quizy i Paszport Kompetencji (wymagane)
+                    Bezpłatne konto, kursy, quizy, notatki/fiszki i Paszport Kompetencji (wymagane)
                   </Label>
                 </div>
 
@@ -334,7 +334,7 @@ export default function ParentalConsentPage() {
                     htmlFor="scope-mentoring"
                     className="cursor-pointer text-xs font-medium leading-5 text-[#2E1C2E]"
                   >
-                    Programy mentoringowe i praca zespołowa (w tym zamknięte grupy TeenBond)
+                    Moderowana Społeczność, mentoring i edukacyjne zespoły projektowe (Co-Founder Match)
                   </Label>
                 </div>
 
@@ -349,7 +349,7 @@ export default function ParentalConsentPage() {
                     htmlFor="scope-ai"
                     className="cursor-pointer text-xs font-medium leading-5 text-[#2E1C2E]"
                   >
-                    Opcjonalnie: asystent edukacyjny AI Mentor (bez wprowadzania danych wrażliwych)
+                    Opcjonalnie: dodatkowe narzędzia wspierające naukę (bez wprowadzania danych wrażliwych)
                   </Label>
                 </div>
               </div>
@@ -634,8 +634,8 @@ export default function ParentalConsentPage() {
                       {form.scopeAccountAndCourses ? "☑" : "☐"}
                     </span>
                     <span>
-                      Utworzenie bezpłatnego konta, udział w kursach, quizach, ścieżkach rozwoju i
-                      Paszporcie Kompetencji.
+                      Utworzenie bezpłatnego konta oraz korzystanie z kursów, quizów, notatek,
+                      fiszek, ścieżek rozwoju i Paszportu Kompetencji.
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
@@ -643,8 +643,9 @@ export default function ParentalConsentPage() {
                       {form.scopeMentoringAndTeam ? "☑" : "☐"}
                     </span>
                     <span>
-                      Udział w programach mentoringowych oraz narzędziach zespołowych (w tym
-                      zamknięte grupy TeenBond).
+                      Korzystanie z moderowanej Społeczności, programów mentoringowych oraz udział w
+                      edukacyjnych zespołach projektowych (Co-Founder Match — czat wyłącznie
+                      tekstowy).
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
@@ -652,8 +653,8 @@ export default function ParentalConsentPage() {
                       {form.scopeAiMentor ? "☑" : "☐"}
                     </span>
                     <span>
-                      Korzystanie z asystenta edukacyjnego AI Mentor (bez wprowadzania danych
-                      wrażliwych).
+                      Opcjonalnie: korzystanie z narzędzi wspierających naukę (bez wprowadzania
+                      danych wrażliwych).
                     </span>
                   </li>
                 </ul>

@@ -78,6 +78,7 @@ import { NewsModule } from "./news/news.module";
 import { OutboxModule } from "./outbox/outbox.module";
 import { PermissionsModule } from "./permissions/permissions.module";
 import { PhishingModule } from "./phishing/phishing.module";
+import { ProjectsModule } from "./projects/projects.module";
 import { QuizModule } from "./quiz/quiz.module";
 import { QuizGradingModule } from "./quiz-grading/quiz-grading.module";
 import { AppThrottlerGuard } from "./rate-limit/app-throttler.guard";
@@ -176,6 +177,7 @@ import type { RedisClient } from "src/redis";
     AiPersonReferencesModule,
     SettingsModule,
     SocialModule,
+    ProjectsModule,
     ScormModule,
     CertificatesModule,
     AnnouncementsModule,

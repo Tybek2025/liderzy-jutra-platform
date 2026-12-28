@@ -142,6 +142,7 @@ export const routeAccessConfig = createRouteConfig({
   },
   notatki: AUTHENTICATED_USER_ACCESS,
   spolecznosc: AUTHENTICATED_USER_ACCESS,
+  projekty: AUTHENTICATED_USER_ACCESS,
   "stworz-kurs": AUTHENTICATED_USER_ACCESS,
   settings: PUBLIC,
   "profile/:id": PUBLIC,

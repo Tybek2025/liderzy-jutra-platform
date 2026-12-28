@@ -63,6 +63,7 @@ export default function StudentCourseCreatorPage() {
     createEmptyLesson(),
   ]);
 
+  const [acceptedIpLicense, setAcceptedIpLicense] = useState(false);
   const [submitPending, setSubmitPending] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
@@ -151,6 +152,13 @@ export default function StudentCourseCreatorPage() {
       return;
     }
 
+    if (!acceptedIpLicense) {
+      setSubmitError(
+        "Potwierdź oświadczenie o prawach autorskich i licencji (§ 5 Regulaminu), aby wysłać kurs.",
+      );
+      return;
+    }
+
     setSubmitPending(true);
     setSubmitError(null);
     setSubmitSuccess(null);
@@ -170,6 +178,7 @@ export default function StudentCourseCreatorPage() {
       setDescription("");
       setEstimatedMinutes("20");
       setLessons([createEmptyLesson(), createEmptyLesson()]);
+      setAcceptedIpLicense(false);
       setSubmitSuccess(
         "Twój kurs został wysłany do akceptacji administratora! Status sprawdzisz poniżej.",
       );
@@ -470,10 +479,38 @@ export default function StudentCourseCreatorPage() {
           </div>
         )}
 
+        <div className="flex items-start gap-2.5 rounded-2xl border border-[#D4C7F8] bg-[#FAF8FF] p-4">
+          <input
+            id="course-ip-license"
+            type="checkbox"
+            checked={acceptedIpLicense}
+            onChange={(event) => {
+              setAcceptedIpLicense(event.target.checked);
+              if (submitError) setSubmitError(null);
+            }}
+            className="mt-0.5 size-4 shrink-0 accent-[#6C5CFF]"
+          />
+          <label
+            htmlFor="course-ip-license"
+            className="text-xs font-medium leading-relaxed text-[#2E1C2E]"
+          >
+            Oświadczam, że treść kursu jest moim autorskim opracowaniem (nie narusza praw
+            autorskich osób trzecich) i udzielam Liderom Jutra bezpłatnej, niewyłącznej licencji na
+            publikację na platformie zgodnie z{" "}
+            <Link
+              to="/legal/regulamin#par-5"
+              className="font-bold text-[#3C22A9] underline hover:text-[#6C5CFF]"
+            >
+              § 5 Regulaminu
+            </Link>
+            .
+          </label>
+        </div>
+
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#F1E8F5] pt-4">
           <Button
             type="submit"
-            disabled={submitPending}
+            disabled={submitPending || !acceptedIpLicense}
             size="lg"
             className="gap-2 rounded-2xl bg-[#6C5CFF] px-6 text-sm font-bold text-white shadow-md hover:bg-[#5947E6]"
           >
@@ -482,7 +519,7 @@ export default function StudentCourseCreatorPage() {
             ) : (
               <Sparkles className="size-4" />
             )}
-            <span>{submitPending ? "Wysyłanie..." : "Wyślij kurs do akceptacji"}</span>
+            <span>{submitPending ? "Wysyłanie..." : "Wyślij do akceptacji administratora"}</span>
           </Button>
         </div>
       </form>

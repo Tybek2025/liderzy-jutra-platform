@@ -73,17 +73,17 @@ function buildScopeLines(form: ParentalConsentFormData): string[] {
 
   if (form.scopeAccountAndCourses) {
     lines.push(
-      "[X] Utworzenie bezpłatnego konta, udział w kursach, quizach, ścieżkach rozwoju oraz korzystanie z Paszportu Kompetencji.",
+      "[X] Utworzenie bezpłatnego konta oraz korzystanie z kursów, quizów, notatek, fiszek, ścieżek rozwoju i Paszportu Kompetencji.",
     );
   }
   if (form.scopeMentoringAndTeam) {
     lines.push(
-      "[X] Udział w bezpłatnych programach mentoringowych oraz narzędziach pracy zespołowej (w tym TeenBond w zamkniętych grupach).",
+      "[X] Korzystanie z moderowanej Społeczności (profile, Feed, komentarze), programów mentoringowych oraz udział w edukacyjnych zespołach projektowych (Co-Founder Match — czat wyłącznie tekstowy, bez plików).",
     );
   }
   if (form.scopeAiMentor) {
     lines.push(
-      "[X] Korzystanie z asystenta edukacyjnego AI Mentor (wyłącznie do celów edukacyjnych, bez wprowadzania danych wrażliwych).",
+      "[X] Opcjonalnie: korzystanie z narzędzi wspomagających naukę i asystenta edukacyjnego (wyłącznie do celów edukacyjnych, bez wprowadzania danych wrażliwych).",
     );
   }
 
@@ -149,7 +149,7 @@ export function buildParentShareMessage(form: ParentalConsentFormData, pageUrl?:
   const targetUrl = pageUrl || `https://beta.liderzyjutra.com${PARENTAL_CONSENT_ROUTE}`;
 
   return [
-    `${greeting} Chciałbym/chciałabym dołączyć do bezpłatnej platformy edukacyjnej Liderzy Jutra (kursy, mentoring, projekty zespołowe).`,
+    `${greeting} Chciałbym/chciałabym dołączyć do bezpłatnej platformy edukacyjnej Liderzy Jutra (kursy, notatki/fiszki, moderowana Społeczność oraz edukacyjne projekty zespołowe Co-Founder Match).`,
     "Ponieważ nie mam jeszcze ukończonych 16 lat, w Polsce zgodnie z art. 8 RODO potrzebna jest zgoda rodzica lub opiekuna prawnego.",
     "",
     `Tutaj możesz przeczytać informacje „Dla Rodzica i Nauczyciela” i w minutę wygenerować gotową zgodę e-mail / PDF:`,
