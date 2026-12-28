@@ -50,13 +50,19 @@ export const PlatformLogo = memo(({ className, variant = "full", alt }: Platform
     return (
       <Icon
         name="AppSignet"
-        className={className}
+        className={cn("dark:rounded-full dark:ring-1 dark:ring-white/15", className)}
         data-testid={isSimpleLogoLoading ? undefined : PLATFORM_LOGO_HANDLES.DEFAULT_SIGNET}
       />
     );
   }
 
-  return <Icon name="AppLogo" className={className} data-testid={PLATFORM_LOGO_HANDLES.DEFAULT} />;
+  return (
+    <Icon
+      name="AppLogo"
+      className={cn("lj-platform-logo-full", className)}
+      data-testid={PLATFORM_LOGO_HANDLES.DEFAULT}
+    />
+  );
 });
 
 PlatformLogo.displayName = "PlatformLogo";

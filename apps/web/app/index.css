@@ -858,6 +858,47 @@ html[data-a11y-reduce-motion="true"]::view-transition-new(*) {
   color: #f5f5f8 !important;
 }
 
+.dark .text-\[\#2E1C2E\]\/90,
+.dark .text-\[\#2E1C2E\]\/85,
+.dark .text-\[\#2E1C2E\]\/80 {
+  color: #e4e4ee !important;
+}
+
+.dark .text-\[\#2E1C2E\]\/75,
+.dark .text-\[\#2E1C2E\]\/70,
+.dark .text-\[\#2E1C2E\]\/65,
+.dark .text-\[\#2E1C2E\]\/60 {
+  color: #b8b8c9 !important;
+}
+
+.dark .text-\[\#2E1C2E\]\/55,
+.dark .text-\[\#2E1C2E\]\/45 {
+  color: #9595a8 !important;
+}
+
+.dark .text-\[\#2E1C2E\]\/25 {
+  color: rgba(245, 245, 248, 0.35) !important;
+}
+
+.dark .bg-\[\#2E1C2E\]\/5 {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.dark .border-\[\#2E1C2E\]\/10,
+.dark .border-\[\#2E1C2E\]\/15,
+.dark .border-\[\#2E1C2E\]\/20 {
+  border-color: #2a2a38 !important;
+}
+
+.dark .divide-\[\#2E1C2E\]\/10 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #2a2a38 !important;
+}
+
+.dark .lj-platform-logo-full path[fill="#2E1C2E"],
+.dark .lj-platform-logo-full path[fill="#2e1c2e"] {
+  fill: #f5f5f8;
+}
+
 .dark .text-\[\#5D4A62\],
 .dark .text-\[\#5E4A5E\],
 .dark .text-\[\#4A374C\],
