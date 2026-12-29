@@ -15,7 +15,7 @@ import {
   Tag,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -46,6 +46,7 @@ import { COURSES_PAGE_HANDLES } from "../../../../../e2e/data/courses/handles";
 import { AddCategoryRow } from "./admin/AddCategoryRow";
 import { formatDuration } from "./utils";
 
+import type { ReactNode } from "react";
 import type {
   GetAvailableCoursesResponse,
   GetStudentCoursesResponse,
@@ -54,6 +55,88 @@ import type {
 const ALL_CATEGORIES_FILTER = "__all__";
 const TOOLBAR_CATEGORY_PAGE_SIZE = 100;
 const DISCORD_INVITE_URL = "https://discord.gg/Wf5zh74KE";
+const WIDE_BANNER_RATIO_THRESHOLD = 2.05;
+
+type CourseCoverThumbnailProps = {
+  src?: string | null;
+  alt: string;
+  className?: string;
+  imgPaddingClassName?: string;
+  loading?: "lazy" | "eager";
+  hoverScale?: boolean;
+  children?: ReactNode;
+};
+
+const CourseCoverThumbnail = ({
+  src,
+  alt,
+  className,
+  imgPaddingClassName = "p-2",
+  loading = "lazy",
+  hoverScale = false,
+  children,
+}: CourseCoverThumbnailProps) => {
+  const resolvedSrc = src || DefaultPhotoCourse;
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [isWideBanner, setIsWideBanner] = useState(false);
+
+  const updateBannerDetection = useCallback((img: HTMLImageElement | null) => {
+    if (!img || img.naturalHeight <= 0) {
+      setIsWideBanner(false);
+      return;
+    }
+
+    setIsWideBanner(img.naturalWidth / img.naturalHeight > WIDE_BANNER_RATIO_THRESHOLD);
+  }, []);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete) {
+      updateBannerDetection(img);
+      return;
+    }
+
+    setIsWideBanner(false);
+  }, [resolvedSrc, updateBannerDetection]);
+
+  return (
+    <div
+      className={cn(
+        "relative overflow-hidden ring-1 ring-inset ring-black/10 dark:ring-white/15",
+        isWideBanner ? "bg-[#070714]" : "bg-[#F3F4F6] dark:bg-[#1E1E28]",
+        className,
+      )}
+    >
+      <img
+        ref={imgRef}
+        src={resolvedSrc}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        className={cn(
+          "h-full w-full transition-transform duration-300",
+          isWideBanner
+            ? cn("object-contain", imgPaddingClassName)
+            : cn("object-cover", hoverScale && "group-hover:scale-[1.03]"),
+        )}
+        onLoad={(event) => {
+          const { naturalWidth, naturalHeight } = event.currentTarget;
+          setIsWideBanner(
+            naturalHeight > 0 && naturalWidth / naturalHeight > WIDE_BANNER_RATIO_THRESHOLD,
+          );
+        }}
+        onError={(event) => {
+          const img = event.currentTarget;
+          setIsWideBanner(false);
+          if (img.getAttribute("src") !== DefaultPhotoCourse) {
+            img.src = DefaultPhotoCourse;
+          }
+        }}
+      />
+      {children}
+    </div>
+  );
+};
 
 type CatalogCourse = (
   | GetAvailableCoursesResponse["data"][number]
@@ -199,43 +282,40 @@ const CatalogCourseCard = ({
       <div className="p-2.5 pb-0">
         <Link
           to={detailHref}
-          className="relative block aspect-video w-full overflow-hidden rounded-xl bg-[#F3F4F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C5CFF] focus-visible:ring-offset-2 dark:bg-[#1E1E28]"
+          className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C5CFF] focus-visible:ring-offset-2"
         >
-          <img
-            src={course.thumbnailUrl || DefaultPhotoCourse}
+          <CourseCoverThumbnail
+            src={course.thumbnailUrl}
             alt={course.title}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            onError={(event) => {
-              (event.currentTarget as HTMLImageElement).src = DefaultPhotoCourse;
-            }}
-          />
+            className="aspect-video w-full rounded-xl"
+            imgPaddingClassName="p-2"
+            hoverScale
+          >
+            {(isCompleted || showAdminStatusBadge) && (
+              <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+                {isCompleted && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-emerald-600/95 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                    <Check className="size-3" aria-hidden="true" />
+                    Ukończono
+                  </span>
+                )}
+                {showAdminStatusBadge && (
+                  <span className="inline-flex items-center rounded-full border border-white/15 bg-[#111827]/90 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                    {statusLabel}
+                  </span>
+                )}
+              </div>
+            )}
 
-          {(isCompleted || showAdminStatusBadge) && (
-            <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
-              {isCompleted && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
-                  <Check className="size-3" aria-hidden="true" />
-                  Ukończono
+            {showCertificateBadge && !isCompleted && (
+              <div className="pointer-events-none absolute right-2.5 top-2.5">
+                <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#111827]/90 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                  <Award className="size-3" aria-hidden="true" />
+                  Certyfikat A4
                 </span>
-              )}
-              {showAdminStatusBadge && (
-                <span className="inline-flex items-center rounded-full bg-neutral-900/85 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
-                  {statusLabel}
-                </span>
-              )}
-            </div>
-          )}
-
-          {showCertificateBadge && !isCompleted && (
-            <div className="pointer-events-none absolute right-2.5 top-2.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-neutral-900/75 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
-                <Award className="size-3" aria-hidden="true" />
-                Certyfikat A4
-              </span>
-            </div>
-          )}
+              </div>
+            )}
+          </CourseCoverThumbnail>
         </Link>
       </div>
 
@@ -808,13 +888,12 @@ const ModernCoursesView = () => {
                   to={item.href}
                   className="group flex items-center gap-3 rounded-xl border border-[#E5E7EB]/80 bg-white p-2.5 transition hover:border-[#6C5CFF]/40 dark:border-[#2A2A38] dark:bg-[#16161D] dark:hover:border-[#6C5CFF]/50"
                 >
-                  <img
-                    src={item.thumbnailUrl || DefaultPhotoCourse}
+                  <CourseCoverThumbnail
+                    src={item.thumbnailUrl}
                     alt=""
-                    className="h-12 w-20 shrink-0 rounded-lg bg-[#F3F4F6] object-cover dark:bg-[#1E1E28]"
-                    onError={(event) => {
-                      (event.currentTarget as HTMLImageElement).src = DefaultPhotoCourse;
-                    }}
+                    className="h-12 w-20 shrink-0 rounded-lg"
+                    imgPaddingClassName="p-1"
+                    loading="eager"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-[#111827] group-hover:text-[#6C5CFF] dark:text-[#F5F5F8]">

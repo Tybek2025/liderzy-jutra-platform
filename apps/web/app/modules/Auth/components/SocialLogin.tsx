@@ -46,10 +46,10 @@ export function SocialLogin({
       {isEmailFormVisible && isAnyAlternativeLoginEnabled && (
         <div className="relative mt-4" data-testid={LOGIN_PAGE_HANDLES.ALTERNATIVE_LOGIN_SEPARATOR}>
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
+            <span className="h-px w-full bg-neutral-200 dark:bg-[#2A2A38]" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">
+            <span className="bg-white px-2 text-neutral-500 dark:bg-[#16161D] dark:text-[#A8A8BC]">
               {t("loginView.other.orContinueWith")}
             </span>
           </div>
@@ -57,7 +57,12 @@ export function SocialLogin({
       )}
 
       {isMagicLinkEnabled && (
-        <Button type="button" variant="outline" className="mt-4 w-full" asChild>
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-4 w-full border-[#6C5CFF] bg-transparent text-[#5B4CE6] hover:bg-[#6C5CFF]/10 hover:opacity-100 dark:border-[#9B8CFF] dark:text-[#C9C2FF] dark:hover:bg-[#6C5CFF]/20"
+          asChild
+        >
           <Link to="/auth/magic-link" data-testid={LOGIN_PAGE_HANDLES.MAGIC_LINK_LINK}>
             <Icon name="WandSparkles" className="mr-2 size-4" />
             {t("loginView.other.useMagicLink")}

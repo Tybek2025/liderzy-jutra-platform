@@ -45,7 +45,7 @@ const REASON_ICONS: Record<DiscordReasonIconKey, typeof Users> = {
 const CHANNEL_CATEGORIES = ["START", "PROJEKTY", "NA ŻYWO CO TYDZIEŃ", "NAUKA", "TRASA 2027"];
 
 const DISCORD_EXTERNAL_SERVICE_NOTICE =
-  "Serwer działa na zewnętrznej platformie Discord Inc. (poza EOG) — obowiązują regulamin i polityka prywatności Discorda.";
+  "Serwer działa na zewnętrznej platformie Discord Inc. (poza EOG) - obowiązują regulamin i polityka prywatności Discorda.";
 
 export default function DiscordCommunityPage() {
   const { t } = useTranslation();
@@ -204,7 +204,7 @@ export default function DiscordCommunityPage() {
                 <Mic className="size-3.5" aria-hidden="true" />
                 Co tydzień na żywo · 1 godzina
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFA6CC]/25 px-3 py-1 text-xs font-semibold text-[#2E1C2E]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFA6CC] px-3 py-1 text-xs font-semibold text-[#1A1020]">
                 Otwarte dla WSZYSTKICH z Discorda
               </span>
             </div>
@@ -213,7 +213,7 @@ export default function DiscordCommunityPage() {
               id="mentor-spotlight-title"
               className="text-2xl font-extrabold tracking-tight text-[#2E1C2E] sm:text-3xl"
             >
-              Otwarte 1-godzinne spotkanie na żywo z mentorem — raz w tygodniu
+              Otwarte 1-godzinne spotkanie na żywo z mentorem - raz w tygodniu
             </h2>
 
             <p className="max-w-3xl text-sm leading-relaxed text-[#2E1C2E]/80 sm:text-base">
@@ -222,7 +222,7 @@ export default function DiscordCommunityPage() {
               <strong className="font-semibold text-[#2E1C2E]">
                 projekt, startup, naukę, wystąpienia lub wybór ścieżki
               </strong>{" "}
-              — albo po prostu posłuchać innych i złapać inspirację.
+              - albo po prostu posłuchać innych i złapać inspirację.
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -276,7 +276,7 @@ export default function DiscordCommunityPage() {
             </h2>
           </div>
           <p className="max-w-md text-sm text-[#2E1C2E]/70">
-            Żadnego spamu i martwych kanałów — stawiamy na ludzi, którzy chcą działać, uczyć się i
+            Żadnego spamu i martwych kanałów - stawiamy na ludzi, którzy chcą działać, uczyć się i
             wspierać nawzajem.
           </p>
         </div>
@@ -298,7 +298,7 @@ export default function DiscordCommunityPage() {
                     <ReasonIcon
                       className={cn(
                         "size-6",
-                        reason.accentHex === "#FFA6CC" ? "text-[#2E1C2E]" : "text-white",
+                        reason.accentHex === "#FFA6CC" ? "text-[#1A1020]" : "text-white",
                       )}
                       aria-hidden="true"
                     />
@@ -346,7 +346,7 @@ export default function DiscordCommunityPage() {
               </div>
               <div className="h-4 w-px bg-white/10" aria-hidden="true" />
               <div className="flex items-center gap-2">
-                <span className="inline-flex size-6 items-center justify-center rounded-md bg-gradient-to-br from-[#6C5CFF] to-[#FFA6CC] text-[10px] font-black text-[#2E1C2E]">
+                <span className="inline-flex size-6 items-center justify-center rounded-md bg-gradient-to-br from-[#6C5CFF] to-[#FFA6CC] text-[10px] font-black text-[#1A1020]">
                   LJ
                 </span>
                 <span className="text-sm font-bold text-white">Liderzy Jutra · Community</span>
@@ -540,7 +540,7 @@ export default function DiscordCommunityPage() {
               href={TRASA_DISCORD_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-extrabold text-[#2E1C2E] shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-[#FAF6FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFA6CC] sm:w-auto sm:text-base"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FFFFFF] px-6 py-3.5 text-sm font-extrabold text-[#1A1020] shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-[#F3F4F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFA6CC] sm:w-auto sm:text-base"
             >
               <span>Dołącz na Discorda Liderów Jutra</span>
               <ArrowRight className="size-4 shrink-0" aria-hidden="true" />

@@ -29,7 +29,7 @@ export default function ThemeToggle({ className, variant = "ghost" }: ThemeToggl
       variant={variant}
       size="icon"
       className={cn(
-        "size-9 shrink-0 rounded-full border border-mds-border bg-mds-bg-surface/80 text-mds-text transition-colors hover:border-mds-border-strong hover:bg-mds-bg-subtle",
+        "size-9 shrink-0 rounded-full border border-[#D5D7DE] bg-[#FFFFFF] text-[#111827] shadow-sm transition-colors hover:bg-[#F3F4F6] dark:border-[#3E3E52] dark:bg-[#1E1E28] dark:text-[#F5F5F8] dark:hover:bg-[#2A2A38]",
         className,
       )}
       onClick={toggleTheme}

@@ -249,7 +249,7 @@
   --mds-color-text: #f5f5f8;
   --mds-color-text-secondary: #d0d0dc;
   --mds-color-text-body: #c7c7d6;
-  --mds-color-text-muted: #9595a8;
+  --mds-color-text-muted: #a8a8bc;
   --mds-color-text-subtle: #808096;
   --mds-color-text-placeholder: #808096;
   --mds-color-text-inverse: #ffffff;
@@ -270,7 +270,7 @@
 
   /* Borders */
   --mds-color-border: #2a2a38;
-  --mds-color-border-strong: #3e3e52;
+  --mds-color-border-strong: #6e6e8a;
   --mds-color-border-quiet: #343446;
   --mds-color-border-error: #ff6b81;
 

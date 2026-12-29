@@ -233,28 +233,8 @@ html {
 
   .dark {
     color-scheme: dark;
-    --mtg-bg-100: #0e0e12;
-    --mtg-bg-200: #16161d;
-    --mtg-bg-300: #1e1e28;
-    --mtg-bg-400: #2a2a38;
-    --mtg-bg-500: #3e3e52;
-    --mtg-bg-600: #66667a;
-    --mtg-bg-700: #808096;
-    --mtg-bg-800: #9595a8;
-    --mtg-bg-900: #d0d0dc;
-    --mtg-bg-1000: #f5f5f8;
-
-    --neutral-50: #16161d;
-    --neutral-100: #1e1e28;
-    --neutral-200: #2a2a38;
-    --neutral-300: #343446;
-    --neutral-400: #5c5c72;
-    --neutral-500: #88889e;
-    --neutral-600: #9595a8;
-    --neutral-700: #b8b8c8;
-    --neutral-800: #d0d0dc;
-    --neutral-900: #ececf2;
-    --neutral-950: #f5f5f8;
+    --color-white: #ffffff;
+    --color-black: #111827;
 
     --background: #0e0e12;
     --foreground: #f5f5f8;
@@ -267,7 +247,7 @@ html {
     --secondary: rgba(124, 107, 255, 0.16);
     --secondary-foreground: #b8adff;
     --muted: #1e1e28;
-    --muted-foreground: #9595a8;
+    --muted-foreground: #a8a8bc;
     --accent: rgba(124, 107, 255, 0.16);
     --accent-foreground: #d6ceff;
     --destructive: var(--error-600);
@@ -807,36 +787,45 @@ html[data-a11y-reduce-motion="true"]::view-transition-new(*) {
   background-color: #1e1e28 !important;
 }
 
-.dark .bg-white {
+.dark .bg-white:where(:not(.keep-light):not([class*="dark:bg-"])) {
   background-color: #16161d !important;
 }
 
-.dark .bg-white\/90,
-.dark .bg-white\/95,
-.dark .bg-white\/80 {
+.dark .bg-white\/90:where(:not(.keep-light):not([class*="dark:bg-"])),
+.dark .bg-white\/95:where(:not(.keep-light):not([class*="dark:bg-"])),
+.dark .bg-white\/80:where(:not(.keep-light):not([class*="dark:bg-"])) {
   background-color: rgba(22, 22, 29, 0.9) !important;
 }
 
-.dark .hover\:bg-white:hover {
+.dark .hover\:bg-white:where(:not(.keep-light)):hover {
   background-color: #1e1e28 !important;
 }
 
-.dark .bg-neutral-50 {
+.dark .bg-neutral-50:where(:not([class*="dark:bg-"])) {
   background-color: #16161d !important;
 }
 
-.dark .bg-neutral-100 {
+.dark .bg-neutral-100:where(:not([class*="dark:bg-"])) {
   background-color: #1e1e28 !important;
 }
 
-.dark .bg-neutral-200 {
+.dark .bg-neutral-200:where(:not([class*="dark:bg-"])) {
   background-color: #2a2a38 !important;
 }
 
-.dark .bg-\[\#F8F5FF\],
-.dark .bg-\[\#FAF7FF\],
-.dark .bg-\[\#F3F0FF\],
-.dark .bg-\[\#F5F2FF\] {
+.dark .bg-gray-200:where(:not([class*="dark:bg-"])) {
+  background-color: #2a2a38 !important;
+}
+
+.dark .bg-\[\#F7F5FF\]:where(:not([class*="dark:bg-"])),
+.dark .bg-\[\#F7F5FF\]\/70:where(:not([class*="dark:bg-"])) {
+  background-color: #241f35 !important;
+}
+
+.dark .bg-\[\#F8F5FF\]:where(:not([class*="dark:bg-"])),
+.dark .bg-\[\#FAF7FF\]:where(:not([class*="dark:bg-"])),
+.dark .bg-\[\#F3F0FF\]:where(:not([class*="dark:bg-"])),
+.dark .bg-\[\#F5F2FF\]:where(:not([class*="dark:bg-"])) {
   background-color: #1e1e28 !important;
 }
 
@@ -852,10 +841,22 @@ html[data-a11y-reduce-motion="true"]::view-transition-new(*) {
   border-color: #343446 !important;
 }
 
-.dark .text-\[\#2E1C2E\],
-.dark .text-neutral-950,
-.dark .text-neutral-900 {
+.dark .text-\[\#2E1C2E\]:where(:not([class*="dark:text-"])),
+.dark .text-neutral-950:where(:not([class*="dark:text-"])),
+.dark .text-neutral-900:where(:not([class*="dark:text-"])) {
   color: #f5f5f8 !important;
+}
+
+.dark .text-gray-800:where(:not([class*="dark:text-"])) {
+  color: #f5f5f8 !important;
+}
+
+.dark .text-gray-700:where(:not([class*="dark:text-"])) {
+  color: #d0d0dc !important;
+}
+
+.dark .text-gray-500:where(:not([class*="dark:text-"])) {
+  color: #a8a8bc !important;
 }
 
 .dark .text-\[\#2E1C2E\]\/90,
@@ -902,17 +903,23 @@ html[data-a11y-reduce-motion="true"]::view-transition-new(*) {
 .dark .text-\[\#5D4A62\],
 .dark .text-\[\#5E4A5E\],
 .dark .text-\[\#4A374C\],
-.dark .text-neutral-700,
-.dark .text-neutral-600 {
+.dark .text-neutral-700:where(:not([class*="dark:text-"])),
+.dark .text-neutral-600:where(:not([class*="dark:text-"])) {
   color: #c7c7d6 !important;
 }
 
-.dark .text-neutral-500 {
-  color: #9595a8 !important;
+.dark .text-neutral-500:where(:not([class*="dark:text-"])) {
+  color: #a8a8bc !important;
 }
 
-.dark .text-\[\#3C22A9\] {
+.dark .text-\[\#3C22A9\]:where(:not([class*="dark:text-"])),
+.dark .text-\[\#6C5CFF\]:where(:not([class*="dark:text-"])) {
   color: #a99bff !important;
+}
+
+.dark .bg-\[\#FFA6CC\],
+.dark .bg-\[\#FFA6CC\] * {
+  color: #1a1020 !important;
 }
 
 .dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.bg-transparent),
@@ -920,10 +927,10 @@ html[data-a11y-reduce-motion="true"]::view-transition-new(*) {
 .dark select:not(.bg-transparent) {
   background-color: #1e1e28;
   color: #f5f5f8;
-  border-color: #3e3e52;
+  border-color: #6e6e8a;
 }
 
 .dark input::placeholder,
 .dark textarea::placeholder {
-  color: #9595a8;
+  color: #a8a8bc;
 }

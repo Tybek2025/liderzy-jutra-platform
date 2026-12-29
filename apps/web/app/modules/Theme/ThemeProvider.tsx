@@ -16,20 +16,6 @@ type ThemeContextType = {
 
 export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const DARK_PRIMARY_PALETTE: ColorPalette = {
-  50: "#0E0E12",
-  100: "#1E1E2E",
-  200: "#2B2A42",
-  300: "#3D3A63",
-  400: "#5B52B8",
-  500: "#7C6BFF",
-  600: "#6C5CFF",
-  700: "#9B8CFF",
-  800: "#B8ADFF",
-  900: "#D6CEFF",
-  950: "#F5F5F8",
-};
-
 const readPaletteFromDocument = () =>
   Object.fromEntries(
     PALETTE_SHADES.map((shade) => [shade, readCssVariable(`--primary-${shade}`)]),
@@ -41,10 +27,7 @@ const applyThemePaletteToDocument = (
 ): ColorPalette => {
   const { primaryColor, contrastColor, backgroundColor, accentColor } = schema;
   const resolvedPrimary = primaryColor || "#6c5cff";
-  const nextPalette =
-    mode === "dark"
-      ? DARK_PRIMARY_PALETTE
-      : buildColorPalette(resolvedPrimary, { backgroundColor, accentColor });
+  const nextPalette = buildColorPalette(resolvedPrimary, { backgroundColor, accentColor });
 
   Object.entries(nextPalette).forEach(([shade, hex]) => {
     document.documentElement.style.setProperty(`--primary-${shade}`, hex);

@@ -29,6 +29,7 @@ import {
 } from "~/components/ui/dialog";
 import { useToast } from "~/components/ui/use-toast";
 import { useTusVideoUpload } from "~/hooks/useTusVideoUpload";
+import { cn } from "~/lib/utils";
 import { useObjectUrl } from "~/modules/Admin/AddCourse/hooks/useObjectUrl";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
@@ -40,8 +41,8 @@ import {
 } from "../../../../../e2e/data/courses/handles";
 
 import CourseCategoryEditor from "./CourseCategoryEditor";
-import CourseHeroCover from "./CourseHeroCover";
 import { CourseHeroMeta } from "./CourseHeroMeta";
+import { COURSE_HERO_PLACEHOLDER_BACKGROUND } from "./courseHeroPlaceholder";
 import CourseHeroProgress from "./CourseHeroProgress";
 import CourseMediaModal from "./CourseMediaModal";
 import { courseOverviewFormSchema, type CourseOverviewFormValues } from "./CourseOverview.schema";
@@ -50,6 +51,88 @@ import CourseSettingsDrawer from "./CourseSettingsDrawer";
 import CourseTitleEditor from "./CourseTitleEditor";
 
 import type { SupportedLanguages } from "@repo/shared";
+import type { ReactNode } from "react";
+
+const WIDE_BANNER_RATIO_THRESHOLD = 2.05;
+
+type CourseOverviewHeroCoverProps = {
+  alt: string;
+  children?: ReactNode;
+  imagePosition?: number;
+  imageUrl?: string;
+};
+
+function CourseOverviewHeroCover({
+  alt,
+  children,
+  imagePosition = 50,
+  imageUrl,
+}: CourseOverviewHeroCoverProps) {
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [isWideBanner, setIsWideBanner] = useState(false);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalHeight > 0) {
+      setIsWideBanner(img.naturalWidth / img.naturalHeight > WIDE_BANNER_RATIO_THRESHOLD);
+      return;
+    }
+
+    setIsWideBanner(false);
+  }, [imageUrl]);
+
+  return (
+    <div
+      className={cn(
+        "relative aspect-video w-full min-w-0 overflow-hidden rounded-mds-card shadow-md ring-1 ring-inset ring-black/10 dark:ring-white/15",
+        isWideBanner && "bg-[#070714]",
+      )}
+    >
+      <div
+        role="img"
+        aria-label={alt}
+        style={
+          isWideBanner
+            ? undefined
+            : {
+                backgroundImage: COURSE_HERO_PLACEHOLDER_BACKGROUND,
+                backgroundPosition: `center ${imagePosition}%`,
+              }
+        }
+        className={cn(
+          "absolute inset-0 size-full",
+          isWideBanner ? "bg-[#070714]" : "bg-cover bg-no-repeat",
+        )}
+      >
+        {imageUrl && (
+          <img
+            ref={imgRef}
+            src={imageUrl}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            className={cn("size-full", isWideBanner ? "object-contain p-3" : "object-cover")}
+            style={
+              isWideBanner
+                ? { objectPosition: "center center" }
+                : { objectPosition: `center ${imagePosition}%` }
+            }
+            onLoad={(event) => {
+              const { naturalWidth, naturalHeight } = event.currentTarget;
+              setIsWideBanner(
+                naturalHeight > 0 && naturalWidth / naturalHeight > WIDE_BANNER_RATIO_THRESHOLD,
+              );
+            }}
+            onError={() => {
+              setIsWideBanner(false);
+            }}
+          />
+        )}
+      </div>
+      {children}
+    </div>
+  );
+}
 
 type CourseHeroProps = {
   idOrSlug: string;
@@ -369,7 +452,7 @@ export default function CourseOverview({
       </div>
 
       <div className="relative min-w-0">
-        <CourseHeroCover
+        <CourseOverviewHeroCover
           alt={course.title}
           imageUrl={heroImageUrl}
           imagePosition={course.thumbnailPositionY}
@@ -388,7 +471,7 @@ export default function CourseOverview({
               </span>
             </Button>
           )}
-        </CourseHeroCover>
+        </CourseOverviewHeroCover>
 
         {showHeroProgress && (
           <CourseHeroProgress

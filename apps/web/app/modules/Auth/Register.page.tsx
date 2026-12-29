@@ -226,7 +226,7 @@ export default function RegisterPage() {
                   <PlatformLogo className="h-16 w-auto py-2" />
                 </div>
                 <CardTitle className="text-xl">{t("registerView.header")}</CardTitle>
-                <CardDescription className="max-w-md text-sm leading-6">
+                <CardDescription className="max-w-md text-sm leading-6 text-neutral-600 dark:text-[#B8B8CA]">
                   {t("registerView.subHeader")}
                 </CardDescription>
               </CardHeader>
@@ -452,7 +452,7 @@ export default function RegisterPage() {
 
                   <Button
                     type="submit"
-                    className="w-full"
+                    className="w-full disabled:opacity-60"
                     disabled={!isValid}
                     data-testid={REGISTER_PAGE_HANDLES.SUBMIT}
                   >

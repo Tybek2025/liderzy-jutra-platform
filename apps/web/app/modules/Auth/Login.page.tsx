@@ -308,7 +308,10 @@ export default function LoginPage() {
               {loginResources.map((resource, index) => (
                 <div key={resource.id} className="flex items-center">
                   {index > 0 && loginResources.length > 1 && (
-                    <Separator orientation="vertical" className="mx-2 h-4 bg-neutral-300" />
+                    <Separator
+                      orientation="vertical"
+                      className="mx-2 h-4 bg-neutral-300 dark:bg-[#2A2A38]"
+                    />
                   )}
                   <button
                     type="button"
@@ -325,7 +328,7 @@ export default function LoginPage() {
 
           <LegalFooterLinks className="mt-4" />
 
-          <p className="bottom-4 mt-4 text-center text-sm text-neutral-300">
+          <p className="bottom-4 mt-4 text-center text-sm text-neutral-500 dark:text-[#9595A8]">
             <a
               href={`${CHANGELOG_URL}#${version}`}
               target="_blank"
